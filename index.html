@@ -1813,6 +1813,11 @@ async function initStore() {
     document.body.classList.add("fbmode");
     const sub = document.querySelector(".brand .sub"); if (sub) sub.textContent = "Đố vui trắc nghiệm mọi môn học · công thức, hình vẽ · 6 trò chơi 2D và 3D";
     const th = document.querySelector('#regRoles [data-role="teacher"] .hint'); if (th) th.textContent = "Nhập câu hỏi từ tệp, soạn câu hỏi, tạo tài khoản và theo dõi học sinh.";
+    const ih = document.querySelectorAll("#invite .invite-main .hint");
+    if (ih[0]) ih[0].textContent = "Gửi liên kết này hoặc cho học sinh quét mã QR. Học sinh tự tạo tài khoản (chỉ cần tên đăng nhập và mật khẩu), đăng nhập bằng Google, hoặc dùng tài khoản bạn tạo ở mục bên dưới.";
+    if (ih[1]) ih[1].hidden = true;
+    const st = document.querySelector("#invite .invite-steps");
+    if (st) st.innerHTML = "<li>Mở liên kết hoặc quét mã QR.</li><li>Bấm “Tạo tài khoản mới”, hoặc đăng nhập bằng tài khoản giáo viên cấp hay Google.</li><li>Điền họ tên, lớp rồi vào Đấu trường.</li>";
     initAuth(); return;
   }
   const timer = setTimeout(() => enterLocalMode("Chưa kết nối được kho câu hỏi dùng chung."), 10000);
@@ -5568,7 +5573,7 @@ $("laForm").addEventListener("submit", async (e) => {
 });
 
 /* ---- Firebase build (GitHub Pages): own accounts, no claude.ai needed ---- */
-let fbTeacherIds = new Set();
+let fbTeacherIds = new Set(), fbAdminIds = new Set();
 const FB_DOMAIN = "@hs.gquiz.app";                  // username accounts are stored as username@hs.gquiz.app
 const fbEmail = (u) => normUser(u) + FB_DOMAIN;
 function fbErrText(e) {
@@ -5655,7 +5660,7 @@ function fbStart() {
     if (!(await connectDb())) { authProblem("nodb"); return; }
     try { const snap = await withTimeout(db.doc("profiles/" + u.uid).get(), 12000); auth.profile = snap.exists ? cleanProfile(snap.data()) : null; }
     catch (e) { authProblem("readfail", e?.code || ""); $("authFix").textContent = "Nếu bạn là giáo viên quản trị: kiểm tra đã tạo Firestore Database và dán quy tắc (Rules) chưa. Sau đó bấm Thử lại."; return; }
-    if (auth.profile && auth.profile.disabled) { fbStart.msg = "Tài khoản này đã bị giáo viên khoá. Hỏi giáo viên của bạn."; auth.id = null; await gqFb.auth.signOut(); return; }
+    if (auth.profile && auth.profile.disabled && !teacher) { fbStart.msg = "Tài khoản này đã bị giáo viên khoá. Hỏi giáo viên của bạn."; auth.id = null; await gqFb.auth.signOut(); return; }
     if (!auth.profile) openRegister(false); else enterApp();
   });
 }
@@ -5883,7 +5888,7 @@ function enterApp() {
   applyRole(); authShow(null);
   if (isTeacher() && !profilesSub && db) {
     profilesSub = db.collection("profiles").onSnapshot((snap) => { profilesAll = snap.docs.map((d) => ({ id: d.id, ...cleanProfile(d.data()) })); renderClass(); }, () => {});
-    if (FB) db.collection("teachers").onSnapshot((snap) => { fbTeacherIds = new Set(snap.docs.map((d) => d.id)); renderClass(); }, () => {});
+    if (FB) db.collection("teachers").onSnapshot((snap) => { fbTeacherIds = new Set(snap.docs.map((d) => d.id)); fbAdminIds = new Set(snap.docs.filter((d) => !(d.data() || {}).by).map((d) => d.id)); renderClass(); }, () => {});
     if (!FB) accountsSub = db.collection("accounts").onSnapshot((snap) => { accountsRaw = {}; snap.docs.forEach((d) => { accountsRaw[d.id] = d.data(); }); accountsAll = snap.docs.map((d) => ({ id: "acc:" + d.id, ...cleanProfile({ ...d.data(), role: "student" }), local: d.id })); renderClass(); }, () => {});
   }
 }
@@ -5984,22 +5989,22 @@ function fbTeacherBox(pbox, pend) {
   const box = document.createElement("div"); box.className = "roster"; box.style.marginBottom = "16px";
   const waiting = pend.filter((p) => !fbTeacherIds.has(p.id)).length;
   box.innerHTML = `<h3>Tài khoản giáo viên</h3><p class="hint"></p>`;
-  box.querySelector(".hint").textContent = (waiting ? `${waiting} người đang chờ duyệt. ` : "") + "Người được duyệt có quyền thêm, sửa câu hỏi và quản lý học sinh. Họ cần đăng xuất rồi đăng nhập lại để nhận quyền.";
+  box.querySelector(".hint").textContent = (waiting ? `${waiting} người đang chờ duyệt. ` : "") + "Người được duyệt có quyền thêm, sửa câu hỏi và quản lý học sinh. Họ cần đăng xuất rồi đăng nhập lại để nhận quyền." + (fbAdminIds.has(auth.id) ? "" : " Chỉ giáo viên quản trị mới bỏ quyền được.");
   const sorted = pend.slice().sort((a, b) => (fbTeacherIds.has(a.id) ? 1 : 0) - (fbTeacherIds.has(b.id) ? 1 : 0) || a.name.localeCompare(b.name, "vi"));
   for (const p of sorted) {
-    const ok = fbTeacherIds.has(p.id), me = p.id === auth.id;
+    const ok = fbTeacherIds.has(p.id), me = p.id === auth.id, adm = fbAdminIds.has(p.id), iAmAdm = fbAdminIds.has(auth.id);
     const row = document.createElement("div"); row.className = "lb-row cls-row";
     row.innerHTML = `<span class="lb-pos"></span><div class="lb-name"><b></b><span class="hint"></span></div><div class="cls-chips"><span class="chip"></span><span class="cls-acts"></span></div>`;
     row.querySelector(".lb-pos").textContent = (p.name.trim().split(/\s+/).pop()?.[0] || "?").toUpperCase();
     row.querySelector("b").textContent = p.name + (me ? " (bạn)" : "");
     row.querySelector(".hint").textContent = [p.school, p.username ? "tên đăng nhập: " + p.username : "tài khoản Google"].filter(Boolean).join(" · ");
-    const chip = row.querySelector(".chip"); chip.className = "chip " + (ok ? "lv-de" : "lv-tb"); chip.textContent = ok ? "Giáo viên" : "Chờ duyệt";
+    const chip = row.querySelector(".chip"); chip.className = "chip " + (ok ? "lv-de" : "lv-tb"); chip.textContent = adm ? "Quản trị" : ok ? "Giáo viên" : "Chờ duyệt";
     const acts = row.querySelector(".cls-acts");
     const btn = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn small " + cls; b.textContent = label; b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { toast("Không thực hiện được (" + (e?.code || "lỗi") + "). " + (permErr(e) ? "Hãy dán lại quy tắc Firestore mới nhất." : "")); } finally { b.disabled = false; } }; acts.appendChild(b); return b; };
     if (!ok) {
       btn("Duyệt", "primary", async () => { await db.doc("teachers/" + p.id).set({ name: p.name, by: auth.id, at: Date.now() }); await db.doc("profiles/" + p.id).update({ role: "teacher", updatedAt: Date.now() }); toast("Đã duyệt " + p.name + " làm giáo viên"); });
       btn("Từ chối", "", async () => { await db.doc("profiles/" + p.id).update({ role: "student", updatedAt: Date.now() }); toast(p.name + " sẽ dùng GQUIZ như học sinh"); });
-    } else if (!me) {
+    } else if (!me && !adm && iAmAdm) {
       const b = btn("Bỏ quyền", "danger", async () => {
         if (!b.dataset.c) { b.dataset.c = "1"; b.textContent = "Bỏ quyền thật?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.c; b.textContent = "Bỏ quyền"; } }, 3500); return; }
         await db.doc("teachers/" + p.id).delete(); await db.doc("profiles/" + p.id).update({ role: "student", updatedAt: Date.now() }); toast("Đã bỏ quyền giáo viên của " + p.name);
@@ -6017,6 +6022,7 @@ function renderClass() {
   const f = $("clsFilter").value, q = $("clsSearch").value.trim().toLowerCase();
   const pend = people.filter((p) => p.role !== "student");
   const pbox = $("clsPending"); pbox.innerHTML = "";
+  if (FB) { const w = pend.filter((p) => !fbTeacherIds.has(p.id)).length; $("tab-class").textContent = w ? `Học sinh · ${w} chờ duyệt` : "Học sinh"; }
   if (FB && pend.length) { fbTeacherBox(pbox, pend); }
   else if (pend.length) {
     const d = document.createElement("div"); d.className = "notice";
