@@ -165,9 +165,17 @@ textarea { resize: vertical; min-height: 80px; }
 .bscope button { flex: 1 1 auto; border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 10px; color: var(--muted); cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bscope button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .bscope button b { font-weight: 800; opacity: .8; margin-left: 2px; }
+.invite-code { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
+.invite-code b { font: 800 26px var(--f-mono); letter-spacing: .12em; color: var(--accent); }
+.src-sel { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); max-width: 230px; width: auto; }
+.join-box #joinList { display: grid; gap: 6px; margin-top: 4px; }
+.join-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); flex-wrap: wrap; }
+.join-row .spacer { flex: 1; }
+.join-box input { flex: 1; min-width: 0; width: auto; text-transform: uppercase; }
 @media (max-width: 560px) { .bscope { width: 100%; } .bscope button { white-space: normal; flex: 1 1 0; padding: 8px 10px; } }
 .pv-topic { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .pv-topic .pv-in { flex: 1 1 200px; min-width: 0; width: auto; }
+.pv-topic .pv-gr { flex: 0 1 170px; min-width: 0; width: auto; }
 .pv-topic .pv-lbl { white-space: nowrap; }
 .pv-groups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .pv-groups:empty { display: none; }
@@ -306,6 +314,7 @@ div.optbtn { cursor: default; }
 @media (max-width: 560px) { .ex-qs-row { grid-template-columns: 48px minmax(0, 1fr) 40px; } .ex-qs-row .ex-bar { display: none; } .ex-score { font-size: 42px; } }
 .offline #tab-exam { display: none !important; }
 .offline #bScope, .offline #bBulkRow, .offline #bNote { display: none !important; }
+.offline #srcSel, .offline #inviteCodeBox, .offline #joinBox { display: none !important; }
 .am-tip { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; margin: 8px 0 0; font-size: 13px; }
 .am-tip div { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 3px 0; }
 .am-tip code { font: 13px var(--f-mono); color: var(--ink); }
@@ -718,6 +727,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
     <div class="top-right">
       <button class="btn small theme-btn" id="themeBtn" type="button" aria-pressed="false">Nền tối</button>
       <button class="btn small subj-btn" id="subjBtn" type="button" hidden>Môn: Toán</button>
+      <select class="src-sel" id="srcSel" hidden aria-label="Dùng câu hỏi của giáo viên nào"></select>
       <div class="stat" id="bankStat" hidden><b id="bankCount">0</b> câu trong ngân hàng</div>
       <div class="acct" id="acct" hidden>
         <span class="acct-av" id="acctAv" aria-hidden="true"></span>
@@ -781,6 +791,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <div class="field"><label class="label" for="regName">Họ và tên</label><input id="regName" type="text" maxlength="40" placeholder="Ví dụ: Nguyễn Minh Anh"></div>
         <div class="field" id="regClassWrap"><label class="label" for="regClass">Lớp</label><input id="regClass" type="text" maxlength="20" placeholder="Ví dụ: 7A"></div>
         <div class="field"><label class="label" for="regSchool">Trường</label><input id="regSchool" type="text" maxlength="60" list="schoolList" placeholder="Ví dụ: THCS Thuận Bắc"><datalist id="schoolList"></datalist></div>
+        <div class="field join-box" id="joinBox" hidden style="grid-column:1/-1"><span class="label">Giáo viên của tôi</span><div id="joinList"></div><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="joinCode" type="text" maxlength="12" placeholder="Nhập mã giáo viên, ví dụ 7K2QXM" aria-label="Mã giáo viên" autocomplete="off"><button class="btn small primary" id="joinBtn" type="button">Tham gia</button></div><span class="hint" id="joinMsg">Học thêm giáo viên nào thì xin giáo viên đó mã giáo viên rồi nhập vào đây.</span></div>
       </div>
       <div class="row section-gap"><button class="btn primary" id="regSave">Vào GQUIZ</button><button class="btn" id="regCancel" hidden>Huỷ</button><span class="stat" id="regErr" style="color:var(--bad)"></span></div>
     </div>
@@ -871,7 +882,9 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <div class="invite-main">
           <h3>Mời học sinh vào GQUIZ</h3>
           <p class="hint">Gửi liên kết này hoặc cho học sinh quét mã QR. Liên kết mở thẳng vào màn đăng nhập. Học sinh dùng tài khoản bạn tạo ở mục bên dưới.</p>
+          <div class="invite-code" id="inviteCodeBox" hidden><span class="hint">Mã giáo viên</span><b id="inviteCode">…</b><button class="btn small" id="inviteCodeCopy" type="button">Sao chép mã</button><button class="btn small" id="inviteCodeNew" type="button">Đổi mã</button></div>
           <div class="row" style="flex-wrap:nowrap"><input id="inviteLink" type="text" readonly aria-label="Liên kết đăng ký"><button class="btn primary" id="inviteCopy">Sao chép</button></div>
+          <p class="hint" id="inviteCodeHint" hidden>Học sinh mở liên kết hoặc quét mã QR sẽ tự vào lớp của bạn. Học sinh đã có tài khoản thì nhập mã giáo viên ở mục <b>Hồ sơ → Giáo viên của tôi</b>. Học sinh học nhiều giáo viên tham gia được nhiều lớp.</p>
           <ol class="invite-steps">
             <li>Mở liên kết hoặc quét mã QR.</li>
             <li>Đăng nhập claude.ai nếu được hỏi (tài khoản nào cũng được).</li>
@@ -1931,7 +1944,7 @@ async function addQuestions(list, opt = {}) {
   const have = new Set(bank.filter((b) => common ? b.common : inMine(b)).map(qKey)); addSkipped = 0;
   for (let i = 0; i < list.length; i++) {
     const src = list[i], k = qKey(src); if (have.has(k)) { addSkipped++; continue; } have.add(k);
-    const scope = { common, school: common && src.common ? src.school || "" : mySchool(), schoolName: common && src.common ? src.schoolName || "" : mySchoolName(), by: auth.id || "", byName: auth.name || "" };
+    const scope = { common, school: common && src.common ? src.school || "" : teacherKey(), schoolName: common && src.common ? src.schoolName || "" : mySchoolName(), by: auth.id || "", byName: auth.name || "" };
     if (src.id && !!src.common !== common) scope.from = src.id;
     const doc = { subject: curSubject, ...(await persistQuestion(stripScope(src))), ...scope, createdAt: now + i };
     if (localMode || !col) { bank.push({ id: "l" + Math.random().toString(36).slice(2), ...doc }); ok++; continue; }
@@ -1961,7 +1974,7 @@ async function initStore() {
     document.body.classList.add("fbmode");
     const sub = document.querySelector(".brand .sub"); if (sub) sub.textContent = "Đố vui trắc nghiệm mọi môn học · công thức, hình vẽ · 6 trò chơi 2D và 3D";
     const th = document.querySelector('#regRoles [data-role="teacher"] .hint'); if (th) th.textContent = "Nhập câu hỏi từ tệp, soạn câu hỏi, tạo tài khoản và theo dõi học sinh.";
-    const ih = document.querySelectorAll("#invite .invite-main .hint");
+    const ih = document.querySelectorAll("#invite .invite-main > p.hint:not(#inviteCodeHint)");
     if (ih[0]) ih[0].textContent = "Gửi liên kết này hoặc cho học sinh quét mã QR. Học sinh tự tạo tài khoản (chỉ cần tên đăng nhập và mật khẩu), đăng nhập bằng Google, hoặc dùng tài khoản bạn tạo ở mục bên dưới.";
     if (ih[1]) ih[1].hidden = true;
     const st = document.querySelector("#invite .invite-steps");
@@ -2000,8 +2013,28 @@ const subjOf = (q) => (q && q.subject) || "Toán";
 const schKey = (s) => fold(String(s || "").trim().replace(/^(trường|truong)\s+/i, ""));
 const mySchoolName = () => String((auth && auth.profile && auth.profile.school) || "").trim();
 const mySchool = () => schKey(mySchoolName());
-const isLegacyQ = (q) => !q.common && !("school" in q);
-const inMine = (q) => !q.common && (!("school" in q) || q.school === mySchool());
+const isLegacyQ = (q) => !q.common && (!("school" in q) || q.school === "");
+/* Ngân hàng của giáo viên: theo trường, hoặc ngân hàng cá nhân "u-<uid>" nếu không khai báo trường */
+const safeId = (x) => String(x || "").replace(/[^A-Za-z0-9_.-]/g, "-");
+const teacherKey = () => mySchoolName() ? mySchool() : (auth && auth.id ? "u-" + safeId(auth.id) : "");
+const schoolLabel = (n) => (/^trường/i.test(n) ? "" : "Trường ") + n;
+let membersAll = [];
+const memberId = (key, uid) => safeId(key) + "__" + safeId(uid);
+const myJoins = () => membersAll.filter((m) => m.uid === auth.id);
+function studentSources() {
+  const out = [], add = (key, label) => { if (key && !out.some((o) => o.key === key)) out.push({ key, label }); };
+  if (mySchoolName()) add(mySchool(), schoolLabel(mySchoolName()));
+  if (auth && auth.profile && auth.profile.src) add(auth.profile.src, auth.profile.srcLabel || "Giáo viên của bạn");
+  myJoins().forEach((m) => add(m.key, m.label || m.teacherName || "Giáo viên"));
+  return out;
+}
+let curSrc = (() => { try { return localStorage.getItem("gquiz-src") || ""; } catch (e) { return ""; } })();
+function srcKey() {
+  if (typeof isTeacher === "function" && isTeacher()) return teacherKey();
+  const ss = studentSources();
+  return (ss.find((x) => x.key === curSrc) || ss[0] || { key: mySchool() }).key;
+}
+const inMine = (q) => !q.common && (isLegacyQ(q) || q.school === srcKey());
 const amAdmin = () => window.GQUIZ_FIREBASE ? fbAdminIds.has(auth.id) : !!auth.isOwner;
 const SCOPE_F = ["school", "schoolName", "by", "byName", "common", "from"];
 const stripScope = (q) => { const o = { ...q }; SCOPE_F.forEach((k) => delete o[k]); return o; };
@@ -2183,19 +2216,21 @@ function qItem(q, { checkbox, onDelete, onEdit, extra, tags } = {}) {
 function renderBank() {
   const common = bScope === "common", all = bankList();
   document.querySelectorAll("#bScope button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === bScope)));
-  $("bMineL").textContent = mySchoolName() ? (/^trường/i.test(mySchoolName()) ? "" : "Trường ") + mySchoolName() : "Ngân hàng của tôi";
+  $("bMineL").textContent = mySchoolName() ? schoolLabel(mySchoolName()) : "Ngân hàng của tôi";
   $("bMineN").textContent = vis().length; $("bComN").textContent = visCommon().length;
   ["newBtn", "importJsonBtn", "exportBtn", "exportJsonBtn"].forEach((id) => { $(id).hidden = common; });
   $("bLead").textContent = common ? "Câu hỏi giáo viên các trường đăng lên để dùng chung. Lấy câu về ngân hàng trường để dùng trong trò chơi và đề kiểm tra."
-    : mySchoolName() ? `Câu hỏi của ${/^trường/i.test(mySchoolName()) ? "" : "trường "}${mySchoolName()}: giáo viên cùng trường cùng soạn, học sinh trường bạn dùng để chơi và làm bài kiểm tra.` : "Câu hỏi của bạn. Khai báo tên trường trong Hồ sơ để dùng chung với giáo viên cùng trường.";
+    : mySchoolName() ? `Câu hỏi của ${schoolLabel(mySchoolName()).toLowerCase().startsWith("trường") ? "t" + schoolLabel(mySchoolName()).slice(1) : mySchoolName()}: giáo viên cùng trường cùng soạn, học sinh trường bạn và học sinh tham gia bằng mã giáo viên dùng để chơi, làm bài kiểm tra.` : "Ngân hàng cá nhân của bạn: chỉ bạn sửa được, học sinh tham gia lớp bằng mã giáo viên của bạn dùng để chơi và làm bài kiểm tra.";
   const note = $("bNote"); note.innerHTML = "";
   const addNote = (cls, text, btns) => { const d = document.createElement("div"); d.className = "notice " + cls + " section-gap"; const sp = document.createElement("span"); sp.textContent = text; d.appendChild(sp); (btns || []).forEach(([l, fn]) => { const b = document.createElement("button"); b.className = "btn small"; b.style.marginLeft = "8px"; b.textContent = l; b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } catch (e) { toast(e?.message || "Không thực hiện được"); b.disabled = false; } }); d.appendChild(b); }); note.appendChild(d); };
-  if (isTeacher() && !common && !mySchoolName()) addNote("warn", "Bạn chưa khai báo tên trường nên ngân hàng này chỉ dùng chung với các giáo viên chưa khai báo trường.", [["Khai báo trường", () => openRegister(true)]]);
+  if (isTeacher() && !common && !mySchoolName()) addNote("", "Bạn không khai báo trường nên đây là ngân hàng cá nhân. Nếu dạy ở một trường, khai báo tên trường để dùng chung ngân hàng với giáo viên cùng trường.", [["Khai báo trường", () => openRegister(true)]]);
+  const personal = isTeacher() && !common && mySchoolName() && auth.id ? bank.filter((q) => !q.common && q.school === "u-" + safeId(auth.id)) : [];
+  if (personal.length) addNote("", `Bạn còn ${personal.length} câu trong ngân hàng cá nhân (từ lúc chưa khai báo trường).`, [["Chuyển vào " + schoolLabel(mySchoolName()), async () => { await patchQuestions(personal, { school: mySchool(), schoolName: mySchoolName() }); toast(`Đã chuyển ${personal.length} câu vào ngân hàng trường`); }]]);
   const legacy = bank.filter(isLegacyQ);
   if (isTeacher() && !common && legacy.length && amAdmin()) {
     const btns = [];
-    if (mySchoolName()) btns.push(["Chuyển vào trường " + mySchoolName(), async () => { await patchQuestions(legacy, { school: mySchool(), schoolName: mySchoolName(), common: false }); toast(`Đã chuyển ${legacy.length} câu vào ngân hàng trường`); }]);
-    btns.push(["Đưa lên ngân hàng chung", async () => { await patchQuestions(legacy, { school: mySchool(), schoolName: mySchoolName(), common: true, by: auth.id || "", byName: auth.name || "" }); toast(`Đã đưa ${legacy.length} câu lên ngân hàng chung`); }]);
+    btns.push([mySchoolName() ? "Chuyển vào " + schoolLabel(mySchoolName()) : "Chuyển vào ngân hàng của tôi", async () => { await patchQuestions(legacy, { school: teacherKey(), schoolName: mySchoolName(), common: false }); toast(`Đã chuyển ${legacy.length} câu vào ngân hàng của bạn`); }]);
+    btns.push(["Đưa lên ngân hàng chung", async () => { await patchQuestions(legacy, { school: teacherKey(), schoolName: mySchoolName(), common: true, by: auth.id || "", byName: auth.name || "" }); toast(`Đã đưa ${legacy.length} câu lên ngân hàng chung`); }]);
     addNote("", `Có ${legacy.length} câu hỏi lưu từ trước khi chia ngân hàng theo trường, hiện trường nào cũng thấy.`, btns);
   }
   const s = $("bSearch").value.trim().toLowerCase(), t = $("bTopic").value, g = $("bGrade").value;
@@ -2219,7 +2254,7 @@ function renderBank() {
     const can = !common || !q.by || q.by === auth.id || amAdmin(), there = other.has(qKey(q));
     const tags = [], extra = [];
     if (common) {
-      tags.push([[q.schoolName || "Không rõ trường", q.byName].filter(Boolean).join(" · "), "grey"]);
+      tags.push([[q.schoolName, q.byName].filter(Boolean).join(" · ") || "Không rõ người đăng", "grey"]);
       if (there) tags.push(["Đã có trong trường", "lv-de"]);
       else if (isTeacher()) extra.push(["Lấy về trường", async () => { const n = await addQuestions([q]); toast(n ? "Đã lấy câu hỏi về ngân hàng trường" : "Câu này đã có trong ngân hàng trường"); }, "Chép câu này vào ngân hàng trường bạn"]);
     } else {
@@ -2251,9 +2286,9 @@ function renderPreview(container, list, note) {
   if (note) { const n = document.createElement("div"); n.className = "notice warn"; n.style.marginTop = "10px"; n.textContent = note; container.appendChild(n); }
   const tb = document.createElement("div"); tb.className = "pv-topic";
   const dlId = "pvTopicList" + (++pvSeq);
-  tb.innerHTML = `<div class="row"><b class="pv-lbl">Đặt chủ đề</b><input type="text" class="pv-in" list="${dlId}" maxlength="80" placeholder="Nhập tên chủ đề, ví dụ: Hệ phương trình" aria-label="Tên chủ đề"><datalist id="${dlId}"></datalist><button class="btn small primary" data-act="topic">Đặt cho câu đã chọn</button></div><div class="pv-groups"></div><div class="hint pv-hint">Bấm vào một chủ đề bên trên để chọn các câu của chủ đề đó, gõ tên mới rồi bấm «Đặt cho câu đã chọn». Hoặc tích chọn từng câu.</div>`;
+  tb.innerHTML = `<div class="row"><b class="pv-lbl">Chủ đề</b><input type="text" class="pv-in" list="${dlId}" maxlength="80" placeholder="Nhập tên chủ đề, ví dụ: Hệ phương trình" aria-label="Tên chủ đề"><datalist id="${dlId}"></datalist><select class="pv-gr" aria-label="Lớp của chủ đề"><option value="__keep">Lớp: giữ nguyên</option><option value="">Không ghi lớp</option>${GRADES.map((g) => `<option value="${g}">Lớp ${g}</option>`).join("")}</select><button class="btn small primary" data-act="topic">Đặt cho câu đã chọn</button></div><div class="pv-groups"></div><div class="hint pv-hint">Bấm vào một nhóm bên trên để chọn các câu của nhóm đó, sửa tên chủ đề hoặc chọn lớp rồi bấm «Đặt cho câu đã chọn». Hoặc tích chọn từng câu. Học sinh chỉ gặp câu hỏi đúng lớp của mình.</div>`;
   container.appendChild(tb);
-  const tIn = tb.querySelector(".pv-in"), gBox = tb.querySelector(".pv-groups");
+  const tIn = tb.querySelector(".pv-in"), gSel = tb.querySelector(".pv-gr"), gBox = tb.querySelector(".pv-groups");
   const box = document.createElement("div"); box.className = "qlist";
   container.appendChild(box);
   const els = [];
@@ -2263,18 +2298,25 @@ function renderPreview(container, list, note) {
   };
   const refresh = (i) => { const fresh = build(i), wasChecked = els[i].querySelector("input").checked; els[i].replaceWith(fresh); els[i] = fresh; fresh.querySelector("input").checked = wasChecked; sync(); };
   function groups() {
-    const cnt = new Map(); list.forEach((q) => { const t = q.topic || "Chung"; cnt.set(t, (cnt.get(t) || 0) + 1); });
+    const cnt = new Map(), gk = (q) => (q.topic || "Chung") + "\u0001" + (q.grade || "");
+    list.forEach((q) => { const k = gk(q); cnt.set(k, (cnt.get(k) || 0) + 1); });
     gBox.innerHTML = ""; gBox.hidden = false;
-    for (const [t, n] of cnt) { const b = document.createElement("button"); b.type = "button"; b.className = "chip pv-g"; b.textContent = `${t} · ${n} câu`; b.title = "Chọn các câu thuộc chủ đề này"; b.addEventListener("click", () => { checks().forEach((c, i) => c.checked = (list[i].topic || "Chung") === t); sync(); tIn.value = t; tIn.focus(); tIn.select(); }); gBox.appendChild(b); }
-    tb.querySelector("datalist").innerHTML = [...new Set([...cnt.keys(), ...topics()])].map((t) => `<option value="${esc(t)}">`).join("");
+    for (const [k, n] of cnt) {
+      const [t, g] = k.split("\u0001");
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip pv-g"; b.textContent = `${t} · ${g ? "Lớp " + g : "chưa ghi lớp"} · ${n} câu`; b.title = "Chọn các câu thuộc nhóm này";
+      b.addEventListener("click", () => { checks().forEach((c, i) => c.checked = gk(list[i]) === k); sync(); tIn.value = t; gSel.value = g; tIn.focus(); tIn.select(); });
+      gBox.appendChild(b);
+    }
+    tb.querySelector("datalist").innerHTML = [...new Set([...list.map((q) => q.topic || "Chung"), ...topics()])].map((t) => `<option value="${esc(t)}">`).join("");
   }
   const applyTopic = () => {
-    const name = tIn.value.replace(/\s+/g, " ").trim().slice(0, 80);
-    if (!name) { toast("Hãy nhập tên chủ đề"); tIn.focus(); return; }
+    const name = tIn.value.replace(/\s+/g, " ").trim().slice(0, 80), g = gSel.value, setG = g !== "__keep";
+    if (!name && !setG) { toast("Hãy nhập tên chủ đề hoặc chọn lớp"); tIn.focus(); return; }
     const idx = checks().map((c, i) => c.checked ? i : -1).filter((i) => i >= 0);
     if (!idx.length) { toast("Hãy chọn ít nhất một câu"); return; }
-    idx.forEach((i) => { list[i] = { ...list[i], topic: name }; refresh(i); });
-    groups(); toast(`Đã đặt chủ đề «${name}» cho ${idx.length} câu`);
+    idx.forEach((i) => { const u = { ...list[i] }; if (name) u.topic = name; if (setG) u.grade = g; list[i] = u; refresh(i); });
+    groups();
+    toast(`Đã đặt ${[name ? `chủ đề «${name}»` : "", setG ? (g ? "lớp " + g : "không ghi lớp") : ""].filter(Boolean).join(", ")} cho ${idx.length} câu`);
   };
   tb.querySelector('[data-act="topic"]').addEventListener("click", applyTopic);
   tIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyTopic(); } });
@@ -3259,7 +3301,7 @@ const ROUNDS = {
 };
 const GAMES = { hunt: "Truy tìm báu vật", tug: "Kéo co đối kháng", heist: "Cướp ngân hàng", monster: "Săn quái vật", race: "Đua xe vượt chướng ngại", moba: "Đại chiến phá trụ" };
 const GAME_KEYS = ["hunt", "tug", "heist", "monster", "race", "moba"];
-const subjScores = () => scores.filter((s) => (s.subject || "Toán") === curSubject);
+const subjScores = () => scores.filter((s) => (s.subject || "Toán") === curSubject && (!s.src || s.src === srcKey()));
 const ROUND_KEYS = ["loai", "banket", "chungket"];          // ranked rounds, in order
 const PREV_ROUND = { loai: "luyen", banket: "loai", chungket: "banket" };  // round that must be passed first
 const NEXT_ROUND = { luyen: "loai", loai: "banket", banket: "chungket" };
@@ -3275,7 +3317,7 @@ function localPasses() { try { return JSON.parse(localStorage.getItem(PASS_KEY) 
 function addLocalPass(k) { try { const a = localPasses(); if (!a.includes(k)) { a.push(k); localStorage.setItem(PASS_KEY, JSON.stringify(a)); } } catch (e) {} }
 function cleanScore(d) {
   if (!d || typeof d.name !== "string" || typeof d.score !== "number" || !GAMES[d.game] || !ROUNDS[d.round]) return null;
-  return { subject: String(d.subject || "Toán").slice(0, 40), id: d.id, uid: typeof d.uid === "string" ? d.uid : null, name: d.name.slice(0, 40), score: Math.max(0, Math.round(d.score)), correct: +d.correct || 0, total: +d.total || 0, game: d.game, round: d.round, passed: !!d.passed, mode: String(d.mode || ""), topic: String(d.topic || "").slice(0, 80), createdAt: +d.createdAt || 0 };
+  return { subject: String(d.subject || "Toán").slice(0, 40), id: d.id, uid: typeof d.uid === "string" ? d.uid : null, name: d.name.slice(0, 40), score: Math.max(0, Math.round(d.score)), correct: +d.correct || 0, total: +d.total || 0, game: d.game, round: d.round, passed: !!d.passed, mode: String(d.mode || ""), topic: String(d.topic || "").slice(0, 80), src: String(d.src || "").slice(0, 80), createdAt: +d.createdAt || 0 };
 }
 function startScores() {
   if (localMode || !db) { scores = loadLocalScores().map(cleanScore).filter(Boolean); renderRank(); updateLobby(); return; }
@@ -3289,6 +3331,7 @@ async function saveScore(rec) {
   rec = { ...rec, createdAt: Date.now() };
   if (auth.id && auth.role !== "guest" && !rec.team && !String(rec.mode || "").startsWith("Hai đội")) rec.uid = auth.id;
   rec.subject = rec.subject || curSubject;
+  if (!rec.src && srcKey()) rec.src = srcKey();
   if (rec.passed && NEXT_ROUND[rec.round]) addLocalPass(passKey(rec.game, rec.name.toLowerCase(), rec.round));
   if (localMode || !scoreCol) { scores.push({ id: "l" + Date.now(), ...rec }); scores.sort((a, b) => b.score - a.score); saveLocalScores(); renderRank(); updateLobby(); return true; }
   const asCode = () => { const code = makeResultCode(rec); rememberCode(code, rec); return { code }; };
@@ -5735,13 +5778,16 @@ function cleanProfile(d) {
 const FB = !!window.GQUIZ_FIREBASE;
 const APP_URL = FB ? location.origin + location.pathname : "https://claude.ai/artifact/AQUWk1WxrD53TpV8bknKHE";
 const SIGNUP_URL = APP_URL + "#dangky";
-const wantsSignup = /^#(dangky|dangnhap)$/.test(location.hash);
+const wantsSignup = /^#(dangky|dangnhap)(=[A-Za-z0-9]+)?$/.test(location.hash);
+function grabInvite() { const m = location.hash.match(/^#dangky=([A-Za-z0-9]{4,12})$/); if (m) { try { localStorage.setItem("gquiz-join", m[1].toUpperCase()); } catch (e) {} if (auth.id && auth.role !== "guest" && typeof joinPending === "function") setTimeout(joinPending, 0); } }
+grabInvite(); window.addEventListener("hashchange", grabInvite);
 const QR_LIB = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+const inviteUrl = () => SIGNUP_URL + (myCode ? "=" + myCode.id : "");
 async function drawInvite() {
-  $("inviteLink").value = SIGNUP_URL;
+  $("inviteLink").value = inviteUrl();
   try {
     await loadScript(QR_LIB);
-    const qr = window.qrcode(0, "M"); qr.addData(SIGNUP_URL); qr.make();
+    const qr = window.qrcode(0, "M"); qr.addData(inviteUrl()); qr.make();
     const n = qr.getModuleCount(), c = $("inviteQr"), ctx = c.getContext("2d"), q = 4, cell = Math.floor(c.width / (n + q * 2)), off = Math.floor((c.width - cell * n) / 2);
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.fillStyle = "#111";
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect(off + k * cell, off + r * cell, cell, cell);
@@ -5847,19 +5893,20 @@ function openRegister(edit) {
   const p = auth.profile;
   regRole = p ? (p.role === "student" ? "student" : "teacher") : (auth.canEdit ? "teacher" : "student");
   $("regTitle").textContent = edit ? "Hồ sơ của bạn" : "Tạo hồ sơ GQUIZ";
-  $("regAcct").textContent = auth.acctName ? " (" + auth.acctName + ")" : "";
+  if ($("regAcct")) $("regAcct").textContent = auth.acctName ? " (" + auth.acctName + ")" : "";
   if (FB) $("regLead").textContent = "Bạn đã đăng nhập" + (auth.user ? " với tên đăng nhập " + auth.user : auth.acctName ? " (" + auth.acctName + ")" : "") + ". Điền hồ sơ và chọn vai trò của bạn.";
   $("regName").value = (p && p.name) || auth.acctName || "";
   $("regClass").value = (p && p.cls) || ""; $("regSchool").value = (p && p.school) || "";
   $("regCancel").hidden = !edit; $("regErr").textContent = "";
   $("regSave").textContent = edit ? "Lưu hồ sơ" : "Vào GQUIZ";
-  syncRegRole();
+  syncRegRole(); renderJoins();
   authShow("authRegister");
   setTimeout(() => $("regName").focus(), 30);
 }
 function syncRegRole() {
   document.querySelectorAll("#regRoles .rcard").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === regRole)));
   $("regClassWrap").hidden = regRole !== "student";
+  $("joinBox").hidden = !(regEdit && regRole === "student" && db && auth.id);
   $("regTeacherNote").textContent = auth.canEdit ? "Bạn có quyền giáo viên trên trang này" : FB ? "Cần giáo viên quản trị duyệt. Trong lúc chờ, bạn dùng GQUIZ như học sinh" : "Cần chủ trang cấp quyền chỉnh sửa để được duyệt";
 }
 document.querySelectorAll("#regRoles .rcard").forEach((b) => b.addEventListener("click", () => { regRole = b.dataset.role; syncRegRole(); }));
@@ -5929,8 +5976,8 @@ async function hashPass(pass, saltHex) {
 }
 async function enterLocal(username, acc) {
   auth.kind = "local"; auth.id = "acc:" + username; auth.canEdit = false; auth.user = username;
-  auth.profile = { role: "student", name: String(acc.name || username).slice(0, 40), cls: String(acc.cls || "").slice(0, 20), school: String(acc.school || "").slice(0, 60) };
-  auth.role = "student"; auth.name = auth.profile.name;
+  auth.profile = { role: "student", name: String(acc.name || username).slice(0, 40), cls: String(acc.cls || "").slice(0, 20), school: String(acc.school || "").slice(0, 60), src: String(acc.src || ""), srcLabel: String(acc.srcLabel || "") };
+  auth.role = "student"; auth.name = auth.profile.name; setTimeout(() => { exSubscribe(); refreshAll(); renderSrc(); exRender(); }, 0);
   let w = null; try { w = userCap && userCap.can ? await userCap.can("data.write") : null; } catch (e) {}
   auth.readOnly = w === false;
   if (localMode && col) {
@@ -6085,7 +6132,8 @@ async function fbCreateStudent(user, pass, data, r, taken) {
     try {
       const cr = await sec.auth().createUserWithEmailAndPassword(fbEmail(user), pass);
       const uid = cr.user.uid; await sec.auth().signOut();
-      await db.doc("profiles/" + uid).set({ role: "student", ...data, username: user, by: auth.id, createdAt: Date.now(), updatedAt: Date.now() });
+      await db.doc("profiles/" + uid).set({ role: "student", ...data, schoolKey: schKey(data.school), username: user, by: auth.id, createdAt: Date.now(), updatedAt: Date.now() });
+      if (!mySchoolName() || schKey(data.school) !== teacherKey()) await addMember(teacherKey(), { uid, name: data.name, cls: data.cls }).catch(() => {});
       return user;
     } catch (e) {
       if (e?.code !== "auth/email-already-in-use") throw e;
@@ -6265,7 +6313,7 @@ $("rosterCreate").addEventListener("click", async () => {
       const r = list[i]; $("rosterStatus").innerHTML = `<span class="spin"></span> Đang tạo ${i + 1}/${list.length}…`;
       let user = makeUsername(r.name, r.cls, taken); const pass = genPass();
       if (FB) user = await fbCreateStudent(user, pass, { name: r.name.slice(0, 40), cls: r.cls.slice(0, 20), school }, r, taken);
-      else await writeAccount(user, { name: r.name.slice(0, 40), cls: r.cls.slice(0, 20), school, createdAt: Date.now() }, pass);
+      else await writeAccount(user, { name: r.name.slice(0, 40), cls: r.cls.slice(0, 20), school, ...(mySchoolName() ? {} : { src: teacherKey(), srcLabel: auth.name }), createdAt: Date.now() }, pass);
       creds.push({ name: r.name, cls: r.cls, user, pass });
     }
     $("rosterStatus").textContent = `Đã tạo ${creds.length} tài khoản.`; $("rosterText").value = "";
@@ -6295,7 +6343,7 @@ const exFromLocal = (v) => v ? new Date(v).getTime() || 0 : 0;
 function exStatus(e, now = Date.now()) { if (!e.open) return "draft"; if (e.openAt && now < e.openAt) return "soon"; if (e.closeAt && now > e.closeAt) return "closed"; return "open"; }
 const exIsTx = (e) => e.kind === "tx";
 function exForMe(e) {
-  if ("school" in e && e.school !== mySchool()) return false;
+  if (e.school) { if (isTeacher() ? e.school !== teacherKey() : !studentSources().some((x) => x.key === e.school)) return false; }
   if (isTeacher()) return true;
   if (!e.open) return false;
   const mine = String(auth.profile?.cls || "").trim().toLowerCase(), want = String(e.cls || "").trim().toLowerCase();
@@ -6340,6 +6388,7 @@ function exRanking(e, cls = "") {
 function exSubscribe() {
   if (exSubbed || !db || auth.kind === "offline") return; exSubbed = true;
   db.collection("exams").onSnapshot((s) => { exams = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((e) => e && Array.isArray(e.qids)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); exRender(); }, () => {});
+  db.collection("members").onSnapshot((s) => { membersAll = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m && m.key && m.uid); refreshAll(); renderSrc(); renderJoins(); exRender(); renderClass(); }, () => {});
   db.collection("attempts").onSnapshot((s) => { attempts = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a && a.examId && a.uid); exFinalizeMine(); exRender(); }, () => {});
   setInterval(() => { if (exMode === "list" && !$("view-exam").hidden) exRenderList(); }, 30000);
 }
@@ -6367,7 +6416,7 @@ function exBadge() {
 }
 function exChips(e) {
   const st = EX_ST[exStatus(e)], k = EX_KINDS[e.kind] || EX_KINDS.tx;
-  const c = [[st[0], st[1]], [k[0], ""], [e.subject || "Toán", "grey"], [e.cls ? "Lớp " + e.cls : "Mọi lớp", "grey"], [(e.qids || []).length + " câu", "grey"], [(e.duration || 15) + " phút", "grey"], [e.maxAttempts ? "Tối đa " + e.maxAttempts + " lần" : "Không giới hạn lượt", "grey"]];
+  const c = [[st[0], st[1]], [k[0], ""], ...(!isTeacher() && e.byName ? [[e.byName, ""]] : []), [e.subject || "Toán", "grey"], [e.cls ? "Lớp " + e.cls : "Mọi lớp", "grey"], [(e.qids || []).length + " câu", "grey"], [(e.duration || 15) + " phút", "grey"], [e.maxAttempts ? "Tối đa " + e.maxAttempts + " lần" : "Không giới hạn lượt", "grey"]];
   return c.map(([t, cls]) => `<span class="chip ${cls}">${esc(t)}</span>`).join(" ");
 }
 function exRenderList() {
@@ -6489,7 +6538,7 @@ async function exSave(open) {
   const rank = { mc: 0, tf: 1, short: 2 };
   const qids = qs.slice().sort((a, b) => rank[qType(a)] - rank[qType(b)]).map((q) => q.id); /* TN → Đ/S → TLN như đề thi mới */
   const old = exEditId ? exams.find((x) => x.id === exEditId) : null;
-  const doc = { title, kind: $("exKind").value, subject: old?.subject || curSubject, cls: $("exCls").value.trim(), school: old && "school" in old ? old.school : mySchool(), schoolName: old && "school" in old ? old.schoolName || "" : mySchoolName(), duration: dur, maxAttempts: +$("exMax").value || 0, openAt, closeAt, scoring: $("exScoring").value, review: $("exReview").value, shuffle: $("exShuffle").checked, showRank: $("exShowRank").checked, qids, open: !!open, by: auth.id, byName: auth.name, createdAt: old?.createdAt || Date.now(), updatedAt: Date.now() };
+  const doc = { title, kind: $("exKind").value, subject: old?.subject || curSubject, cls: $("exCls").value.trim(), school: old && old.school ? old.school : teacherKey(), schoolName: old && old.school ? old.schoolName || "" : mySchoolName(), duration: dur, maxAttempts: +$("exMax").value || 0, openAt, closeAt, scoring: $("exScoring").value, review: $("exReview").value, shuffle: $("exShuffle").checked, showRank: $("exShowRank").checked, qids, open: !!open, by: auth.id, byName: auth.name, createdAt: old?.createdAt || Date.now(), updatedAt: Date.now() };
   const b1 = $("exSaveDraft"), b2 = $("exSaveOpen"); b1.disabled = b2.disabled = true;
   try {
     if (exEditId) await db.doc("exams/" + exEditId).set(doc); else await db.collection("exams").add(doc);
@@ -6746,14 +6795,133 @@ async function exExport(e, rows) {
   } catch (er) { if (er?.code !== "cancelled" && er?.code !== "declined") toast("Không xuất được tệp"); }
 }
 
+
+/* ---------- Mã giáo viên, tham gia lớp, chọn nguồn câu hỏi ---------- */
+let myCode = null, codesSubbed = false, codeMaking = false;
+const CODE_CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const normCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const newCodeStr = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_CH[b % CODE_CH.length]).join("");
+const codeLabel = () => mySchoolName() ? auth.name + " · " + mySchoolName() : auth.name;
+function codesSubscribe() {
+  if (codesSubbed || !db || !isTeacher() || auth.kind === "offline" || !auth.id) return; codesSubbed = true;
+  db.collection("codes").onSnapshot((snap) => {
+    const mine = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((c) => c.uid === auth.id).sort((a, b) => (b.at || 0) - (a.at || 0));
+    myCode = mine[0] || null;
+    if (!myCode) { makeCode(); return; }
+    if (myCode.key !== teacherKey() || myCode.label !== codeLabel() || myCode.name !== auth.name) db.doc("codes/" + myCode.id).update({ key: teacherKey(), label: codeLabel(), name: auth.name }).catch(() => {});
+    showCode();
+  }, () => {});
+}
+async function makeCode(old) {
+  if (codeMaking) return; codeMaking = true;
+  try {
+    for (let k = 0; k < 5; k++) {
+      const id = newCodeStr();
+      const ex = await db.doc("codes/" + id).get().catch(() => null);
+      if (ex && ex.exists) continue;
+      await db.doc("codes/" + id).set({ uid: auth.id, name: auth.name, key: teacherKey(), label: codeLabel(), at: Date.now() });
+      if (old) await db.doc("codes/" + old).delete().catch(() => {});
+      myCode = { id, uid: auth.id, key: teacherKey(), label: codeLabel(), at: Date.now() }; showCode();
+      return id;
+    }
+  } catch (e) { toast("Không tạo được mã giáo viên (" + (e?.code || "lỗi") + ")"); }
+  finally { codeMaking = false; }
+}
+function showCode() {
+  if (!$("inviteCodeBox")) return;
+  $("inviteCodeBox").hidden = !myCode; $("inviteCodeHint").hidden = !myCode;
+  if (myCode) $("inviteCode").textContent = myCode.id;
+  drawInvite();
+}
+$("inviteCodeCopy").addEventListener("click", () => { try { navigator.clipboard.writeText(myCode.id).then(() => toast("Đã sao chép mã " + myCode.id), () => toast("Mã giáo viên: " + myCode.id)); } catch (e) { toast("Mã giáo viên: " + myCode.id); } });
+$("inviteCodeNew").addEventListener("click", async (ev) => {
+  const b = ev.currentTarget;
+  if (!b.dataset.c) { b.dataset.c = "1"; b.textContent = "Đổi thật?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.c; b.textContent = "Đổi mã"; } }, 3500); return; }
+  delete b.dataset.c; b.textContent = "Đổi mã"; b.disabled = true;
+  const id = await makeCode(myCode && myCode.id); b.disabled = false;
+  if (id) toast("Mã mới: " + id + ". Mã cũ không dùng được nữa, học sinh đã tham gia vẫn ở trong lớp.");
+});
+async function addMember(key, who, extra = {}) {
+  if (!key || !who.uid) return;
+  const doc = { key, uid: who.uid, name: who.name || "", cls: who.cls || "", teacherUid: auth.id, teacherName: auth.name, label: mySchoolName() && key === mySchool() ? schoolLabel(mySchoolName()) : auth.name, at: Date.now(), ...extra };
+  await db.doc("members/" + memberId(key, who.uid)).set(doc);
+  if (!membersAll.some((m) => m.key === key && m.uid === who.uid)) membersAll.push({ id: memberId(key, who.uid), ...doc });
+}
+async function joinCode(raw) {
+  const code = normCode(raw);
+  if (code.length < 4) throw new Error("Mã giáo viên gồm 6 ký tự, ví dụ 7K2QXM.");
+  if (!db || !auth.id) throw new Error("Đăng nhập rồi mới tham gia lớp được.");
+  const snap = await withTimeout(db.doc("codes/" + code).get(), 10000);
+  if (!snap.exists) throw new Error(`Không tìm thấy mã ${code}. Kiểm tra lại với giáo viên (mã có thể đã được đổi).`);
+  const c = snap.data();
+  if (c.uid === auth.id) throw new Error("Đây là mã của chính bạn.");
+  const lbl = c.label || c.name || "Giáo viên";
+  if (!myJoins().some((m) => m.key === c.key)) {
+    const doc = { key: c.key, uid: auth.id, name: auth.name || "", cls: (auth.profile && auth.profile.cls) || "", code, teacherUid: c.uid, teacherName: c.name || "", label: lbl, at: Date.now() };
+    await db.doc("members/" + memberId(c.key, auth.id)).set(doc);
+    if (!membersAll.some((m) => m.key === c.key && m.uid === auth.id)) membersAll.push({ id: memberId(c.key, auth.id), ...doc });
+  }
+  setSrc(c.key); renderJoins();
+  return lbl;
+}
+async function joinPending() {
+  let code = null; try { code = localStorage.getItem("gquiz-join"); } catch (e) {}
+  if (!code || !auth.id || auth.role === "guest") return;
+  try { localStorage.removeItem("gquiz-join"); } catch (e) {}
+  if (isTeacher()) return;
+  try { const lbl = await joinCode(code); toast("Đã tham gia lớp của " + lbl); } catch (e) { toast(e?.message || "Không tham gia được lớp"); }
+}
+function renderJoins() {
+  const box = $("joinList"); if (!box) return;
+  box.innerHTML = "";
+  const list = [];
+  if (mySchoolName()) list.push({ label: schoolLabel(mySchoolName()), fixed: "theo trường trong hồ sơ" });
+  myJoins().forEach((m) => list.push({ label: m.label || m.teacherName || "Giáo viên", m }));
+  if (!list.length) { box.innerHTML = `<div class="hint">Chưa tham gia lớp nào.</div>`; return; }
+  for (const it of list) {
+    const r = document.createElement("div"); r.className = "join-row";
+    r.innerHTML = `<b></b><span class="hint"></span><span class="spacer"></span>`;
+    r.querySelector("b").textContent = it.label; r.querySelector(".hint").textContent = it.fixed || "";
+    if (it.m) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.textContent = "Rời lớp";
+      b.onclick = async () => {
+        if (!b.dataset.c) { b.dataset.c = "1"; b.textContent = "Rời thật?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.c; b.textContent = "Rời lớp"; } }, 3500); return; }
+        b.disabled = true;
+        try { await db.doc("members/" + it.m.id).delete(); membersAll = membersAll.filter((x) => x !== it.m); renderJoins(); renderSrc(); refreshAll(); exRender(); toast("Đã rời lớp " + it.label); }
+        catch (e) { b.disabled = false; toast("Không rời được (" + (e?.code || "lỗi") + ")"); }
+      };
+      r.appendChild(b);
+    }
+    box.appendChild(r);
+  }
+}
+$("joinBtn").addEventListener("click", async () => {
+  const b = $("joinBtn"), msg = $("joinMsg"); b.disabled = true; msg.textContent = "Đang kiểm tra mã…";
+  try { const lbl = await joinCode($("joinCode").value); $("joinCode").value = ""; msg.textContent = "Đã tham gia lớp của " + lbl + "."; toast("Đã tham gia lớp của " + lbl); }
+  catch (e) { msg.textContent = e?.message || "Không tham gia được (" + (e?.code || "lỗi") + ")"; }
+  finally { b.disabled = false; }
+});
+$("joinCode").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("joinBtn").click(); } });
+function setSrc(k) { curSrc = k; try { localStorage.setItem("gquiz-src", k); } catch (e) {} refreshAll(); renderSrc(); renderRank(); updateLobby(); }
+function renderSrc() {
+  const sel = $("srcSel"); if (!sel) return;
+  const ss = isTeacher() || auth.role === "guest" ? [] : studentSources();
+  sel.hidden = ss.length < 2;
+  if (sel.hidden) return;
+  const cur = srcKey();
+  sel.innerHTML = ss.map((x) => `<option value="${esc(x.key)}">Câu hỏi: ${esc(x.label)}</option>`).join("");
+  sel.value = cur;
+}
+$("srcSel").addEventListener("change", (e) => { setSrc(e.target.value); toast("Đang dùng câu hỏi của " + e.target.selectedOptions[0].textContent.replace(/^Câu hỏi: /, "")); });
+
 function enterApp() {
   const p = auth.profile;
   auth.role = auth.canEdit && (!p || p.role !== "student") ? "teacher" : "student";
   auth.name = (p && p.name) || auth.acctName || "Bạn";
   applyRole(); authShow(null);
-  exSubscribe(); exRender(); refreshAll();
+  exSubscribe(); exRender(); refreshAll(); renderSrc(); codesSubscribe(); joinPending();
   if (isTeacher() && !$("rosterSchool").value) $("rosterSchool").value = mySchoolName();
-  if (FB && isTeacher() && p && p.schoolKey !== schKey(p.school)) { p.schoolKey = schKey(p.school); db.doc("profiles/" + auth.id).update({ schoolKey: p.schoolKey }).catch(() => {}); }
+  if (FB && p && p.schoolKey !== schKey(p.school)) { p.schoolKey = schKey(p.school); db.doc("profiles/" + auth.id).update({ schoolKey: p.schoolKey }).catch(() => {}); }
   if (isTeacher() && !profilesSub && db) {
     profilesSub = db.collection("profiles").onSnapshot((snap) => { profilesAll = snap.docs.map((d) => ({ id: d.id, ...cleanProfile(d.data()) })); renderClass(); }, () => {});
     if (FB) db.collection("teachers").onSnapshot((snap) => { fbTeacherIds = new Set(snap.docs.map((d) => d.id)); fbAdminIds = new Set(snap.docs.filter((d) => !(d.data() || {}).by).map((d) => d.id)); renderClass(); }, () => {});
@@ -6898,7 +7066,9 @@ function renderClass() {
     d.querySelector("span").textContent = pend.map((p) => p.name + (p.school ? " (" + p.school + ")" : "")).join(", ");
     pbox.appendChild(d);
   }
-  const list = people.filter((p) => p.role === "student" && (!f || p.cls === f) && (!q || p.name.toLowerCase().includes(q))).sort((a, b) => a.cls.localeCompare(b.cls, "vi", { numeric: true }) || a.name.localeCompare(b.name, "vi"));
+  const tk = teacherKey(), memOf = (p) => membersAll.find((m) => m.key === tk && m.uid === p.id);
+  const mineP = (p) => amAdmin() || (mySchoolName() && schKey(p.school) === tk) || !!memOf(p) || (p.src && p.src === tk) || (p.by && p.by === auth.id);
+  const list = people.filter((p) => p.role === "student" && mineP(p) && (!f || p.cls === f) && (!q || p.name.toLowerCase().includes(q))).sort((a, b) => a.cls.localeCompare(b.cls, "vi", { numeric: true }) || a.name.localeCompare(b.name, "vi"));
   const box = $("clsList"); box.innerHTML = "";
   if (!list.length) { box.innerHTML = `<div class="empty"><b>Chưa có học sinh nào</b>Tạo tài khoản cho học sinh ở mục trên, hoặc học sinh có email trường tự tạo hồ sơ. Danh sách sẽ hiện ở đây.</div>`; return; }
   for (const p of list) {
@@ -6909,6 +7079,17 @@ function renderClass() {
     row.querySelector("b").textContent = p.name;
     row.querySelector(".hint").textContent = ["Lớp " + (p.cls || "?"), p.school, p.local ? "tài khoản GQUIZ: " + p.local : FB ? (p.username ? "tên đăng nhập: " + p.username : "tài khoản Google") : "tài khoản claude.ai", p.disabled ? "ĐÃ KHOÁ" : "", `${mine.length} lượt thi`].filter(Boolean).join(" · ");
     const chips = row.querySelector(".cls-chips");
+    const mem = memOf(p);
+    if (mem) {
+      row.querySelector(".hint").textContent += " · tham gia bằng mã giáo viên";
+      const acts = document.createElement("span"); acts.className = "cls-acts";
+      const rb = document.createElement("button"); rb.className = "btn small"; rb.textContent = "Xoá khỏi lớp";
+      rb.onclick = async () => {
+        if (!rb.dataset.c) { rb.dataset.c = "1"; rb.textContent = "Xoá thật?"; setTimeout(() => { if (rb.isConnected) { delete rb.dataset.c; rb.textContent = "Xoá khỏi lớp"; } }, 3500); return; }
+        try { await db.doc("members/" + mem.id).delete(); membersAll = membersAll.filter((x) => x !== mem); renderClass(); toast("Đã xoá " + p.name + " khỏi lớp"); } catch (e) { toast("Không xoá được (" + (e?.code || "lỗi") + ")"); }
+      };
+      acts.appendChild(rb); chips.appendChild(acts);
+    }
     if (FB) {
       const acts = document.createElement("span"); acts.className = "cls-acts";
       const lb = document.createElement("button"); lb.className = "btn small" + (p.disabled ? "" : " danger"); lb.textContent = p.disabled ? "Mở khoá" : "Khoá";
