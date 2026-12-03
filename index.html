@@ -2043,6 +2043,13 @@ const vis = () => bank.filter((b) => subjOf(b) === curSubject && inMine(b));
 const visCommon = () => bank.filter((b) => subjOf(b) === curSubject && b.common);
 let bScope = "mine";
 const bankList = () => bScope === "common" ? visCommon() : vis();
+/* Nguồn câu hỏi để chơi: ngân hàng của mình (trường / cá nhân / lớp đã tham gia) hoặc ngân hàng chung */
+let playCommon = (() => { try { return localStorage.getItem("gquiz-play-common") === "1"; } catch (e) { return false; } })();
+const canPlayCommon = () => !!(auth && auth.id && auth.role !== "guest" && auth.kind !== "offline" && !localMode);
+const usingCommon = () => playCommon && canPlayCommon();
+const playVis = () => usingCommon() ? visCommon() : vis();
+const playKey = () => usingCommon() ? "chung" : srcKey();
+const playGrades = () => [...new Set(playVis().map((b) => b.grade).filter(Boolean))].sort((a, b) => a - b);
 const topics = () => [...new Set(vis().map((b) => b.topic || "Chung"))].sort((a, b) => a.localeCompare(b, "vi"));
 const grades = () => [...new Set(vis().map((b) => b.grade).filter(Boolean))].sort((a, b) => a - b);
 /* Students only see questions of their own grade (taken from the class in their profile, e.g. "7A" → 7).
@@ -2051,19 +2058,19 @@ function studentGrade() {
   try { return auth && auth.role === "student" && auth.profile ? normGrade(auth.profile.cls) : ""; } catch (e) { return ""; }
 }
 function gradeOk(b, sg) { return !sg || !b.grade || b.grade === sg; }
-function topicsFor(sg) { return [...new Set(vis().filter((b) => gradeOk(b, sg)).map((b) => b.topic || "Chung"))].sort((a, b) => a.localeCompare(b, "vi")); }
+function topicsFor(sg, from) { return [...new Set((from || playVis()).filter((b) => gradeOk(b, sg)).map((b) => b.topic || "Chung"))].sort((a, b) => a.localeCompare(b, "vi")); }
 function lockGrade(sel, sg) {
   if (sg) { sel.innerHTML = `<option value="${esc(sg)}">Lớp ${esc(sg)} (theo hồ sơ)</option>`; sel.value = sg; sel.disabled = true; }
   else sel.disabled = false;
 }
 function refreshAll() {
-  $("bankCount").textContent = vis().length;
+  $("bankCount").textContent = playVis().length;
   syncSubjectUi();
   const sg = studentGrade();
   fillSelect($("pTopic"), topicsFor(sg), "Tất cả chủ đề lớp " + (sg || ""), (t) => t);
   if (!sg) $("pTopic").options[0].textContent = "Tất cả chủ đề";
   fillSelect($("bTopic"), [...new Set(bankList().map((b) => b.topic || "Chung"))].sort((a, b) => a.localeCompare(b, "vi")), "Tất cả chủ đề");
-  if (sg) lockGrade($("pGrade"), sg); else { lockGrade($("pGrade"), ""); fillSelect($("pGrade"), grades(), "Tất cả các lớp", (g) => "Lớp " + g); }
+  if (sg) lockGrade($("pGrade"), sg); else { lockGrade($("pGrade"), ""); fillSelect($("pGrade"), playGrades(), "Tất cả các lớp", (g) => "Lớp " + g); }
   fillSelect($("bGrade"), [...new Set(bankList().map((b) => b.grade).filter(Boolean))].sort((a, b) => a - b), "Tất cả các lớp", (g) => "Lớp " + g);
   const sl = $("schoolList"); if (sl) sl.innerHTML = [...new Set(bank.map((b) => String(b.schoolName || "").trim()).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join("");
   updatePool();
@@ -2077,13 +2084,13 @@ $("edGrade").innerHTML = `<option value="">Chưa đặt</option>` + GRADES.map((
 function pool() {
   const t = $("pTopic").value, g = $("pGrade").value, l = $("pLevel").value;
   const sg = studentGrade();
-  return vis().filter((b) => (!t || b.topic === t) && (sg ? gradeOk(b, sg) : (!g || b.grade === g)) && (!l || b.level === l));
+  return playVis().filter((b) => (!t || b.topic === t) && (sg ? gradeOk(b, sg) : (!g || b.grade === g)) && (!l || b.level === l));
 }
 function updatePool() {
   const n = pool().length;
   $("poolInfo").textContent = bank.length ? `${n} câu phù hợp` : "";
   $("startBtn").disabled = n === 0;
-  $("playEmpty").hidden = vis().length > 0;
+  $("playEmpty").hidden = playVis().length > 0;
 }
 ["pTopic", "pGrade", "pLevel"].forEach((id) => $(id).addEventListener("change", updatePool));
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -2231,7 +2238,7 @@ function renderBank() {
   if (isTeacher() && !common && legacy.length && amAdmin()) {
     const btns = [];
     btns.push([mySchoolName() ? "Chuyển vào " + schoolLabel(mySchoolName()) : "Chuyển vào ngân hàng của tôi", async () => { await patchQuestions(legacy, { school: teacherKey(), schoolName: mySchoolName(), common: false }); toast(`Đã chuyển ${legacy.length} câu vào ngân hàng của bạn`); }]);
-    btns.push(["Đưa lên ngân hàng chung", async () => { await patchQuestions(legacy, { school: teacherKey(), schoolName: mySchoolName(), common: true, by: auth.id || "", byName: auth.name || "" }); toast(`Đã đưa ${legacy.length} câu lên ngân hàng chung`); }]);
+    btns.push(["Chuyển vào ngân hàng của tôi và đăng lên chung", async () => { const copy = legacy.slice(); await patchQuestions(copy, { school: teacherKey(), schoolName: mySchoolName(), common: false }); const n = await addQuestions(copy, { common: true }); toast(`Đã chuyển ${copy.length} câu vào ngân hàng của bạn và đăng ${n} câu lên ngân hàng chung`); }]);
     addNote("", `Có ${legacy.length} câu hỏi lưu từ trước khi chia ngân hàng theo trường, hiện trường nào cũng thấy.`, btns);
   }
   const s = $("bSearch").value.trim().toLowerCase(), t = $("bTopic").value, g = $("bGrade").value;
@@ -3302,7 +3309,7 @@ const ROUNDS = {
 };
 const GAMES = { hunt: "Truy tìm báu vật", tug: "Kéo co đối kháng", heist: "Cướp ngân hàng", monster: "Săn quái vật", race: "Đua xe vượt chướng ngại", moba: "Đại chiến phá trụ" };
 const GAME_KEYS = ["hunt", "tug", "heist", "monster", "race", "moba"];
-const subjScores = () => scores.filter((s) => (s.subject || "Toán") === curSubject && (!s.src || s.src === srcKey()));
+const subjScores = () => scores.filter((s) => (s.subject || "Toán") === curSubject && (!s.src || s.src === playKey()));
 const ROUND_KEYS = ["loai", "banket", "chungket"];          // ranked rounds, in order
 const PREV_ROUND = { loai: "luyen", banket: "loai", chungket: "banket" };  // round that must be passed first
 const NEXT_ROUND = { luyen: "loai", loai: "banket", banket: "chungket" };
@@ -3332,7 +3339,7 @@ async function saveScore(rec) {
   rec = { ...rec, createdAt: Date.now() };
   if (auth.id && auth.role !== "guest" && !rec.team && !String(rec.mode || "").startsWith("Hai đội")) rec.uid = auth.id;
   rec.subject = rec.subject || curSubject;
-  if (!rec.src && srcKey()) rec.src = srcKey();
+  if (!rec.src && playKey()) rec.src = playKey();
   if (rec.passed && NEXT_ROUND[rec.round]) addLocalPass(passKey(rec.game, rec.name.toLowerCase(), rec.round));
   if (localMode || !scoreCol) { scores.push({ id: "l" + Date.now(), ...rec }); scores.sort((a, b) => b.score - a.score); saveLocalScores(); renderRank(); updateLobby(); return true; }
   const asCode = () => { const code = makeResultCode(rec); rememberCode(code, rec); return { code }; };
@@ -5330,11 +5337,11 @@ try { $("gName").value = localStorage.getItem("math-quiz-name") || ""; } catch (
 document.querySelectorAll("#gGames .gcard").forEach((b) => b.addEventListener("click", () => { selGame = b.dataset.game; updateLobby(); }));
 document.querySelectorAll("#gRounds .rcard").forEach((b) => b.addEventListener("click", () => { if (b.classList.contains("locked")) { toast("Hãy vượt qua " + ROUNDS[PREV_ROUND[b.dataset.round]].label.toLowerCase() + " trước"); return; } selRound = b.dataset.round; updateLobby(); }));
 ["gName", "gTugMode", "gTopic", "gGrade", "gHeistTeams"].forEach((id) => $(id).addEventListener("input", updateLobby));
-function gamePool() { const t = $("gTopic").value, g = $("gGrade").value, sg = studentGrade(); return vis().filter((b) => (!t || b.topic === t) && (sg ? gradeOk(b, sg) : (!g || b.grade === g))); }
+function gamePool() { const t = $("gTopic").value, g = $("gGrade").value, sg = studentGrade(); return playVis().filter((b) => (!t || b.topic === t) && (sg ? gradeOk(b, sg) : (!g || b.grade === g))); }
 function updateLobby() {
   const sg = studentGrade();
   fillSelect($("gTopic"), topicsFor(sg), sg ? "Tất cả chủ đề lớp " + sg : "Tất cả chủ đề");
-  if (sg) lockGrade($("gGrade"), sg); else { lockGrade($("gGrade"), ""); fillSelect($("gGrade"), grades(), "Tất cả các lớp", (g) => "Lớp " + g); }
+  if (sg) lockGrade($("gGrade"), sg); else { lockGrade($("gGrade"), ""); fillSelect($("gGrade"), playGrades(), "Tất cả các lớp", (g) => "Lớp " + g); }
   document.querySelectorAll("#gGames .gcard").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.game === selGame)));
   const twoTeams = (selGame === "tug" && $("gTugMode").value === "2") || (selGame === "heist" && +$("gHeistTeams").value > 1);
   const name = $("gName").value.trim();
@@ -5365,14 +5372,14 @@ function updateLobby() {
   [0, 1, 2, 3].forEach((k) => { $("gH" + k).hidden = k >= nh; });
   const n = uniqPool(gamePool()).length, need = roundNeed(selGame, selRound);
   const fresh = RANKED.includes(selRound) ? (() => { const o = otherRoundKeys(selRound); return uniqPool(gamePool()).filter((q) => !o.has(qKey(q))).length; })() : n;
-  $("gInfo").textContent = `${n} câu hỏi phù hợp` + (n && need && fresh < need ? (RANKED.includes(selRound) && fresh < n ? ` · còn ${fresh} câu chưa gặp ở vòng khác, vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ` : ` · vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ`) : "");
+  $("gInfo").textContent = `${n} câu hỏi phù hợp` + (usingCommon() ? " trong ngân hàng chung" : "") + (n && need && fresh < need ? (RANKED.includes(selRound) && fresh < n ? ` · còn ${fresh} câu chưa gặp ở vòng khác, vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ` : ` · vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ`) : "");
   $("gEmpty").hidden = n > 0; $("gStart").disabled = n === 0;
 }
 
 /* ---- question queue ---- */
 /* Câu đã gặp ở từng vòng (theo học sinh, môn, nguồn câu hỏi) để các vòng không lặp câu của nhau */
 const USED_MAX = 3000;
-function usedKey() { return "gquiz-used:" + ((auth && auth.id) || "khach") + ":" + curSubject + ":" + (srcKey() || "-"); }
+function usedKey() { return "gquiz-used:" + ((auth && auth.id) || "khach") + ":" + curSubject + ":" + (playKey() || "-"); }
 function loadUsed() { try { return JSON.parse(localStorage.getItem(usedKey()) || "{}") || {}; } catch (e) { return {}; } }
 function saveUsed(u) { try { localStorage.setItem(usedKey(), JSON.stringify(u)); } catch (e) {} }
 const RANKED = ["loai", "banket", "chungket"];
@@ -6504,7 +6511,7 @@ function exOpenForm(e) {
   exPicked = e ? (e.qids || []).filter((id) => bank.some((q) => q.id === id)) : [];
   const classes = [...new Set(profilesAll.concat(accountsAll || []).map((p) => p.cls).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
   $("exClsList").innerHTML = classes.map((c) => `<option value="${esc(c)}">`).join("");
-  fillSelect($("exFTopic"), topicsFor(""), "Mọi chủ đề"); fillSelect($("exFGrade"), grades(), "Mọi lớp", (g) => "Lớp " + g);
+  fillSelect($("exFTopic"), topicsFor("", vis()), "Mọi chủ đề"); fillSelect($("exFGrade"), grades(), "Mọi lớp", (g) => "Lớp " + g);
   $("exFormErr").textContent = "";
   if (e && attempts.some((a) => a.examId === e.id)) $("exFormErr").textContent = "Đề đã có học sinh làm. Đổi câu hỏi hoặc cách tính điểm sẽ làm thay đổi điểm các bài đã nộp.";
   exShowPane("form"); exRenderPick();
@@ -6926,14 +6933,17 @@ $("joinCode").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.pr
 function setSrc(k) { curSrc = k; try { localStorage.setItem("gquiz-src", k); } catch (e) {} refreshAll(); renderSrc(); renderRank(); updateLobby(); }
 function renderSrc() {
   const sel = $("srcSel"); if (!sel) return;
-  const ss = isTeacher() || auth.role === "guest" ? [] : studentSources();
-  sel.hidden = ss.length < 2;
-  if (sel.hidden) return;
-  const cur = srcKey();
-  sel.innerHTML = ss.map((x) => `<option value="${esc(x.key)}">Câu hỏi: ${esc(x.label)}</option>`).join("");
-  sel.value = cur;
+  if (!canPlayCommon()) { sel.hidden = true; return; }
+  const ss = isTeacher() ? [{ key: teacherKey(), label: mySchoolName() ? schoolLabel(mySchoolName()) : "Ngân hàng của tôi" }] : studentSources();
+  if (!ss.length) ss.push({ key: srcKey(), label: "Câu hỏi hiện có" });
+  const opts = ss.map((x) => [x.key, x.label]).concat([["*chung", "Ngân hàng chung"]]);
+  sel.hidden = false;
+  sel.innerHTML = opts.map(([k, l]) => `<option value="${esc(k)}">Câu hỏi: ${esc(l)}</option>`).join("");
+  sel.value = usingCommon() ? "*chung" : srcKey();
 }
-$("srcSel").addEventListener("change", (e) => { setSrc(e.target.value); toast("Đang dùng câu hỏi của " + e.target.selectedOptions[0].textContent.replace(/^Câu hỏi: /, "")); });
+$("srcSel").addEventListener("change", (e) => {
+  playCommon = e.target.value === "*chung"; try { localStorage.setItem("gquiz-play-common", playCommon ? "1" : "0"); } catch (er) {}
+  if (playCommon) { refreshAll(); renderSrc(); renderRank(); updateLobby(); } else setSrc(e.target.value); toast("Đang dùng câu hỏi của " + e.target.selectedOptions[0].textContent.replace(/^Câu hỏi: /, "")); });
 
 function enterApp() {
   const p = auth.profile;
