@@ -34,89 +34,6 @@ window.GQUIZ_FB_CONFIG = {
   } catch (e) { console.error("Firebase", e); }
 })();
 </script>
-<script>window.GQUIZ_AI_CONFIG = {"apiKey": "AIzaSyD1IWrEqGMOt7R0CVE_acYSlLPm-2OdGTc", "authDomain": "gquiz-ai.firebaseapp.com", "projectId": "gquiz-ai", "storageBucket": "gquiz-ai.firebasestorage.app", "messagingSenderId": "1044487490165", "appId": "1:1044487490165:web:03f75be3b01a7da783863c"};</script>
-<script>
-/* ===== AI: Gemini qua Firebase AI Logic (thay cho "Thêm bằng Claude") ===== */
-window.GQUIZ_AI = true;
-(function () {
-  if (!window.claude) return;
-  var BASE = "https://www.gstatic.com/firebasejs/13.3.0/";
-  var MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"];
-  var KEY = "gquiz-ai-model", st = null;
-  function init() {
-    if (st) return st;
-    var own = !!window.GQUIZ_AI_CONFIG; /* dự án Firebase riêng cho AI (không dùng chung đăng nhập) */
-    st = Promise.all([import(BASE + "firebase-app.js"), import(BASE + "firebase-ai.js"), own ? null : import(BASE + "firebase-auth.js").catch(function () { return null; })]).then(async function (m) {
-      /* cùng dự án: app mặc định đọc lại phiên đăng nhập đã lưu để gửi kèm mã xác thực Firebase cho AI */
-      var app = own ? m[0].initializeApp(window.GQUIZ_AI_CONFIG, "gquiz-ai") : m[0].initializeApp(window.GQUIZ_FB_CONFIG);
-      if (m[2]) { try { var au = m[2].getAuth(app); await Promise.race([au.authStateReady(), new Promise(function (ok) { setTimeout(ok, 4000); })]); window.gqAiAuth = au; } catch (e) { console.warn("AI auth", e); } }
-      return { AI: m[1], ai: m[1].getAI(app, { backend: new m[1].GoogleAIBackend() }) };
-    });
-    st.catch(function () { st = null; });
-    return st;
-  }
-  function b64(blob) {
-    return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(",")[1]); }; fr.onerror = no; fr.readAsDataURL(blob); });
-  }
-  function parse(text) {
-    var t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
-    try { return JSON.parse(t); } catch (e) {}
-    var a = t.indexOf("["), b = t.lastIndexOf("]");
-    if (a >= 0 && b > a) { var u = t.slice(a, b + 1); try { return JSON.parse(u); } catch (e) {}
-      try { return JSON.parse(u.replace(/\\(?!["\\\/bfnrtu])/g, "\\\\")); } catch (e) {} }
-    throw { code: "invalid_json" };
-  }
-  function mapErr(e) {
-    var code = e && e.code, sc = e && e.customErrorData && e.customErrorData.status, msg = String((e && e.message) || "");
-    var detail = msg.replace(/^[\s\S]*?\[\d{3}[^\]]*\]\s*/, "").slice(0, 400);
-    if (code === "api-not-enabled") return { code: "ai_off", message: detail };
-    if (sc === 403) return { code: "ai_403", message: detail };
-    if (sc === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) return { code: /quota|exhausted/i.test(msg) ? "quota" : "rate_limited" };
-    if (/token count|too long|exceeds the maximum/i.test(msg)) return { code: "prompt_too_large" };
-    if (/SAFETY|blocked/i.test(msg)) return { code: "refused" };
-    if (code === "parse-failed") return { code: "invalid_json" };
-    if (sc === 401 && /app ?check/i.test(msg)) return { code: "ai_appcheck" };
-    if (sc === 401) return { code: "ai_auth", message: detail };
-    return { code: "other", message: msg.replace(/^AI:\s*/, "").slice(0, 400) };
-  }
-  var sample = {
-    limits: async function () { return { images: { maxCount: 10, maxBytes: 1500000 } }; },
-    json: async function (prompt, o) {
-      o = o || {};
-      var S; try { S = await init(); } catch (e) { throw { code: "ai_load", message: String(e && e.message || e) }; }
-      var parts = [prompt];
-      for (var i = 0; i < (o.images || []).length; i++) parts.push({ inlineData: { mimeType: o.images[i].type || "image/jpeg", data: await b64(o.images[i]) } });
-      var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
-      var order = saved && MODELS.indexOf(saved) >= 0 ? [saved].concat(MODELS.filter(function (m) { return m !== saved; })) : MODELS.slice();
-      var last = null;
-      for (var k = 0; k < order.length; k++) {
-        var model = S.AI.getGenerativeModel(S.ai, { model: order[k], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } });
-        var text = "";
-        try {
-          var res = await model.generateContentStream(parts, o.signal ? { signal: o.signal } : undefined);
-          for await (var ch of res.stream) {
-            if (o.signal && o.signal.aborted) throw { code: "cancelled" };
-            var t = ""; try { t = ch.text(); } catch (e) {}
-            if (t) { text += t; if (o.onText) o.onText({ text: text }); }
-          }
-          try { localStorage.setItem(KEY, order[k]); } catch (e) {}
-          return parse(text);
-        } catch (e) {
-          if ((o.signal && o.signal.aborted) || (e && (e.code === "cancelled" || e.name === "AbortError"))) throw { code: "cancelled" };
-          if (e && e.code === "invalid_json") throw e;
-          var sc = e && e.customErrorData && e.customErrorData.status;
-          if (!text && (sc === 404 || /not found|is not supported|NOT_FOUND/i.test(String(e && e.message)))) { last = e; continue; }
-          console.warn("Gemini", order[k], e);
-          throw mapErr(e);
-        }
-      }
-      throw { code: "no_model", message: last ? String(last.message || "").slice(0, 120) : "" };
-    }
-  };
-  var use0 = window.claude.use;
-  window.claude.use = async function (n) { return n === "sample" ? sample : use0(n); };
-})();
-</script>
 </head>
 <body>
 <title>GQUIZ</title>
@@ -731,7 +648,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       <div class="logo" aria-hidden="true"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="gqbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".55" stop-color="#7b4fd6"/><stop offset="1" stop-color="#3aa8ff"/></linearGradient><clipPath id="gqbd"><ellipse cx="60" cy="74" rx="33" ry="31"/></clipPath></defs><rect width="120" height="120" rx="30" fill="url(#gqbg)"/><circle cx="22" cy="24" r="22" fill="#fff" opacity=".12"/><circle cx="104" cy="104" r="28" fill="#fff" opacity=".1"/><path d="M33 70 Q14 86 20 108 L36 98 L40 108 L52 92 Z" fill="#e8423f"/><path d="M87 70 Q106 86 100 108 L84 98 L80 108 L68 92 Z" fill="#c42f2f"/><ellipse cx="60" cy="106" rx="26" ry="5" fill="#2a1f5c" opacity=".35"/><ellipse cx="47" cy="103" rx="8" ry="5" fill="#2a2350"/><ellipse cx="73" cy="103" rx="8" ry="5" fill="#2a2350"/><ellipse cx="60" cy="74" rx="33" ry="31" fill="#ffc93a"/><g clip-path="url(#gqbd)"><path d="M20 60 A40 40 0 0 0 70 112 L20 112Z" fill="#f29f22"/><ellipse cx="62" cy="92" rx="17" ry="11" fill="#ffe28a"/><ellipse cx="44" cy="56" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(-35 44 56)"/></g><ellipse cx="60" cy="74" rx="33" ry="31" fill="none" stroke="#2a1f5c" stroke-opacity=".35" stroke-width="2"/><ellipse cx="48" cy="72" rx="9.5" ry="12" fill="#fff"/><ellipse cx="72" cy="72" rx="9.5" ry="12" fill="#fff"/><ellipse cx="50" cy="74" rx="4.6" ry="7" fill="#1b1630"/><ellipse cx="74" cy="74" rx="4.6" ry="7" fill="#1b1630"/><circle cx="51.6" cy="70.5" r="1.8" fill="#fff"/><circle cx="75.6" cy="70.5" r="1.8" fill="#fff"/><path d="M37 57 L59 57 L59 64.5 L37 61Z" fill="#ffc93a"/><path d="M61 57 L83 57 L83 61 L61 64.5Z" fill="#ffc93a"/><ellipse cx="38" cy="86" rx="5" ry="3.2" fill="#ff7a9a" opacity=".55"/><ellipse cx="82" cy="86" rx="5" ry="3.2" fill="#ff7a9a" opacity=".55"/><path d="M52 87 Q60 97 68 87 Z" fill="#5a1f2a"/><path d="M56 91.5 Q60 95 64 91.5 Q60 89.5 56 91.5Z" fill="#ff7a9a"/><path d="M40 50 Q60 40 80 50 L80 54 Q60 46 40 54Z" fill="#2a2350"/><path d="M60 26 L92 38 L60 50 L28 38Z" fill="#33295f"/><path d="M60 26 L92 38 L60 41 L28 38Z" fill="#4a3d85"/><circle cx="60" cy="38" r="2.6" fill="#ffd84a"/><path d="M60 38 L84 44 L84 56" fill="none" stroke="#ffd84a" stroke-width="2.2" stroke-linecap="round"/><path d="M80.5 55 L87.5 55 L86 63 L82 63Z" fill="#ffd84a"/><g transform="rotate(10 101 24)"><path d="M86 14 h26 a6 6 0 0 1 6 6 v12 a6 6 0 0 1 -6 6 h-12 l-6 6 v-6 h-8 a6 6 0 0 1 -6 -6 v-12 a6 6 0 0 1 6 -6z" fill="#fff"/><text x="99" y="33" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="20" text-anchor="middle" fill="#7b4fd6">?</text></g></svg></div>
       <div>
         <h1>GQUIZ</h1>
-        <p class="sub">Đố vui trắc nghiệm mọi môn học · công thức, hình vẽ · thêm câu hỏi bằng AI hoặc từ tệp</p>
+        <p class="sub">Đố vui trắc nghiệm mọi môn học · công thức, hình vẽ · thêm câu hỏi bằng Claude hoặc từ tệp</p>
       </div>
     </div>
     <div class="top-right">
@@ -794,7 +711,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       <p class="lead" id="regLead">Đăng nhập bằng tài khoản claude.ai<span id="regAcct"></span>. Chọn vai trò của bạn.</p>
       <div class="rounds" id="regRoles">
         <button class="rcard" type="button" data-role="student" aria-pressed="true"><span class="rstep">Học sinh</span><b>Tôi là học sinh</b><span class="hint">Chơi các trò chơi, thi vòng loại, chung kết và xem bảng xếp hạng.</span></button>
-        <button class="rcard" type="button" data-role="teacher" aria-pressed="false"><span class="rstep">Giáo viên</span><b>Tôi là giáo viên</b><span class="hint">Thêm câu hỏi bằng AI, nhập từ tệp, soạn câu hỏi, theo dõi học sinh.</span><span class="rstate" id="regTeacherNote"></span></button>
+        <button class="rcard" type="button" data-role="teacher" aria-pressed="false"><span class="rstep">Giáo viên</span><b>Tôi là giáo viên</b><span class="hint">Thêm câu hỏi bằng Claude, nhập từ tệp, soạn câu hỏi, theo dõi học sinh.</span><span class="rstate" id="regTeacherNote"></span></button>
       </div>
       <div class="grid section-gap">
         <div class="field"><label class="label" for="regName">Họ và tên</label><input id="regName" type="text" maxlength="40" placeholder="Ví dụ: Nguyễn Minh Anh"></div>
@@ -811,7 +728,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
     <button class="tab" role="tab" id="tab-game" data-view="game" aria-selected="true">Đấu trường</button>
     <button class="tab" role="tab" id="tab-rank" data-view="rank" aria-selected="false">Xếp hạng</button>
     <button class="tab" role="tab" id="tab-play" data-view="play" aria-selected="false">Luyện nhanh</button>
-    <button class="tab" role="tab" id="tab-ai" data-view="ai" aria-selected="false">Thêm bằng AI</button>
+    <button class="tab" role="tab" id="tab-ai" data-view="ai" aria-selected="false">Thêm bằng Claude</button>
     <button class="tab" role="tab" id="tab-import" data-view="import" aria-selected="false">Nhập từ tệp</button>
     <button class="tab" role="tab" id="tab-bank" data-view="bank" aria-selected="false">Ngân hàng câu hỏi</button>
     <button class="tab" role="tab" id="tab-class" data-view="class" aria-selected="false">Học sinh</button>
@@ -868,7 +785,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <div class="field" id="gHeistNames" style="grid-column:span 2;min-width:0"><span class="label">Tên các đội</span><div class="row heist-names"><input id="gH0" type="text" maxlength="24" value="Đội Đỏ" aria-label="Tên đội 1"><input id="gH1" type="text" maxlength="24" value="Đội Xanh" aria-label="Tên đội 2"><input id="gH2" type="text" maxlength="24" value="Đội Lá" aria-label="Tên đội 3"><input id="gH3" type="text" maxlength="24" value="Đội Tím" aria-label="Tên đội 4"></div><span class="hint">Các đội chơi lần lượt trên cùng một máy. Đội đang có lượt chọn két rồi trả lời.</span></div>
         </div>
         <div class="row section-gap"><button class="btn primary" id="gStart">Vào trận</button><span class="stat" id="gInfo"></span></div>
-        <div id="gEmpty" class="notice warn section-gap" hidden>Chưa có câu hỏi phù hợp. Đổi chủ đề, lớp, hoặc thêm câu hỏi trong mục Thêm bằng AI và Nhập từ tệp.</div>
+        <div id="gEmpty" class="notice warn section-gap" hidden>Chưa có câu hỏi phù hợp. Đổi chủ đề, lớp, hoặc thêm câu hỏi trong mục Thêm bằng Claude và Nhập từ tệp.</div>
       </div>
       <div id="gStage" hidden>
         <div class="stage"><canvas id="gCanvas" aria-label="Màn chơi"></canvas><canvas id="g3d" aria-label="Màn chơi 3D" hidden></canvas><div class="g3d-labels" id="g3dLabels"></div><div class="hud" id="gHud"></div><div class="overlay" id="gOverlay" hidden></div></div>
@@ -952,7 +869,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         </div>
         <div id="playEmpty" class="empty section-gap" hidden>
           <b>Ngân hàng chưa có câu hỏi</b>
-          Vào <a href="#ai">Thêm bằng AI</a> để tạo câu hỏi, hoặc <a href="#import">Nhập từ tệp</a> PDF, Word, Excel.
+          Vào <a href="#ai">Thêm bằng Claude</a> để tạo câu hỏi, hoặc <a href="#import">Nhập từ tệp</a> PDF, Word, Excel.
         </div>
       </div>
 
@@ -987,8 +904,8 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 
     <!-- AI -->
     <section id="view-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
-      <h2>Tạo câu hỏi bằng AI</h2>
-      <p class="lead">Mô tả nci dung cần luyện. AI soạn câu trắc nghiệm 4 phương án kèm lời giải, công thức hiển thị như MathType, có thể kèm hình vẽ minh hoạ. Bạn xem lại, sửa và chọn câu muốn lưu.</p>
+      <h2>Tạo câu hỏi bằng Claude</h2>
+      <p class="lead">Mô tả nci dung cần luyện. Claude soạn câu trắc nghiệm 4 phương án kèm lời giải, công thức hiển thị như MathType, có thể kèm hình vẽ minh hoạ. Bạn xem lại, sửa và chọn câu muốn lưu.</p>
       <div class="grid">
         <div class="field" style="grid-column:1/-1"><label class="label" for="aTopic">Chủ đề</label>
           <input id="aTopic" type="text" value="Phương trình bậc hai và hệ thức Vi-ét" placeholder="Ví dụ: Phân số, Hình học không gian, Tích phân…"></div>
@@ -1007,7 +924,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <button class="btn" id="genStop" hidden>Dừng</button>
         <span id="genStatus" class="stat"></span>
       </div>
-      <div id="aiUnavailable" class="notice warn section-gap" hidden>Tính năng AI chưa dùng được ở chế độ xem này. Hãy mở trang trên claude.ai khi đã đăng nhập.</div>
+      <div id="aiUnavailable" class="notice warn section-gap" hidden>Tính năng Claude chưa dùng được ở chế độ xem này. Hãy mở trang trên claude.ai khi đã đăng nhập.</div>
       <div id="genStream" class="stream" hidden></div>
       <div id="genPreview"></div>
     </section>
@@ -1015,7 +932,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
     <!-- IMPORT -->
     <section id="view-import" role="tabpanel" aria-labelledby="tab-import" hidden>
       <h2>Nhập câu hỏi từ tệp</h2>
-      <p class="lead">Kéo thả đề kiểm tra hoặc bảng câu hỏi. Trang đọc chữ, <b>công thức MathType</b>, công thức Word và <b>hình ảnh</b> trong tệp Word, rồi nhận dạng kiểu “Câu 1… A. B. C. D. Đáp án”. Đề trình bày tự do hoặc PDF scan thì nhờ AI trích xuất.</p>
+      <p class="lead">Kéo thả đề kiểm tra hoặc bảng câu hỏi. Trang đọc chữ, <b>công thức MathType</b>, công thức Word và <b>hình ảnh</b> trong tệp Word, rồi nhận dạng kiểu “Câu 1… A. B. C. D. Đáp án”. Đề trình bày tự do hoặc PDF scan thì nhờ Claude trích xuất.</p>
       <label class="drop" id="drop" for="fileInput">
         <div class="big">Kéo tệp vào đây hoặc bấm để chọn</div>
         <div class="stat">Tối đa 30 MB mỗi tệp</div>
@@ -1024,8 +941,8 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       <input type="file" id="fileInput" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json,.md">
       <div id="fileStatus" class="section-gap" hidden></div>
       <div id="fileActions" class="row section-gap" hidden>
-        <button class="btn primary" id="aiExtractBtn">Nhờ AI trích xuất</button>
-        <button class="btn" id="aiPagesBtn" hidden>Gửi ảnh trang PDF cho AI</button>
+        <button class="btn primary" id="aiExtractBtn">Nhờ Claude trích xuất</button>
+        <button class="btn" id="aiPagesBtn" hidden>Gửi ảnh trang PDF cho Claude</button>
         <button class="btn" id="extStop" hidden>Dừng</button>
         <span id="extStatus" class="stat"></span>
       </div>
@@ -1055,7 +972,7 @@ d) Giá trị nhỏ nhất bằng −2.
 Câu 4: Tính 2³ + √16.
 Đáp án: 12</pre>
         <p>Câu có các ý <b>a) b) c) d)</b> được nhận là <b>Đúng/Sai</b> (đáp án ghi “Đ S Đ S”, “a) Đúng b) Sai…” hoặc “(Đ)” cuối mỗi ý). Câu không có phương án mà có “Đáp án: 12” được nhận là <b>Trả lời ngắn</b>. Tiêu đề “PHẦN II … đúng sai”, “PHẦN III … trả lời ngắn” giúp phân loại chính xác hơn.</p>
-        <p><b>PDF</b>: chữ được đọc trực tiếp; đề nhiều công thức hoặc PDF scan nên dùng “Gửi ảnh trang PDF cho AI” để công thức chính xác.</p>
+        <p><b>PDF</b>: chữ được đọc trực tiếp; đề nhiều công thức hoặc PDF scan nên dùng “Gửi ảnh trang PDF cho Claude” để công thức chính xác.</p>
         <p><b>Excel, CSV</b>: dòng đầu là tiêu đề cột: <code>Loại | Câu hỏi | A | B | C | D | Đáp án | Giải thích | Chủ đề | Lớp | Mức độ</code>. Cột Loại ghi Trắc nghiệm, Đúng/Sai hoặc Trả lời ngắn. Câu Đúng/Sai ghi các ý vào cột A–D, đáp án dạng <code>ĐSĐS</code>; câu trả lời ngắn để trống A–D, đáp án ghi số. Công thức viết dạng LaTeX giữa hai dấu $, ví dụ <code>$\frac{1}{2}$</code>.</p>
         <div class="row"><button class="btn small" id="tplBtn">Tải mẫu Excel</button></div>
       </details>
@@ -1870,9 +1787,13 @@ function enterLocalMode(reason) {
   startScores();
 }
 const permErr = (e) => /permission|not_granted|denied|not_writer|invalid_argument/i.test(String(e?.code || e?.message));
+const qKey = (q) => [q.type || "mc", q.q, ...(q.choices || q.statements || []), q.answer ?? ""].map((x) => String(x ?? "").replace(/\s+/g, " ").trim().toLowerCase()).join("|");
+let addSkipped = 0;
 async function addQuestions(list) {
   const now = Date.now(); let ok = 0;
+  const have = new Set(bank.map(qKey)); addSkipped = 0;
   for (let i = 0; i < list.length; i++) {
+    const k = qKey(list[i]); if (have.has(k)) { addSkipped++; continue; } have.add(k);
     const doc = { subject: curSubject, ...(await persistQuestion(list[i])), createdAt: now + i };
     if (localMode || !col) { bank.push({ id: "l" + Math.random().toString(36).slice(2), ...doc }); ok++; continue; }
     try { await col.add(doc); ok++; }
@@ -2082,8 +2003,8 @@ function qItem(q, { checkbox, onDelete, onEdit } = {}) {
   fillAnswerList(ol, q, "xs");
   el.querySelector(".meta").innerHTML = (qType(q) !== "mc" ? `<span class="chip grey">${TYPE_NAME[qType(q)]}</span>` : "") + `<span class="chip">${esc(q.topic)}</span>` + (q.grade ? `<span class="chip grey">Lớp ${esc(q.grade)}</span>` : "") +
     (q.level ? `<span class="chip ${levelClass(q.level)}">${esc(q.level)}</span>` : "") +
-    (q.source ? `<span class="chip grey">${esc(q.source === "claude" ? "AI" : q.source === "file" ? "Tệp" : q.source === "tay" ? "Tự soạn" : q.source)}</span>` : "") +
-    (q.guessed ? `<span class="chip lv-tb" title="Tệp không ghi đáp án, AI tự giải">Đáp án do AI giải</span>` : "");
+    (q.source ? `<span class="chip grey">${esc(q.source === "claude" ? "Claude" : q.source === "file" ? "Tệp" : q.source === "tay" ? "Tự soạn" : q.source)}</span>` : "") +
+    (q.guessed ? `<span class="chip lv-tb" title="Tệp không ghi đáp án, Claude tự giải">Đáp án do Claude giải</span>` : "");
   if (q.explain) rich(el.querySelector(".ex"), "Lời giải: " + q.explain);
   const act = el.querySelector(".act");
   if (onEdit) { const b = document.createElement("button"); b.className = "btn small"; b.textContent = "Sửa"; b.addEventListener("click", onEdit); act.appendChild(b); }
@@ -2103,7 +2024,7 @@ function renderBank() {
   const s = $("bSearch").value.trim().toLowerCase(), t = $("bTopic").value, g = $("bGrade").value;
   const list = vis().filter((b) => (!t || b.topic === t) && (!g || b.grade === g) && (!s || (b.q + " " + b.choices.join(" ")).toLowerCase().includes(s)));
   const box = $("bankList"); box.innerHTML = "";
-  if (!vis().length) { box.innerHTML = `<div class="empty"><b>Chưa có câu hỏi nào</b>Câu hỏi bạn tạo bằng AI, nhập từ tệp hoặc tự soạn sẽ hiện ở đây.</div>`; return; }
+  if (!vis().length) { box.innerHTML = `<div class="empty"><b>Chưa có câu hỏi nào</b>Câu hỏi bạn tạo bằng Claude, nhập từ tệp hoặc tự soạn sẽ hiện ở đây.</div>`; return; }
   if (!list.length) { box.innerHTML = `<div class="empty"><b>Không có câu phù hợp</b>Thử bỏ bớt bộ lọc.</div>`; return; }
   const frag = document.createDocumentFragment();
   list.slice().reverse().slice(0, 300).forEach((q) => frag.appendChild(qItem(q, {
@@ -2141,8 +2062,9 @@ function renderPreview(container, list, note) {
     saveBtn.disabled = true; saveBtn.innerHTML = `<span class="spin"></span> Đang lưu…`;
     try {
       const n = await addQuestions(chosen);
-      toast(`Đã lưu ${n} câu vào ngân hàng`);
-      container.innerHTML = `<div class="notice good section-gap">Đã lưu ${n} câu. <a href="#play">Chơi ngay</a> hoặc <a href="#bank">xem ngân hàng</a>.</div>`;
+      const sk = addSkipped ? ` Bỏ qua ${addSkipped} câu đã có sẵn trong ngân hàng.` : "";
+      toast(`Đã lưu ${n} câu vào ngân hàng` + (addSkipped ? ` (bỏ qua ${addSkipped} câu trùng)` : ""));
+      container.innerHTML = `<div class="notice good section-gap">Đã lưu ${n} câu.${sk} <a href="#play">Chơi ngay</a> hoặc <a href="#bank">xem ngân hàng</a>.</div>`;
     } catch (e) { sync(); toast(e?.message || "Không lưu được"); }
   });
 }
@@ -2302,7 +2224,7 @@ $("edSave").addEventListener("click", async () => {
   finally { btn.disabled = false; btn.textContent = "Lưu"; }
 });
 
-/* ---------- AI ---------- */
+/* ---------- Claude ---------- */
 let samplePromise = null;
 const getSample = () => samplePromise ??= (window.claude ? window.claude.use("sample").catch(() => null) : Promise.resolve(null));
 const FORMAT = `Trả lời CHỈ bằng một mảng JSON. Mỗi phần tử là MỘT trong ba dạng sau:
@@ -2317,14 +2239,14 @@ const FORMAT = `Trả lời CHỈ bằng một mảng JSON. Mỗi phần tử l�
 - Viết bằng tiếng Việt.`;
 function sampleErrorText(e) {
   switch (e?.code) {
-    case "not_granted": return "Bạn chưa cho phép trang dùng AI.";
+    case "not_granted": return "Bạn chưa cho phép trang dùng Claude.";
     case "rate_limited": return "Đang gửi quá nhiều yêu cầu, đợi một lát rồi thử lại.";
     case "prompt_too_large": return "Nội dung quá dài. Hãy chia tệp nhỏ hơn.";
-    case "invalid_json": return "AI trả lời sai định dạng. Bấm thử lại.";
+    case "invalid_json": return "Claude trả lời sai định dạng. Bấm thử lại.";
     case "cancelled": return "Đã dừng.";
-    case "refused": return "AI từ chối yêu cầu này.";
+    case "refused": return "Claude từ chối yêu cầu này.";
     case "image_rejected": return "Ảnh trang không hợp lệ.";
-    case "images_unavailable": return "Chế độ xem này không gửi được ảnh cho AI.";
+    case "images_unavailable": return "Chế độ xem này không gửi được ảnh cho Claude.";
     case "session_expired": return "Phiên đăng nhập đã hết hạn. Tải lại trang.";
     case "ai_off": return "Chưa bật AI cho dự án Firebase. Giáo viên quản trị vào Firebase Console → AI Logic → Get started → chọn Gemini Developer API, đợi vài phút rồi thử lại." + (e?.message ? " (Chi tiết: " + e.message + ")" : "");
     case "ai_403": return "Google từ chối yêu cầu AI (403): " + (e?.message || "") + (/blocked|API_KEY/i.test(e?.message || "") ? " → Khoá API của dự án đang chặn AI Logic: vào Google Cloud Console → APIs & Services → Credentials, mở khoá “Browser key”, thêm “Firebase AI Logic API” vào danh sách API được phép." : /generativelanguage/i.test(e?.message || "") ? " → Cần bật Gemini API (generativelanguage.googleapis.com) cho dự án." : "");
@@ -2333,7 +2255,7 @@ function sampleErrorText(e) {
     case "ai_load": return "Không tải được thư viện AI. Kiểm tra mạng rồi tải lại trang.";
     case "no_model": return "Không tìm thấy mô hình Gemini dùng được" + (e?.message ? ": " + e.message : ".");
     case "quota": return "Đã dùng hết lượt AI miễn phí tạm thời. Đợi một lúc (hoặc sang ngày mai) rồi thử lại.";
-    default: return "Không gọi được AI" + (e?.message ? ": " + e.message : ".");
+    default: return "Không gọi được Claude" + (e?.message ? ": " + e.message : ".");
   }
 }
 const countQ = (text) => (text.match(/"q"\s*:/g) || []).length;
@@ -2365,7 +2287,7 @@ ${fig ? `Với câu hình học, đồ thị hàm số hoặc bảng biến thi�
 ${FORMAT}`;
   genCtl = new AbortController();
   $("genBtn").disabled = true; $("genStop").hidden = false; $("genPreview").innerHTML = "";
-  $("genStatus").innerHTML = `<span class="spin"></span> AI đang suy nghĩ…`;
+  $("genStatus").innerHTML = `<span class="spin"></span> Claude đang suy nghĩ…`;
   const stream = $("genStream"); stream.hidden = true; stream.textContent = "";
   mathReady().catch(() => {});
   try {
@@ -2379,7 +2301,7 @@ ${FORMAT}`;
       return n;
     }).filter(Boolean);
     stream.hidden = true;
-    $("genStatus").textContent = list.length ? `AI đã soạn ${list.length} câu. Bấm “Sửa” để chỉnh hoặc thêm ảnh.` : "AI không trả về câu hỏi hợp lệ. Thử lại.";
+    $("genStatus").textContent = list.length ? `Claude đã soạn ${list.length} câu. Bấm “Sửa” để chỉnh hoặc thêm ảnh.` : "Claude không trả về câu hỏi hợp lệ. Thử lại.";
     renderPreview($("genPreview"), list);
   } catch (e) {
     $("genStatus").textContent = sampleErrorText(e);
@@ -2796,12 +2718,12 @@ async function handleFile(file) {
     const extraTxt = extra.length ? ` Đã đọc ${extra.join(", ")}.` : "";
     const warnTxt = (stats?.mtFail ? ` ${stats.mtFail} công thức không đọc được, hãy kiểm tra và sửa lại.` : "") + (stats?.skipped ? ` Bỏ qua ${stats.skipped} hình dạng WMF/EMF (trình duyệt không hiển thị được); thêm lại bằng nút “Sửa” nếu cần.` : "");
     if (found.length) {
-      setFileStatus(`Tìm thấy <b>${found.length}</b> câu hỏi trong <b>${esc(file.name)}</b>.${esc(extraTxt)}${esc(warnTxt)} Xem lại, bấm “Sửa” để chỉnh hoặc thêm ảnh, rồi lưu.` + (ext === "pdf" ? " Nếu công thức bị lỗi, dùng “Gửi ảnh trang PDF cho AI”." : ""), warnTxt ? "warn" : "good");
+      setFileStatus(`Tìm thấy <b>${found.length}</b> câu hỏi trong <b>${esc(file.name)}</b>.${esc(extraTxt)}${esc(warnTxt)} Xem lại, bấm “Sửa” để chỉnh hoặc thêm ảnh, rồi lưu.` + (ext === "pdf" ? " Nếu công thức bị lỗi, dùng “Gửi ảnh trang PDF cho Claude”." : ""), warnTxt ? "warn" : "good");
       renderPreview($("filePreview"), found);
     } else if (scanned) {
-      setFileStatus(`<b>${esc(file.name)}</b> có vẻ là PDF scan (ảnh), không có chữ để đọc. Bấm “Gửi ảnh trang PDF cho AI” để AI đọc trực tiếp từ ảnh, kể cả công thức.`, "warn");
+      setFileStatus(`<b>${esc(file.name)}</b> có vẻ là PDF scan (ảnh), không có chữ để đọc. Bấm “Gửi ảnh trang PDF cho Claude” để Claude đọc trực tiếp từ ảnh, kể cả công thức.`, "warn");
     } else if (chars >= 20) {
-      setFileStatus(`Đã đọc ${chars.toLocaleString("vi-VN")} ký tự từ <b>${esc(file.name)}</b>.${esc(extraTxt)} Chưa nhận ra định dạng câu hỏi. Bấm “Nhờ AI trích xuất” để AI tìm câu hỏi và đáp án.`, "warn");
+      setFileStatus(`Đã đọc ${chars.toLocaleString("vi-VN")} ký tự từ <b>${esc(file.name)}</b>.${esc(extraTxt)} Chưa nhận ra định dạng câu hỏi. Bấm “Nhờ Claude trích xuất” để Claude tìm câu hỏi và đáp án.`, "warn");
     } else {
       setFileStatus(`Không đọc được chữ trong <b>${esc(file.name)}</b>.` + (ext === "doc" ? " Hãy mở bằng Word và lưu thành .docx hoặc .pdf rồi thử lại." : ""), "bad");
     }
@@ -2819,7 +2741,7 @@ let extCtl = null;
 async function runExtract(useImages) {
   if (!current) return;
   const sample = await getSample();
-  if (!sample) { $("extStatus").textContent = "Tính năng AI chưa dùng được ở chế độ xem này."; return; }
+  if (!sample) { $("extStatus").textContent = "Tính năng Claude chưa dùng được ở chế độ xem này."; return; }
   const topicHint = guessTopic(current.name);
   let images = [], body = current.text;
   extCtl = new AbortController();
@@ -2837,7 +2759,7 @@ async function runExtract(useImages) {
       if (current.pages > max) toast(`Chỉ gửi được ${max} trang đầu mỗi lần`);
     }
     const maxChars = 120000;
-    if (body.length > maxChars) { body = body.slice(0, maxChars); toast("Tệp dài, chỉ gửi phần đầu cho AI"); }
+    if (body.length > maxChars) { body = body.slice(0, maxChars); toast("Tệp dài, chỉ gửi phần đầu cho Claude"); }
     const hasImgs = !useImages && current.imgs && current.imgs.length;
     const prompt = `Dưới đây là ${useImages ? `ảnh ${images.length} trang đầu` : "nci dung"} của tệp "${current.name}" (đề kiểm tra hoặc tài liệu môn ${curSubject}).${useImages ? "" : " Công thức đã được chuyển sang LaTeX giữa hai dấu $."}
 Hãy trích xuất MỌI câu hỏi có trong đó, giữ nguyên nci dung câu hỏi, công thức, các phương án và các ý.
@@ -2856,7 +2778,7 @@ ${FORMAT}${useImages ? "" : `
 <tai_lieu>
 ${body}
 </tai_lieu>`}`;
-    $("extStatus").innerHTML = `<span class="spin"></span> AI đang đọc tài liệu…`;
+    $("extStatus").innerHTML = `<span class="spin"></span> Claude đang đọc tài liệu…`;
     const data = await sample.json(prompt, {
       signal: extCtl.signal, cache: false, ...(images.length ? { images } : {}),
       onText: ({ text }) => { stream.hidden = false; stream.textContent = text; stream.scrollTop = stream.scrollHeight; $("extStatus").innerHTML = `<span class="spin"></span> Đã trích ${countQ(text)} câu…`; },
@@ -2864,9 +2786,9 @@ ${body}
     stream.hidden = true;
     const list = (Array.isArray(data) ? data : data?.questions || []).map((r) => normalize(attachImgs(r, current.imgs), { source: "file", topic: topicHint })).filter(Boolean);
     const guessed = list.filter((q) => q.guessed).length;
-    $("extStatus").textContent = list.length ? `AI trích được ${list.length} câu.` : "AI không tìm thấy câu hỏi nào trong tệp.";
+    $("extStatus").textContent = list.length ? `Claude trích được ${list.length} câu.` : "Claude không tìm thấy câu hỏi nào trong tệp.";
     const notes = [];
-    if (guessed) notes.push(`${guessed} câu không có đáp án trong tệp nên AI tự giải. Hãy kiểm tra các câu gắn nhãn “Đáp án do AI giải”.`);
+    if (guessed) notes.push(`${guessed} câu không có đáp án trong tệp nên Claude tự giải. Hãy kiểm tra các câu gắn nhãn “Đáp án do Claude giải”.`);
     if (useImages) notes.push("Hình vẽ trong PDF không tự tách được; bấm “Sửa” ở câu cần hình để thêm ảnh.");
     renderPreview($("filePreview"), list, notes.join(" ") || null);
   } catch (e) {
@@ -5466,7 +5388,7 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeo
 /* Explain exactly why sign-in did not complete, with the fix for that case. */
 function authProblem(kind, code) {
   const T = {
-    noviewer: ["Đăng nhập để vào GQUIZ", "GQUIZ dùng tài khoản claude.ai để đăng nhập an toàn. Hãy mở trang này trên claude.ai (trình duyệt hoặc ứng dụng AI) khi đã đăng nhập.", ""],
+    noviewer: ["Đăng nhập để vào GQUIZ", "GQUIZ dùng tài khoản claude.ai để đăng nhập an toàn. Hãy mở trang này trên claude.ai (trình duyệt hoặc ứng dụng Claude) khi đã đăng nhập.", ""],
     noid: ["GQUIZ chưa nhận ra tài khoản của bạn", "Bạn đã mở được trang nhưng claude.ai không cho trang biết bạn là ai, nên chưa tạo được hồ sơ.",
       "Học sinh: đăng nhập bằng tài khoản giáo viên cấp ở khung bên dưới. Giáo viên: đăng nhập claude.ai bằng email trường, hoặc email đã được mời làm Người chỉnh sửa qua nút Share."],
     nodb: ["Chưa kết nối được dữ liệu GQUIZ", "Trang nhận ra tài khoản của bạn nhưng không mở được kho dữ liệu (câu hỏi, hồ sơ, điểm).",
