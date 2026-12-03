@@ -161,6 +161,19 @@ textarea { resize: vertical; min-height: 80px; }
 .chip.lv-tb { background: var(--warn-soft); color: var(--warn); }
 .chip.lv-kho { background: var(--bad-soft); color: var(--bad); }
 .chip.grey { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.bscope { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); width: max-content; max-width: 100%; }
+.bscope button { flex: 1 1 auto; border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 10px; color: var(--muted); cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bscope button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.bscope button b { font-weight: 800; opacity: .8; margin-left: 2px; }
+@media (max-width: 560px) { .bscope { width: 100%; } .bscope button { white-space: normal; flex: 1 1 0; padding: 8px 10px; } }
+.pv-topic { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.pv-topic .pv-in { flex: 1 1 200px; min-width: 0; width: auto; }
+.pv-topic .pv-lbl { white-space: nowrap; }
+.pv-groups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pv-groups:empty { display: none; }
+.pv-g { border: 1px solid transparent; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; white-space: normal; text-align: left; }
+.pv-g:hover { border-color: var(--accent); }
+.pv-hint { margin-top: 6px; font-size: 12px; }
 
 /* Math & figures */
 mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
@@ -292,6 +305,7 @@ div.optbtn { cursor: default; }
 .ex-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; } .ex-bar i { display: block; height: 100%; background: var(--good); }
 @media (max-width: 560px) { .ex-qs-row { grid-template-columns: 48px minmax(0, 1fr) 40px; } .ex-qs-row .ex-bar { display: none; } .ex-score { font-size: 42px; } }
 .offline #tab-exam { display: none !important; }
+.offline #bScope, .offline #bBulkRow, .offline #bNote { display: none !important; }
 .am-tip { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; margin: 8px 0 0; font-size: 13px; }
 .am-tip div { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 3px 0; }
 .am-tip code { font: 13px var(--f-mono); color: var(--ink); }
@@ -766,7 +780,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       <div class="grid section-gap">
         <div class="field"><label class="label" for="regName">Họ và tên</label><input id="regName" type="text" maxlength="40" placeholder="Ví dụ: Nguyễn Minh Anh"></div>
         <div class="field" id="regClassWrap"><label class="label" for="regClass">Lớp</label><input id="regClass" type="text" maxlength="20" placeholder="Ví dụ: 7A"></div>
-        <div class="field"><label class="label" for="regSchool">Trường</label><input id="regSchool" type="text" maxlength="60" placeholder="Không bắt buộc"></div>
+        <div class="field"><label class="label" for="regSchool">Trường</label><input id="regSchool" type="text" maxlength="60" list="schoolList" placeholder="Ví dụ: THCS Thuận Bắc"><datalist id="schoolList"></datalist></div>
       </div>
       <div class="row section-gap"><button class="btn primary" id="regSave">Vào GQUIZ</button><button class="btn" id="regCancel" hidden>Huỷ</button><span class="stat" id="regErr" style="color:var(--bad)"></span></div>
     </div>
@@ -873,7 +887,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <div class="grid">
           <div class="field" style="grid-column:1/-1"><label class="label" for="rosterText">Danh sách học sinh</label><textarea id="rosterText" rows="5" placeholder="Nguyễn Minh Anh, 7A&#10;Trần Thị Bích Ngọc, 7A&#10;Lê Văn Cường, 7B"></textarea></div>
           <div class="field"><label class="label" for="rosterClass">Lớp chung (nếu dòng không ghi lớp)</label><input id="rosterClass" type="text" maxlength="20" placeholder="7A"></div>
-          <div class="field"><label class="label" for="rosterSchool">Trường</label><input id="rosterSchool" type="text" maxlength="60" placeholder="Không bắt buộc"></div>
+          <div class="field"><label class="label" for="rosterSchool">Trường</label><input id="rosterSchool" type="text" maxlength="60" list="schoolList" placeholder="Trường của học sinh"></div>
         </div>
         <div class="row section-gap"><button class="btn primary" id="rosterCreate">Tạo tài khoản</button><label class="btn" for="rosterFile">Nhập từ Excel</label><input type="file" id="rosterFile" hidden accept=".xlsx,.xls,.csv"><span class="stat" id="rosterStatus"></span></div>
         <div id="rosterOut"></div>
@@ -1100,18 +1114,21 @@ Câu 4: Tính 2³ + √16.
     <!-- BANK -->
     <section id="view-bank" role="tabpanel" aria-labelledby="tab-bank" hidden>
       <div class="row" style="align-items:flex-end">
-        <div><h2>Ngân hàng câu hỏi</h2><p class="lead" style="margin:0">Mọi câu đã lưu, dùng chung cho mọi người mở trang này.</p></div>
+        <div><h2>Ngân hàng câu hỏi</h2><p class="lead" style="margin:0" id="bLead">Mọi câu đã lưu, dùng chung cho mọi người mở trang này.</p></div>
         <span class="spacer"></span>
         <button class="btn small primary" id="newBtn">Soạn câu hỏi</button>
         <button class="btn small" id="exportBtn">Xuất Excel</button>
         <button class="btn small" id="exportJsonBtn" title="Dùng để chuyển câu hỏi sang GQUIZ bản offline hoặc máy khác">Xuất ngân hàng (.json)</button>
         <button class="btn small" id="importJsonBtn">Nhập ngân hàng</button>
       </div>
+      <div class="bscope section-gap" id="bScope"><button type="button" data-s="mine" aria-pressed="true"><span id="bMineL">Ngân hàng trường</span> <b id="bMineN">0</b></button><button type="button" data-s="common" aria-pressed="false">Ngân hàng chung <b id="bComN">0</b></button></div>
+      <div id="bNote"></div>
       <div class="grid section-gap">
         <div class="field"><label class="label" for="bSearch">Tìm</label><input id="bSearch" type="search" placeholder="Nội dung câu hỏi…"></div>
         <div class="field"><label class="label" for="bTopic">Chủ đề</label><select id="bTopic"></select></div>
         <div class="field"><label class="label" for="bGrade">Lớp</label><select id="bGrade"></select></div>
       </div>
+      <div class="row section-gap" id="bBulkRow"><span class="hint" id="bCount"></span><span class="spacer"></span><button class="btn small primary" id="bBulk" hidden></button></div>
       <div class="qlist" id="bankList"></div>
     </section>
   </main>
@@ -1909,12 +1926,14 @@ function enterLocalMode(reason) {
 const permErr = (e) => /permission|not_granted|denied|not_writer|invalid_argument/i.test(String(e?.code || e?.message));
 const qKey = (q) => [q.type || "mc", q.q, ...(q.choices || q.statements || []), q.answer ?? ""].map((x) => String(x ?? "").replace(/\s+/g, " ").trim().toLowerCase()).join("|");
 let addSkipped = 0;
-async function addQuestions(list) {
-  const now = Date.now(); let ok = 0;
-  const have = new Set(bank.map(qKey)); addSkipped = 0;
+async function addQuestions(list, opt = {}) {
+  const now = Date.now(); let ok = 0, common = !!opt.common;
+  const have = new Set(bank.filter((b) => common ? b.common : inMine(b)).map(qKey)); addSkipped = 0;
   for (let i = 0; i < list.length; i++) {
-    const k = qKey(list[i]); if (have.has(k)) { addSkipped++; continue; } have.add(k);
-    const doc = { subject: curSubject, ...(await persistQuestion(list[i])), createdAt: now + i };
+    const src = list[i], k = qKey(src); if (have.has(k)) { addSkipped++; continue; } have.add(k);
+    const scope = { common, school: common && src.common ? src.school || "" : mySchool(), schoolName: common && src.common ? src.schoolName || "" : mySchoolName(), by: auth.id || "", byName: auth.name || "" };
+    if (src.id && !!src.common !== common) scope.from = src.id;
+    const doc = { subject: curSubject, ...(await persistQuestion(stripScope(src))), ...scope, createdAt: now + i };
     if (localMode || !col) { bank.push({ id: "l" + Math.random().toString(36).slice(2), ...doc }); ok++; continue; }
     try { await col.add(doc); ok++; }
     catch (e) { if (permErr(e)) throw new Error("Bạn chỉ có quyền xem trang này nên không lưu được câu hỏi."); }
@@ -1924,9 +1943,14 @@ async function addQuestions(list) {
 }
 async function updateQuestion(id, q) {
   const prev = bank.find((b) => b.id === id);
-  const doc = { ...(await persistQuestion(q)), createdAt: prev?.createdAt ?? Date.now() };
+  const keep = {}; if (prev) SCOPE_F.forEach((k) => { if (k in prev) keep[k] = prev[k]; });
+  const doc = { ...(await persistQuestion(stripScope(q))), ...keep, createdAt: prev?.createdAt ?? Date.now() };
   if (localMode || !col) { const i = bank.findIndex((b) => b.id === id); if (i >= 0) bank[i] = { id, ...doc }; saveLocal(); refreshAll(); return; }
   try { await col.doc(id).set(doc); } catch (e) { throw new Error(permErr(e) ? "Bạn không có quyền sửa câu hỏi." : "Không lưu được: " + (e?.code || e?.message || "lỗi")); }
+}
+async function patchQuestions(qs, patch) {
+  if (localMode || !col) { qs.forEach((q) => { const b = bank.find((x) => x.id === q.id); if (b) Object.assign(b, patch); }); saveLocal(); refreshAll(); return; }
+  for (const q of qs) await col.doc(q.id).update(patch);
 }
 async function removeQuestion(id) {
   if (localMode || !col) { bank = bank.filter((b) => b.id !== id); saveLocal(); refreshAll(); return; }
@@ -1971,7 +1995,20 @@ function fillSelect(sel, values, allLabel, fmt = (v) => v) {
   if (values.includes(cur)) sel.value = cur;
 }
 const subjOf = (q) => (q && q.subject) || "Toán";
-const vis = () => bank.filter((b) => subjOf(b) === curSubject);
+/* Ngân hàng theo trường: mỗi câu có school (khoá tên trường), common = câu ở ngân hàng chung.
+   Câu cũ chưa có trường (không có trường "school") thì mọi trường đều thấy. */
+const schKey = (s) => fold(String(s || "").trim().replace(/^(trường|truong)\s+/i, ""));
+const mySchoolName = () => String((auth && auth.profile && auth.profile.school) || "").trim();
+const mySchool = () => schKey(mySchoolName());
+const isLegacyQ = (q) => !q.common && !("school" in q);
+const inMine = (q) => !q.common && (!("school" in q) || q.school === mySchool());
+const amAdmin = () => window.GQUIZ_FIREBASE ? fbAdminIds.has(auth.id) : !!auth.isOwner;
+const SCOPE_F = ["school", "schoolName", "by", "byName", "common", "from"];
+const stripScope = (q) => { const o = { ...q }; SCOPE_F.forEach((k) => delete o[k]); return o; };
+const vis = () => bank.filter((b) => subjOf(b) === curSubject && inMine(b));
+const visCommon = () => bank.filter((b) => subjOf(b) === curSubject && b.common);
+let bScope = "mine";
+const bankList = () => bScope === "common" ? visCommon() : vis();
 const topics = () => [...new Set(vis().map((b) => b.topic || "Chung"))].sort((a, b) => a.localeCompare(b, "vi"));
 const grades = () => [...new Set(vis().map((b) => b.grade).filter(Boolean))].sort((a, b) => a - b);
 /* Students only see questions of their own grade (taken from the class in their profile, e.g. "7A" → 7).
@@ -1991,9 +2028,10 @@ function refreshAll() {
   const sg = studentGrade();
   fillSelect($("pTopic"), topicsFor(sg), "Tất cả chủ đề lớp " + (sg || ""), (t) => t);
   if (!sg) $("pTopic").options[0].textContent = "Tất cả chủ đề";
-  fillSelect($("bTopic"), topics(), "Tất cả chủ đề");
+  fillSelect($("bTopic"), [...new Set(bankList().map((b) => b.topic || "Chung"))].sort((a, b) => a.localeCompare(b, "vi")), "Tất cả chủ đề");
   if (sg) lockGrade($("pGrade"), sg); else { lockGrade($("pGrade"), ""); fillSelect($("pGrade"), grades(), "Tất cả các lớp", (g) => "Lớp " + g); }
-  fillSelect($("bGrade"), grades(), "Tất cả các lớp", (g) => "Lớp " + g);
+  fillSelect($("bGrade"), [...new Set(bankList().map((b) => b.grade).filter(Boolean))].sort((a, b) => a - b), "Tất cả các lớp", (g) => "Lớp " + g);
+  const sl = $("schoolList"); if (sl) sl.innerHTML = [...new Set(bank.map((b) => String(b.schoolName || "").trim()).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join("");
   updatePool();
   renderBank();
   try { updateLobby(); } catch (e) {}
@@ -2113,7 +2151,7 @@ function fillAnswerList(ol, q, size) {
   ol.type = "A";
   q.choices.forEach((c, i) => { const li = document.createElement("li"); rich(li, c, (q.choiceImgs || [])[i], size); if (i === q.answer) li.className = "ans"; ol.appendChild(li); });
 }
-function qItem(q, { checkbox, onDelete, onEdit } = {}) {
+function qItem(q, { checkbox, onDelete, onEdit, extra, tags } = {}) {
   const el = document.createElement("div");
   el.className = "qitem" + (checkbox ? "" : " nocheck");
   el.innerHTML = (checkbox ? `<input type="checkbox" checked aria-label="Chọn câu này">` : "") +
@@ -2124,9 +2162,11 @@ function qItem(q, { checkbox, onDelete, onEdit } = {}) {
   el.querySelector(".meta").innerHTML = (qType(q) !== "mc" ? `<span class="chip grey">${TYPE_NAME[qType(q)]}</span>` : "") + `<span class="chip">${esc(q.topic)}</span>` + (q.grade ? `<span class="chip grey">Lớp ${esc(q.grade)}</span>` : "") +
     (q.level ? `<span class="chip ${levelClass(q.level)}">${esc(q.level)}</span>` : "") +
     (q.source ? `<span class="chip grey">${esc(q.source === "claude" ? "Claude" : q.source === "file" ? "Tệp" : q.source === "tay" ? "Tự soạn" : q.source)}</span>` : "") +
-    (q.guessed ? `<span class="chip lv-tb" title="Tệp không ghi đáp án, Claude tự giải">Đáp án do Claude giải</span>` : "");
+    (q.guessed ? `<span class="chip lv-tb" title="Tệp không ghi đáp án, Claude tự giải">Đáp án do Claude giải</span>` : "") +
+    (tags || []).map(([t, c]) => `<span class="chip ${c || "grey"}">${esc(t)}</span>`).join("");
   if (q.explain) rich(el.querySelector(".ex"), "Lời giải: " + q.explain);
   const act = el.querySelector(".act");
+  (extra || []).forEach(([label, fn, title]) => { const b = document.createElement("button"); b.className = "btn small"; b.textContent = label; if (title) b.title = title; b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } catch (e) { toast(e?.message || "Không thực hiện được"); } finally { if (b.isConnected) b.disabled = false; } }); act.appendChild(b); });
   if (onEdit) { const b = document.createElement("button"); b.className = "btn small"; b.textContent = "Sửa"; b.addEventListener("click", onEdit); act.appendChild(b); }
   if (onDelete) {
     const del = document.createElement("button"); del.className = "btn small danger"; del.textContent = "Xoá";
@@ -2141,24 +2181,66 @@ function qItem(q, { checkbox, onDelete, onEdit } = {}) {
   return el;
 }
 function renderBank() {
+  const common = bScope === "common", all = bankList();
+  document.querySelectorAll("#bScope button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === bScope)));
+  $("bMineL").textContent = mySchoolName() ? (/^trường/i.test(mySchoolName()) ? "" : "Trường ") + mySchoolName() : "Ngân hàng của tôi";
+  $("bMineN").textContent = vis().length; $("bComN").textContent = visCommon().length;
+  ["newBtn", "importJsonBtn", "exportBtn", "exportJsonBtn"].forEach((id) => { $(id).hidden = common; });
+  $("bLead").textContent = common ? "Câu hỏi giáo viên các trường đăng lên để dùng chung. Lấy câu về ngân hàng trường để dùng trong trò chơi và đề kiểm tra."
+    : mySchoolName() ? `Câu hỏi của ${/^trường/i.test(mySchoolName()) ? "" : "trường "}${mySchoolName()}: giáo viên cùng trường cùng soạn, học sinh trường bạn dùng để chơi và làm bài kiểm tra.` : "Câu hỏi của bạn. Khai báo tên trường trong Hồ sơ để dùng chung với giáo viên cùng trường.";
+  const note = $("bNote"); note.innerHTML = "";
+  const addNote = (cls, text, btns) => { const d = document.createElement("div"); d.className = "notice " + cls + " section-gap"; const sp = document.createElement("span"); sp.textContent = text; d.appendChild(sp); (btns || []).forEach(([l, fn]) => { const b = document.createElement("button"); b.className = "btn small"; b.style.marginLeft = "8px"; b.textContent = l; b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } catch (e) { toast(e?.message || "Không thực hiện được"); b.disabled = false; } }); d.appendChild(b); }); note.appendChild(d); };
+  if (isTeacher() && !common && !mySchoolName()) addNote("warn", "Bạn chưa khai báo tên trường nên ngân hàng này chỉ dùng chung với các giáo viên chưa khai báo trường.", [["Khai báo trường", () => openRegister(true)]]);
+  const legacy = bank.filter(isLegacyQ);
+  if (isTeacher() && !common && legacy.length && amAdmin()) {
+    const btns = [];
+    if (mySchoolName()) btns.push(["Chuyển vào trường " + mySchoolName(), async () => { await patchQuestions(legacy, { school: mySchool(), schoolName: mySchoolName(), common: false }); toast(`Đã chuyển ${legacy.length} câu vào ngân hàng trường`); }]);
+    btns.push(["Đưa lên ngân hàng chung", async () => { await patchQuestions(legacy, { school: mySchool(), schoolName: mySchoolName(), common: true, by: auth.id || "", byName: auth.name || "" }); toast(`Đã đưa ${legacy.length} câu lên ngân hàng chung`); }]);
+    addNote("", `Có ${legacy.length} câu hỏi lưu từ trước khi chia ngân hàng theo trường, hiện trường nào cũng thấy.`, btns);
+  }
   const s = $("bSearch").value.trim().toLowerCase(), t = $("bTopic").value, g = $("bGrade").value;
-  const list = vis().filter((b) => (!t || b.topic === t) && (!g || b.grade === g) && (!s || (b.q + " " + b.choices.join(" ")).toLowerCase().includes(s)));
+  const list = all.filter((b) => (!t || b.topic === t) && (!g || b.grade === g) && (!s || (b.q + " " + b.choices.join(" ")).toLowerCase().includes(s)));
+  const other = new Set((common ? bank.filter(inMine) : bank.filter((b) => b.common)).map(qKey));
+  const todo = list.filter((q) => !other.has(qKey(q)));
+  const bulk = $("bBulk");
+  bulk.hidden = !isTeacher() || !todo.length;
+  bulk.textContent = common ? `Lấy ${todo.length} câu đang hiển thị về trường` : `Đăng ${todo.length} câu đang hiển thị lên ngân hàng chung`;
+  bulk.onclick = async () => {
+    bulk.disabled = true; bulk.innerHTML = `<span class="spin"></span> Đang ${common ? "lấy" : "đăng"} ${todo.length} câu…`;
+    try { const n = await addQuestions(todo, { common: !common }); toast(common ? `Đã lấy ${n} câu về ngân hàng trường` : `Đã đăng ${n} câu lên ngân hàng chung`); }
+    catch (e) { toast(e?.message || "Không thực hiện được"); } finally { bulk.disabled = false; renderBank(); }
+  };
+  $("bCount").textContent = all.length ? `${list.length} câu` + (list.length > 300 ? " · hiện 300 câu mới nhất" : "") : "";
   const box = $("bankList"); box.innerHTML = "";
-  if (!vis().length) { box.innerHTML = `<div class="empty"><b>Chưa có câu hỏi nào</b>Câu hỏi bạn tạo bằng Claude, nhập từ tệp hoặc tự soạn sẽ hiện ở đây.</div>`; return; }
+  if (!all.length) { box.innerHTML = common ? `<div class="empty"><b>Ngân hàng chung chưa có câu nào</b>Ở ngân hàng trường, bấm “Đăng lên chung” ở từng câu hoặc đăng cả nhóm câu đang lọc.</div>` : `<div class="empty"><b>Chưa có câu hỏi nào</b>Câu hỏi bạn tự soạn, nhập từ tệp hoặc lấy từ ngân hàng chung sẽ hiện ở đây.</div>`; return; }
   if (!list.length) { box.innerHTML = `<div class="empty"><b>Không có câu phù hợp</b>Thử bỏ bớt bộ lọc.</div>`; return; }
   const frag = document.createDocumentFragment();
-  list.slice().reverse().slice(0, 300).forEach((q) => frag.appendChild(qItem(q, {
-    onDelete: () => removeQuestion(q.id),
-    onEdit: () => openEditor(q, async (draft) => { await updateQuestion(q.id, draft); toast("Đã lưu thay đổi"); }, "Sửa câu hỏi"),
-  })));
+  list.slice().reverse().slice(0, 300).forEach((q) => {
+    const can = !common || !q.by || q.by === auth.id || amAdmin(), there = other.has(qKey(q));
+    const tags = [], extra = [];
+    if (common) {
+      tags.push([[q.schoolName || "Không rõ trường", q.byName].filter(Boolean).join(" · "), "grey"]);
+      if (there) tags.push(["Đã có trong trường", "lv-de"]);
+      else if (isTeacher()) extra.push(["Lấy về trường", async () => { const n = await addQuestions([q]); toast(n ? "Đã lấy câu hỏi về ngân hàng trường" : "Câu này đã có trong ngân hàng trường"); }, "Chép câu này vào ngân hàng trường bạn"]);
+    } else {
+      if (there) tags.push(["Đã đăng chung", "lv-de"]);
+      else if (isTeacher()) extra.push(["Đăng lên chung", async () => { const n = await addQuestions([q], { common: true }); toast(n ? "Đã đăng lên ngân hàng chung" : "Câu này đã có trong ngân hàng chung"); }, "Chia sẻ câu này cho giáo viên các trường"]);
+    }
+    frag.appendChild(qItem(q, { tags, extra,
+      onDelete: can ? () => removeQuestion(q.id) : null,
+      onEdit: can ? () => openEditor(q, async (draft) => { await updateQuestion(q.id, draft); toast("Đã lưu thay đổi"); }, "Sửa câu hỏi") : null,
+    }));
+  });
   box.appendChild(frag);
 }
+document.querySelectorAll("#bScope button").forEach((b) => b.addEventListener("click", () => { bScope = b.dataset.s; $("bTopic").value = ""; $("bGrade").value = ""; refreshAll(); }));
 ["bSearch", "bTopic", "bGrade"].forEach((id) => $(id).addEventListener("input", renderBank));
 const newQuestion = () => openEditor(null, async (draft) => { const n = await addQuestions([{ ...draft, source: "tay" }]); if (n) toast("Đã thêm câu hỏi"); else if (addSkipped) toast("Câu này đã có trong ngân hàng"); }, "Soạn câu hỏi");
 $("newBtn").addEventListener("click", newQuestion);
 $("writeBtn").addEventListener("click", newQuestion);
 $("amTip").innerHTML = [["x^2", "x²"], ["x^(n+1)", "mũ nhiều ký tự"], ["x_1", "chỉ số dưới"], ["3/4, (x+1)/(x-1)", "phân số"], ["sqrt(x), √x", "căn bậc hai"], ["cbrt(x)", "căn bậc ba"], [">=  <=  !=", "≥  ≤  ≠"], ["+-  *", "±  ·"], ["->  =>  <=>", "→  ⇒  ⇔"], ["pi, alpha, Delta", "π, α, Δ"], ["sin x, log2 8", "hàm số"], ["vec(AB)", "vectơ AB"], ["lim(x->0)", "giới hạn"], ["60°, x²", "ký hiệu sẵn có"]].map(([a, b]) => `<div><code>${esc(a)}</code><span class="hint">${esc(b)}</span></div>`).join("");
 
+let pvSeq = 0;
 function renderPreview(container, list, note) {
   container.innerHTML = "";
   if (!list.length) return;
@@ -2167,18 +2249,40 @@ function renderPreview(container, list, note) {
   head.innerHTML = `<h3 style="margin:0">Xem trước · ${list.length} câu</h3><span class="spacer"></span><button class="btn small" data-act="all">Bỏ chọn tất cả</button><button class="btn primary" data-act="save">Lưu câu đã chọn</button>`;
   container.appendChild(head);
   if (note) { const n = document.createElement("div"); n.className = "notice warn"; n.style.marginTop = "10px"; n.textContent = note; container.appendChild(n); }
+  const tb = document.createElement("div"); tb.className = "pv-topic";
+  const dlId = "pvTopicList" + (++pvSeq);
+  tb.innerHTML = `<div class="row"><b class="pv-lbl">Đặt chủ đề</b><input type="text" class="pv-in" list="${dlId}" maxlength="80" placeholder="Nhập tên chủ đề, ví dụ: Hệ phương trình" aria-label="Tên chủ đề"><datalist id="${dlId}"></datalist><button class="btn small primary" data-act="topic">Đặt cho câu đã chọn</button></div><div class="pv-groups"></div><div class="hint pv-hint">Bấm vào một chủ đề bên trên để chọn các câu của chủ đề đó, gõ tên mới rồi bấm «Đặt cho câu đã chọn». Hoặc tích chọn từng câu.</div>`;
+  container.appendChild(tb);
+  const tIn = tb.querySelector(".pv-in"), gBox = tb.querySelector(".pv-groups");
   const box = document.createElement("div"); box.className = "qlist";
   container.appendChild(box);
   const els = [];
   const build = (i) => {
-    const el = qItem(list[i], { checkbox: true, onEdit: () => openEditor(list[i], (draft) => { list[i] = { ...list[i], ...draft }; const fresh = build(i); const wasChecked = els[i].querySelector("input").checked; els[i].replaceWith(fresh); els[i] = fresh; fresh.querySelector("input").checked = wasChecked; sync(); }, "Sửa trước khi lưu") });
+    const el = qItem(list[i], { checkbox: true, onEdit: () => openEditor(list[i], (draft) => { list[i] = { ...list[i], ...draft }; refresh(i); groups(); }, "Sửa trước khi lưu") });
     return el;
   };
+  const refresh = (i) => { const fresh = build(i), wasChecked = els[i].querySelector("input").checked; els[i].replaceWith(fresh); els[i] = fresh; fresh.querySelector("input").checked = wasChecked; sync(); };
+  function groups() {
+    const cnt = new Map(); list.forEach((q) => { const t = q.topic || "Chung"; cnt.set(t, (cnt.get(t) || 0) + 1); });
+    gBox.innerHTML = ""; gBox.hidden = false;
+    for (const [t, n] of cnt) { const b = document.createElement("button"); b.type = "button"; b.className = "chip pv-g"; b.textContent = `${t} · ${n} câu`; b.title = "Chọn các câu thuộc chủ đề này"; b.addEventListener("click", () => { checks().forEach((c, i) => c.checked = (list[i].topic || "Chung") === t); sync(); tIn.value = t; tIn.focus(); tIn.select(); }); gBox.appendChild(b); }
+    tb.querySelector("datalist").innerHTML = [...new Set([...cnt.keys(), ...topics()])].map((t) => `<option value="${esc(t)}">`).join("");
+  }
+  const applyTopic = () => {
+    const name = tIn.value.replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!name) { toast("Hãy nhập tên chủ đề"); tIn.focus(); return; }
+    const idx = checks().map((c, i) => c.checked ? i : -1).filter((i) => i >= 0);
+    if (!idx.length) { toast("Hãy chọn ít nhất một câu"); return; }
+    idx.forEach((i) => { list[i] = { ...list[i], topic: name }; refresh(i); });
+    groups(); toast(`Đã đặt chủ đề «${name}» cho ${idx.length} câu`);
+  };
+  tb.querySelector('[data-act="topic"]').addEventListener("click", applyTopic);
+  tIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyTopic(); } });
   list.forEach((_, i) => { const el = build(i); els.push(el); box.appendChild(el); });
   const allBtn = head.querySelector('[data-act="all"]'), saveBtn = head.querySelector('[data-act="save"]');
   const checks = () => els.map((el) => el.querySelector("input"));
   function sync() { const n = checks().filter((c) => c.checked).length; saveBtn.textContent = `Lưu ${n} câu đã chọn`; saveBtn.disabled = !n; allBtn.textContent = n === els.length ? "Bỏ chọn tất cả" : "Chọn tất cả"; }
-  box.addEventListener("change", sync); sync();
+  box.addEventListener("change", sync); sync(); groups();
   allBtn.addEventListener("click", () => { const on = checks().some((c) => !c.checked); checks().forEach((c) => c.checked = on); sync(); });
   saveBtn.addEventListener("click", async () => {
     const chosen = list.filter((_, i) => checks()[i].checked);
@@ -3121,8 +3225,8 @@ $("exportJsonBtn").addEventListener("click", async () => {
   const btn = $("exportJsonBtn"); btn.disabled = true; btn.textContent = "Đang đóng gói…";
   try {
     const out = [];
-    for (const q of bank) {
-      const { id, createdAt, ...rest } = q;
+    for (const q of bank.filter(inMine)) {
+      const { id, createdAt, ...rest } = stripScope(q);
       const item = { ...rest };
       if (q.qImg) item.qImg = await imgToData(q.qImg);
       if (q.choiceImgs) item.choiceImgs = await Promise.all(q.choiceImgs.map(imgToData));
@@ -5625,7 +5729,7 @@ function authShow(which) {
 }
 function cleanProfile(d) {
   if (!d) return null;
-  return { role: ["teacher", "student", "pending"].includes(d.role) ? d.role : "student", name: String(d.name || "").slice(0, 40), cls: String(d.cls || "").slice(0, 20), school: String(d.school || "").slice(0, 60), username: String(d.username || "").slice(0, 20), disabled: d.disabled === true, createdAt: +d.createdAt || 0, updatedAt: +d.updatedAt || 0 };
+  return { role: ["teacher", "student", "pending"].includes(d.role) ? d.role : "student", name: String(d.name || "").slice(0, 40), cls: String(d.cls || "").slice(0, 20), school: String(d.school || "").slice(0, 60), schoolKey: String(d.schoolKey || ""), username: String(d.username || "").slice(0, 20), disabled: d.disabled === true, createdAt: +d.createdAt || 0, updatedAt: +d.updatedAt || 0 };
 }
 /* ---- Sign-up link & QR for teachers ---- */
 const FB = !!window.GQUIZ_FIREBASE;
@@ -5766,6 +5870,7 @@ $("regSave").addEventListener("click", async () => {
   if (regRole === "student" && !$("regClass").value.trim()) { $("regErr").textContent = "Nhập lớp của bạn."; $("regClass").focus(); return; }
   const role = regRole === "teacher" ? (auth.canEdit ? "teacher" : "pending") : "student";
   const doc = { role, name: name.slice(0, 40), cls: regRole === "student" ? $("regClass").value.trim().slice(0, 20) : "", school: $("regSchool").value.trim().slice(0, 60), createdAt: auth.profile?.createdAt || Date.now(), updatedAt: Date.now() };
+  doc.schoolKey = schKey(doc.school);
   if (FB && auth.user) doc.username = auth.user;
   const btn = $("regSave"); btn.disabled = true; $("regErr").textContent = "";
   try {
@@ -6190,6 +6295,7 @@ const exFromLocal = (v) => v ? new Date(v).getTime() || 0 : 0;
 function exStatus(e, now = Date.now()) { if (!e.open) return "draft"; if (e.openAt && now < e.openAt) return "soon"; if (e.closeAt && now > e.closeAt) return "closed"; return "open"; }
 const exIsTx = (e) => e.kind === "tx";
 function exForMe(e) {
+  if ("school" in e && e.school !== mySchool()) return false;
   if (isTeacher()) return true;
   if (!e.open) return false;
   const mine = String(auth.profile?.cls || "").trim().toLowerCase(), want = String(e.cls || "").trim().toLowerCase();
@@ -6383,7 +6489,7 @@ async function exSave(open) {
   const rank = { mc: 0, tf: 1, short: 2 };
   const qids = qs.slice().sort((a, b) => rank[qType(a)] - rank[qType(b)]).map((q) => q.id); /* TN → Đ/S → TLN như đề thi mới */
   const old = exEditId ? exams.find((x) => x.id === exEditId) : null;
-  const doc = { title, kind: $("exKind").value, subject: old?.subject || curSubject, cls: $("exCls").value.trim(), duration: dur, maxAttempts: +$("exMax").value || 0, openAt, closeAt, scoring: $("exScoring").value, review: $("exReview").value, shuffle: $("exShuffle").checked, showRank: $("exShowRank").checked, qids, open: !!open, by: auth.id, byName: auth.name, createdAt: old?.createdAt || Date.now(), updatedAt: Date.now() };
+  const doc = { title, kind: $("exKind").value, subject: old?.subject || curSubject, cls: $("exCls").value.trim(), school: old && "school" in old ? old.school : mySchool(), schoolName: old && "school" in old ? old.schoolName || "" : mySchoolName(), duration: dur, maxAttempts: +$("exMax").value || 0, openAt, closeAt, scoring: $("exScoring").value, review: $("exReview").value, shuffle: $("exShuffle").checked, showRank: $("exShowRank").checked, qids, open: !!open, by: auth.id, byName: auth.name, createdAt: old?.createdAt || Date.now(), updatedAt: Date.now() };
   const b1 = $("exSaveDraft"), b2 = $("exSaveOpen"); b1.disabled = b2.disabled = true;
   try {
     if (exEditId) await db.doc("exams/" + exEditId).set(doc); else await db.collection("exams").add(doc);
@@ -6645,7 +6751,9 @@ function enterApp() {
   auth.role = auth.canEdit && (!p || p.role !== "student") ? "teacher" : "student";
   auth.name = (p && p.name) || auth.acctName || "Bạn";
   applyRole(); authShow(null);
-  exSubscribe(); exRender();
+  exSubscribe(); exRender(); refreshAll();
+  if (isTeacher() && !$("rosterSchool").value) $("rosterSchool").value = mySchoolName();
+  if (FB && isTeacher() && p && p.schoolKey !== schKey(p.school)) { p.schoolKey = schKey(p.school); db.doc("profiles/" + auth.id).update({ schoolKey: p.schoolKey }).catch(() => {}); }
   if (isTeacher() && !profilesSub && db) {
     profilesSub = db.collection("profiles").onSnapshot((snap) => { profilesAll = snap.docs.map((d) => ({ id: d.id, ...cleanProfile(d.data()) })); renderClass(); }, () => {});
     if (FB) db.collection("teachers").onSnapshot((snap) => { fbTeacherIds = new Set(snap.docs.map((d) => d.id)); fbAdminIds = new Set(snap.docs.filter((d) => !(d.data() || {}).by).map((d) => d.id)); renderClass(); }, () => {});
@@ -6871,11 +6979,11 @@ function setSubject(name) {
   toast("Đang học môn " + curSubject);
 }
 function openSubject(first) {
-  const inBank = [...new Set(bank.map(subjOf))];
+  const inBank = [...new Set(bank.filter(inMine).map(subjOf))];
   const names = SUBJECTS.map((x) => x[0]).concat(inBank.filter((n) => !SUBJECTS.some((x) => x[0] === n)));
   const grid = $("subjGrid"); grid.innerHTML = "";
   for (const n of names) {
-    const count = bank.filter((b) => subjOf(b) === n).length;
+    const count = bank.filter((b) => subjOf(b) === n && inMine(b)).length;
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "subj-pick" + (n === curSubject ? " on" : "");
     btn.style.setProperty("--subj", subjColor(n));
     btn.innerHTML = `<b></b><span class="hint"></span>`;
