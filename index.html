@@ -1913,9 +1913,41 @@ async function persistQuestion(q) {
   if (q.choiceImgs) out.choiceImgs = await Promise.all(q.choiceImgs.map((s) => persistImage(s, budget)));
   if (out.choiceImgs && !out.choiceImgs.some(Boolean)) delete out.choiceImgs;
   if (!out.qImg) delete out.qImg;
-  delete out.id; delete out.needKey; delete out.autoNum;
+  delete out.id; delete out.needKey; delete out.autoNum; delete out._topic0;
+  if (out.topic) out.topic = canonTopic(out.topic, out.subject);
   return out;
 }
+
+/* ---------- Gộp chủ đề trùng tên ----------
+   Hai tên được coi là trùng khi chỉ khác chữ hoa/thường, khoảng trắng, dấu câu ở đầu/cuối
+   hoặc vị trí đặt dấu thanh (Hoá/Hóa, Thuỷ/Thủy). Mọi câu dùng chung một tên hiển thị:
+   tên được dùng nhiều nhất trong ngân hàng (bằng nhau thì lấy tên xuất hiện trước). */
+const TONES = /[\u0300\u0301\u0303\u0309\u0323]/g;
+function topicKey(t) {
+  return String(t || "Chung").normalize("NFC").toLowerCase().replace(/[\s\u00a0]+/g, " ").replace(/\s*([,:;\-–])\s*/g, "$1 ").replace(/^[\s.,:;\-–•*]+|[\s.,:;\-–•*]+$/g, "")
+    .split(" ").map((w) => { const d = w.normalize("NFD"), tone = (d.match(TONES) || []).join(""); return d.replace(TONES, "").normalize("NFC") + tone; }).join(" ") || "chung";
+}
+let topicCanon = new Map();
+function mergeTopics() {
+  const byKey = new Map();
+  for (const q of bank) {
+    const raw = String(q.topic || "Chung").replace(/\s+/g, " ").trim() || "Chung", k = subjOf(q) + "\u0001" + topicKey(raw);
+    if (q._topic0 === undefined) q._topic0 = raw;
+    let m = byKey.get(k); if (!m) byKey.set(k, m = new Map());
+    m.set(q._topic0, (m.get(q._topic0) || 0) + 1);
+  }
+  topicCanon = new Map();
+  for (const [k, m] of byKey) { let best = null, bn = -1; for (const [name, n] of m) if (n > bn) { best = name; bn = n; } topicCanon.set(k, best); }
+  for (const q of bank) q.topic = topicCanon.get(subjOf(q) + "\u0001" + topicKey(q._topic0)) || q._topic0;
+}
+/* Gộp trong danh sách đang xem trước: ưu tiên tên đã có trong ngân hàng, nếu chưa có thì lấy tên dùng nhiều nhất trong tệp */
+function mergeListTopics(list) {
+  const cnt = new Map(), K = (q) => subjOf({ subject: q.subject || curSubject }) + "\u0001" + topicKey(q.topic);
+  list.forEach((q) => { if (!q.topic) return; const k = K(q), t = q.topic.replace(/\s+/g, " ").trim(); let m = cnt.get(k); if (!m) cnt.set(k, m = new Map()); m.set(t, (m.get(t) || 0) + 1); });
+  const pick = new Map(); for (const [k, m] of cnt) { let best = null, bn = -1; for (const [t, n] of m) if (n > bn) { best = t; bn = n; } pick.set(k, topicCanon.get(k) || best); }
+  list.forEach((q, i) => { if (q.topic) { const t = pick.get(K(q)); if (t && t !== q.topic) list[i] = { ...q, topic: t }; } });
+}
+function canonTopic(t, subj) { const raw = String(t || "").replace(/\s+/g, " ").trim(); if (!raw) return raw; return topicCanon.get((subj || curSubject) + "\u0001" + topicKey(raw)) || raw; }
 
 /* ---------- Store: shared db, falls back to this browser ---------- */
 let bank = [];
@@ -2066,6 +2098,7 @@ function lockGrade(sel, sg) {
   else sel.disabled = false;
 }
 function refreshAll() {
+  mergeTopics();
   $("bankCount").textContent = playVis().length;
   syncSubjectUi();
   const sg = studentGrade();
@@ -2291,6 +2324,7 @@ let pvSeq = 0;
 function renderPreview(container, list, note) {
   container.innerHTML = "";
   if (!list.length) return;
+  mergeListTopics(list);
   const head = document.createElement("div");
   head.className = "row section-gap";
   head.innerHTML = `<h3 style="margin:0">Xem trước · ${list.length} câu</h3><span class="spacer"></span><button class="btn small" data-act="all">Bỏ chọn tất cả</button><button class="btn primary" data-act="save">Lưu câu đã chọn</button>`;
@@ -2322,13 +2356,14 @@ function renderPreview(container, list, note) {
     tb.querySelector("datalist").innerHTML = [...new Set([...list.map((q) => q.topic || "Chung"), ...topics()])].map((t) => `<option value="${esc(t)}">`).join("");
   }
   const applyTopic = () => {
-    const name = tIn.value.replace(/\s+/g, " ").trim().slice(0, 80), g = gSel.value, setG = g !== "__keep", lv = lSel.value, setL = lv !== "__keep";
+    const name = canonTopic(tIn.value.replace(/\s+/g, " ").trim().slice(0, 80)), g = gSel.value, setG = g !== "__keep", lv = lSel.value, setL = lv !== "__keep";
     if (!name && !setG && !setL) { toast("Hãy nhập tên chủ đề, chọn lớp hoặc mức độ"); tIn.focus(); return; }
     const idx = checks().map((c, i) => c.checked ? i : -1).filter((i) => i >= 0);
     if (!idx.length) { toast("Hãy chọn ít nhất một câu"); return; }
-    idx.forEach((i) => { const u = { ...list[i] }; if (name) u.topic = name; if (setG) u.grade = g; if (setL) u.level = lv; list[i] = u; refresh(i); });
+    let nm = name; if (name) { const same = list.find((q) => q.topic && topicKey(q.topic) === topicKey(name)); if (same && topicCanon.get(subjOf({ subject: same.subject || curSubject }) + "\u0001" + topicKey(name)) === undefined) nm = same.topic; }
+    idx.forEach((i) => { const u = { ...list[i] }; if (nm) u.topic = nm; if (setG) u.grade = g; if (setL) u.level = lv; list[i] = u; refresh(i); });
     groups();
-    toast(`Đã đặt ${[name ? `chủ đề «${name}»` : "", setG ? (g ? "lớp " + g : "không ghi lớp") : "", setL ? (lv ? "mức độ " + lv.toLowerCase() : "chưa đặt mức độ") : ""].filter(Boolean).join(", ")} cho ${idx.length} câu`);
+    toast(`Đã đặt ${[nm ? `chủ đề «${nm}»` : "", setG ? (g ? "lớp " + g : "không ghi lớp") : "", setL ? (lv ? "mức độ " + lv.toLowerCase() : "chưa đặt mức độ") : ""].filter(Boolean).join(", ")} cho ${idx.length} câu`);
   };
   tb.querySelector('[data-act="topic"]').addEventListener("click", applyTopic);
   tIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyTopic(); } });
