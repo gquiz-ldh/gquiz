@@ -34,6 +34,7 @@ window.GQUIZ_FB_CONFIG = {
   } catch (e) { console.error("Firebase", e); }
 })();
 </script>
+<script>window.GQUIZ_AI_CONFIG = {"apiKey": "AIzaSyD1IWrEqGMOt7R0CVE_acYSlLPm-2OdGTc", "authDomain": "gquiz-ai.firebaseapp.com", "projectId": "gquiz-ai", "storageBucket": "gquiz-ai.firebasestorage.app", "messagingSenderId": "1044487490165", "appId": "1:1044487490165:web:03f75be3b01a7da783863c"};</script>
 <script>
 /* ===== AI: Gemini qua Firebase AI Logic (thay cho "Thêm bằng Claude") ===== */
 window.GQUIZ_AI = true;
@@ -44,9 +45,10 @@ window.GQUIZ_AI = true;
   var KEY = "gquiz-ai-model", st = null;
   function init() {
     if (st) return st;
-    st = Promise.all([import(BASE + "firebase-app.js"), import(BASE + "firebase-ai.js"), import(BASE + "firebase-auth.js").catch(function () { return null; })]).then(async function (m) {
-      /* app mặc định: đọc lại phiên đăng nhập đã lưu để gửi kèm mã xác thực Firebase cho AI */
-      var app = m[0].initializeApp(window.GQUIZ_FB_CONFIG);
+    var own = !!window.GQUIZ_AI_CONFIG; /* dự án Firebase riêng cho AI (không dùng chung đăng nhập) */
+    st = Promise.all([import(BASE + "firebase-app.js"), import(BASE + "firebase-ai.js"), own ? null : import(BASE + "firebase-auth.js").catch(function () { return null; })]).then(async function (m) {
+      /* cùng dự án: app mặc định đọc lại phiên đăng nhập đã lưu để gửi kèm mã xác thực Firebase cho AI */
+      var app = own ? m[0].initializeApp(window.GQUIZ_AI_CONFIG, "gquiz-ai") : m[0].initializeApp(window.GQUIZ_FB_CONFIG);
       if (m[2]) { try { var au = m[2].getAuth(app); await Promise.race([au.authStateReady(), new Promise(function (ok) { setTimeout(ok, 4000); })]); window.gqAiAuth = au; } catch (e) { console.warn("AI auth", e); } }
       return { AI: m[1], ai: m[1].getAI(app, { backend: new m[1].GoogleAIBackend() }) };
     });
