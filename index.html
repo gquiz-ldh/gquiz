@@ -1041,7 +1041,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
     <!-- AI -->
     <section id="view-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
       <h2>Tạo câu hỏi bằng Claude</h2>
-      <p class="lead">Mô tả nci dung cần luyện. Claude soạn câu trắc nghiệm 4 phương án kèm lời giải, công thức hiển thị như MathType, có thể kèm hình vẽ minh hoạ. Bạn xem lại, sửa và chọn câu muốn lưu.</p>
+      <p class="lead">Mô tả nội dung cần luyện. Claude soạn câu trắc nghiệm 4 phương án kèm lời giải, công thức hiển thị như MathType, có thể kèm hình vẽ minh hoạ. Bạn xem lại, sửa và chọn câu muốn lưu.</p>
       <div class="grid">
         <div class="field" style="grid-column:1/-1"><label class="label" for="aTopic">Chủ đề</label>
           <input id="aTopic" type="text" value="Phương trình bậc hai và hệ thức Vi-ét" placeholder="Ví dụ: Phân số, Hình học không gian, Tích phân…"></div>
@@ -1691,6 +1691,7 @@ function normalize(raw, defaults = {}) {
     guessed: !!raw.answerGuessed || !!raw.guessed,
     source: raw.source || defaults.source || "file",
   };
+  if (raw.autoNum) base.autoNum = raw.autoNum;
   if (qImg) base.qImg = qImg;
   if (type === "short") {
     const ans = fixLatex(String(raw.answer ?? raw.dap_an ?? "").trim()).slice(0, 200);
@@ -1714,6 +1715,7 @@ function normalize(raw, defaults = {}) {
     const pairs = st.map((t, i) => ({ t: fixLatex(t.trim()).slice(0, 1000), img: safeSrc(imgs[i]) || null }));
     if (!pairs.length || pairs.some((p) => !p.t && !p.img) || !truth || truth.length !== pairs.length) return null;
     const out = { ...base, type: "tf", choices: pairs.map((p) => p.t), truth, answer: -1 };
+    if (raw.needKey) out.needKey = true;
     if (pairs.some((p) => p.img)) out.choiceImgs = pairs.map((p) => p.img);
     return out;
   }
@@ -1911,7 +1913,7 @@ async function persistQuestion(q) {
   if (q.choiceImgs) out.choiceImgs = await Promise.all(q.choiceImgs.map((s) => persistImage(s, budget)));
   if (out.choiceImgs && !out.choiceImgs.some(Boolean)) delete out.choiceImgs;
   if (!out.qImg) delete out.qImg;
-  delete out.id;
+  delete out.id; delete out.needKey; delete out.autoNum;
   return out;
 }
 
@@ -2204,6 +2206,8 @@ function qItem(q, { checkbox, onDelete, onEdit, extra, tags } = {}) {
     (q.level ? `<span class="chip ${levelClass(q.level)}">${esc(q.level)}</span>` : "") +
     (q.source ? `<span class="chip grey">${esc(q.source === "claude" ? "Claude" : q.source === "file" ? "Tệp" : q.source === "tay" ? "Tự soạn" : q.source)}</span>` : "") +
     (q.guessed ? `<span class="chip lv-tb" title="Tệp không ghi đáp án, Claude tự giải">Đáp án do Claude giải</span>` : "") +
+    (q.needKey ? `<span class="chip lv-kho">Chưa nhận ra đáp án Đ/S – bấm Sửa để chọn</span>` : "") +
+    (q.autoNum === "fail" ? `<span class="chip lv-kho" title="Câu này có dòng đánh số tự động của Word mà trang không đọc được chữ/số">⚠ Đánh số tự động không đọc được – kiểm tra các ý/phương án</span>` : q.autoNum ? `<span class="chip lv-tb" title="Chữ a), b)… hoặc A., B.… do Word tự đánh số; trang đã dựng lại theo định dạng của tệp">⚠ Đánh số tự động – kiểm tra lại các ý/phương án</span>` : "") +
     (tags || []).map(([t, c]) => `<span class="chip ${c || "grey"}">${esc(t)}</span>`).join("");
   if (q.explain) rich(el.querySelector(".ex"), "Lời giải: " + q.explain);
   const act = el.querySelector(".act");
@@ -2301,7 +2305,7 @@ function renderPreview(container, list, note) {
   container.appendChild(box);
   const els = [];
   const build = (i) => {
-    const el = qItem(list[i], { checkbox: true, onEdit: () => openEditor(list[i], (draft) => { list[i] = { ...list[i], ...draft }; refresh(i); groups(); }, "Sửa trước khi lưu") });
+    const el = qItem(list[i], { checkbox: true, onEdit: () => openEditor(list[i], (draft) => { const was = list[i].needKey; list[i] = { ...list[i], ...draft, needKey: false, autoNum: false }; refresh(i); if (was) els[i].querySelector("input").checked = true; groups(); sync(); }, "Sửa trước khi lưu") });
     return el;
   };
   const refresh = (i) => { const fresh = build(i), wasChecked = els[i].querySelector("input").checked; els[i].replaceWith(fresh); els[i] = fresh; fresh.querySelector("input").checked = wasChecked; sync(); };
@@ -2328,7 +2332,11 @@ function renderPreview(container, list, note) {
   };
   tb.querySelector('[data-act="topic"]').addEventListener("click", applyTopic);
   tIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyTopic(); } });
-  list.forEach((_, i) => { const el = build(i); els.push(el); box.appendChild(el); });
+  list.forEach((_, i) => { const el = build(i); els.push(el); box.appendChild(el); if (list[i].needKey) el.querySelector("input").checked = false; });
+  const na = list.filter((q) => q.autoNum).length, nf = list.filter((q) => q.autoNum === "fail").length;
+  if (na) { const n = document.createElement("div"); n.className = "notice warn autonum-warn"; n.style.marginTop = "10px"; n.textContent = `⚠ ${na} câu có chữ/số đánh số tự động của Word (a), b)… hoặc A., B.…).` + (nf ? ` Trong đó ${nf} câu có dòng đánh số không đọc được.` : " Trang đã dựng lại nhãn theo định dạng trong tệp.") + ` Nếu danh sách trong Word đánh số nối tiếp từ câu trước (ý bắt đầu bằng e) thay vì a)), các ý/phương án có thể bị nhận sai hoặc dồn vào câu khác. Hãy xem kỹ các câu có nhãn ⚠ và bấm “Sửa” nếu cần. Cách chắc chắn nhất: trong Word chọn các dòng đó, tắt Numbering rồi gõ trực tiếp a), b)… hoặc A., B.…`; container.insertBefore(n, box); }
+  const nk = list.filter((q) => q.needKey).length;
+  if (nk) { const n = document.createElement("div"); n.className = "notice warn"; n.style.marginTop = "10px"; n.textContent = `${nk} câu Đúng/Sai chưa nhận ra đáp án nên đang được bỏ chọn. Bấm “Sửa” ở từng câu để chọn Đ/S cho các ý (câu sẽ được chọn lại), hoặc bổ sung dòng “Đáp án: Đ S Đ S” dưới câu hỏi trong tệp.`; container.insertBefore(n, box); }
   const allBtn = head.querySelector('[data-act="all"]'), saveBtn = head.querySelector('[data-act="save"]');
   const checks = () => els.map((el) => el.querySelector("input"));
   function sync() { const n = checks().filter((c) => c.checked).length; saveBtn.textContent = `Lưu ${n} câu đã chọn`; saveBtn.disabled = !n; allBtn.textContent = n === els.length ? "Bỏ chọn tất cả" : "Chọn tất cả"; }
@@ -2546,7 +2554,7 @@ function closeEditor() { $("editor").hidden = true; document.body.style.overflow
 function renderEditor() {
   const d = edDraft, t = d.type;
   document.querySelectorAll("#edType button").forEach((b) => { b.setAttribute("aria-checked", String(b.dataset.t === t)); b.classList.toggle("on", b.dataset.t === t); });
-  $("edQLabel").textContent = t === "tf" ? "Câu dẫn (nci dung chung cho các ý)" : "Câu hỏi";
+  $("edQLabel").textContent = t === "tf" ? "Câu dẫn (nội dung chung cho các ý)" : "Câu hỏi";
   imgSlot(document.querySelector('[data-slot="q"]'), d.qImg, (u) => { d.qImg = u; renderEditor(); });
   const box = $("edChoices"); box.innerHTML = "";
   $("edShort").hidden = t !== "short"; box.hidden = t === "short"; $("edAddChoice").hidden = t === "short";
@@ -2605,7 +2613,7 @@ function renderEdPreview() {
   if (!edDraft) return;
   const pv = $("edPreview"); pv.innerHTML = "";
   const q = draftAsQuestion();
-  const qd = document.createElement("div"); qd.style.fontWeight = "600"; rich(qd, q.q || "(chưa có nci dung câu hỏi)", q.qImg); pv.appendChild(qd);
+  const qd = document.createElement("div"); qd.style.fontWeight = "600"; rich(qd, q.q || "(chưa có nội dung câu hỏi)", q.qImg); pv.appendChild(qd);
   const ol = document.createElement("ol");
   if (q.type === "short" && !q.answer) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nhập đáp án đúng để xem trước."; pv.appendChild(p); }
   else { fillAnswerList(ol, q, "sm"); pv.appendChild(ol); }
@@ -2624,7 +2632,7 @@ $("edSave").addEventListener("click", async () => {
   const d = edDraft;
   d.topic = $("edTopic").value.trim(); d.grade = $("edGrade").value; d.level = $("edLevel").value;
   const err = (m) => { $("edErr").textContent = m; };
-  if (!d.q.trim() && !d.qImg) return err("Nhập nci dung câu hỏi hoặc thêm ảnh.");
+  if (!d.q.trim() && !d.qImg) return err("Nhập nội dung câu hỏi hoặc thêm ảnh.");
   const meta = { explain: (d.explain || "").trim(), topic: d.topic || "Chung", grade: d.grade, level: d.level, source: d.source || "tay", guessed: false, subject: d.subject || curSubject };
   let out;
   if (d.type === "short") {
@@ -2658,7 +2666,7 @@ $("edSave").addEventListener("click", async () => {
 let samplePromise = null;
 const getSample = () => samplePromise ??= (window.claude ? window.claude.use("sample").catch(() => null) : Promise.resolve(null));
 const FORMAT = `Trả lời CHỈ bằng một mảng JSON. Mỗi phần tử là MỘT trong ba dạng sau:
-1) Trắc nghiệm: {"type": "mc", "q": "nci dung câu hỏi", "choices": ["phương án 1","phương án 2","phương án 3","phương án 4"], "answer": 0, "explain": "lời giải ngắn", "topic": "chủ đề", "grade": "9", "level": "Dễ|Trung bình|Khó", "answerGuessed": false}
+1) Trắc nghiệm: {"type": "mc", "q": "nội dung câu hỏi", "choices": ["phương án 1","phương án 2","phương án 3","phương án 4"], "answer": 0, "explain": "lời giải ngắn", "topic": "chủ đề", "grade": "9", "level": "Dễ|Trung bình|Khó", "answerGuessed": false}
    "answer" là chỉ số (từ 0) của phương án đúng. Không ghi chữ cái A./B./C./D. ở đầu phương án.
 2) Đúng/Sai: {"type": "tf", "q": "câu dẫn chung", "statements": ["ý a", "ý b", "ý c", "ý d"], "truth": [true, false, true, false], "explain": "giải thích từng ý", "topic": "…", "grade": "…", "level": "…", "answerGuessed": false}
    Có 1 đến 4 ý; "truth" cho biết từng ý đúng (true) hay sai (false). Không ghi a), b) ở đầu ý.
@@ -2785,7 +2793,42 @@ async function readDocx(buf) {
   if (relDoc) for (const r of relDoc.getElementsByTagName("Relationship")) rels[r.getAttribute("Id")] = r.getAttribute("Target");
   const target = (id) => { const t = rels[id]; if (!t) return null; return t.startsWith("/") ? t.slice(1) : "word/" + t.replace(/^\.\//, ""); };
   const imgs = [], imgIndex = new Map();
-  const stats = { mathtype: 0, mtFail: 0, omml: 0, images: 0, skipped: 0 };
+  const stats = { mathtype: 0, mtFail: 0, omml: 0, images: 0, skipped: 0, autoNum: 0, autoFail: 0 };
+  /* Đánh số tự động của Word (a), b)…, A. B.…, Câu 1.…): đọc numbering.xml để dựng lại nhãn */
+  const kid = (el, name) => el ? [...el.children].find((c) => c.nodeName === name) : null;
+  const wval = (el) => el ? el.getAttribute("w:val") : null;
+  const absNums = {}, nums = {}, styleNum = {}, counters = {};
+  const numDoc = xml("word/numbering.xml");
+  if (numDoc) {
+    for (const a of numDoc.getElementsByTagName("w:abstractNum")) {
+      const lv = {}; for (const l of a.getElementsByTagName("w:lvl")) lv[+l.getAttribute("w:ilvl")] = { fmt: wval(kid(l, "w:numFmt")) || "decimal", text: wval(kid(l, "w:lvlText")) ?? "", start: +(wval(kid(l, "w:start")) || 1) };
+      absNums[a.getAttribute("w:abstractNumId")] = lv;
+    }
+    for (const n of numDoc.getElementsByTagName("w:num")) {
+      const ov = {}; for (const o of n.getElementsByTagName("w:lvlOverride")) { const so = kid(o, "w:startOverride"); if (so) ov[+o.getAttribute("w:ilvl")] = +wval(so); }
+      nums[n.getAttribute("w:numId")] = { abs: wval(kid(n, "w:abstractNumId")), ov };
+    }
+  }
+  const styDoc = xml("word/styles.xml");
+  if (styDoc) for (const st of styDoc.getElementsByTagName("w:style")) { const np = kid(kid(st, "w:pPr"), "w:numPr"); if (np) styleNum[st.getAttribute("w:styleId")] = { numId: wval(kid(np, "w:numId")), ilvl: +(wval(kid(np, "w:ilvl")) || 0) }; }
+  const roman = (n) => { let r = ""; for (const [v, c] of [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]]) while (n >= v) { r += c; n -= v; } return r; };
+  const letter = (n) => { let r = ""; n = Math.max(1, n); while (n > 0) { n--; r = String.fromCharCode(97 + (n % 26)) + r; n = Math.floor(n / 26); } return r; };
+  const fmtNum = (n, f) => f === "lowerLetter" ? letter(n) : f === "upperLetter" ? letter(n).toUpperCase() : f === "lowerRoman" ? roman(n) : f === "upperRoman" ? roman(n).toUpperCase() : f === "decimalZero" ? String(n).padStart(2, "0") : String(n);
+  const numLabel = (p) => {
+    const pPr = kid(p, "w:pPr"); if (!pPr) return null;
+    let numId = null, ilvl = 0; const np = kid(pPr, "w:numPr");
+    if (np) { numId = wval(kid(np, "w:numId")); ilvl = +(wval(kid(np, "w:ilvl")) || 0); }
+    if (!numId) { const sn = styleNum[wval(kid(pPr, "w:pStyle"))]; if (sn) { numId = sn.numId; if (!np) ilvl = sn.ilvl; } }
+    if (!numId || numId === "0") return null;
+    const n = nums[numId], lv = n && absNums[n.abs], L = lv && lv[ilvl];
+    if (!L) { stats.autoNum++; stats.autoFail++; return { fail: true }; }
+    if (L.fmt === "bullet" || L.fmt === "none" || !/%\d/.test(L.text)) return null;
+    stats.autoNum++;
+    const c = counters[numId] ||= [];
+    c[ilvl] = c[ilvl] == null ? (n.ov[ilvl] ?? L.start) : c[ilvl] + 1;
+    for (let k = ilvl + 1; k < 9; k++) c[k] = null;
+    return { text: L.text.replace(/%(\d)/g, (_, k) => { const i = +k - 1, Li = lv[i] || L; return fmtNum(c[i] ?? (n.ov[i] ?? Li.start), Li.fmt); }) };
+  };
   const imgToken = (rid) => {
     const path = target(rid); if (!path) return "";
     if (imgIndex.has(path)) return `[[img:${imgIndex.get(path)}]]`;
@@ -2834,7 +2877,7 @@ async function readDocx(buf) {
       const n = el.nodeName;
       if (n === "w:t") {
         let t = el.textContent;
-        if (first && marked && /^\s*[A-F]\s*([.):]|$)/.test(t) && /(^|\s)$/.test(out.s)) t = t.replace(/^(\s*)([A-F])/, "$1*$2");
+        if (first && marked && /^\s*(?:[A-F]|\(?[a-d])\s*([.):]|$)/.test(t) && /(^|\s)$/.test(out.s)) t = t.replace(/^(\s*)(\(?[A-Fa-d])/, "$1*$2");
         out.s += t; first = false;
       }
       else if (n === "w:tab") out.s += "\t";
@@ -2857,7 +2900,7 @@ async function readDocx(buf) {
   const para = (p) => { const out = { s: "" }; inline(p, out); return out.s.replace(/[  ]+/g, " ").trim(); };
   function block(node) {
     for (const el of node.children) {
-      if (el.nodeName === "w:p") lines.push(para(el));
+      if (el.nodeName === "w:p") { const lab = numLabel(el), t = para(el); lines.push(lab ? (lab.fail ? "[[autofail]]" + t : "[[auto]]" + lab.text + " " + t) : t); }
       else if (el.nodeName === "w:tbl") {
         for (const tr of [...el.children].filter((c) => c.nodeName === "w:tr")) {
           const cells = [...tr.children].filter((c) => c.nodeName === "w:tc");
@@ -3037,56 +3080,115 @@ function parseRows(rows) {
    true/false       "Câu 1: … a) … b) … c) … d) …  Đáp án: Đ S Đ S"  (or "(Đ)" after each statement)
    short answer     "Câu 1: …  Đáp án: 2,5"  (no options) */
 function parseText(text) {
-  const lines = text.replace(/ /g, " ").split(/\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = text.replace(/ /g, " ").split(/\n/).map((l) => l.replace(/\s+$/, "").replace(/^\s+/, "")).filter(Boolean);
   const qStart = /^(?:c[aâ]u|cau|b[aà]i|question)\s*(\d+)\s*[:.)\-–]?\s*(.*)$/i;
   const numStart = /^(\d{1,3})\s*[.)]\s+(.+)$/;
   const ansRe = /^(?:đáp\s*án(?:\s*đúng)?|dap\s*an|đa|answer|key|chọn|kết\s*quả|trả\s*lời)\s*[:\-–]?\s*(.+)$/i;
   const exRe = /^(?:lời\s*giải|giải\s*thích|hướng\s*dẫn(?:\s*giải)?|giải|explanation)\s*[:\-–.]?\s*(.*)$/i;
-  const stRe = /^(\*?)([a-d])\s*\)\s*(.*)$/;
-  const secRe = /^phần\s+[ivx\d]+\b.*$/i;
-  const out = []; let cur = null, mode = "q", section = "";
-  const push = () => {
-    if (!cur) return;
-    cur.choices = cur.choices.map((c) => c.trim());
-    if (cur.statements.length && !cur.choices.length) {
-      const truth = cur.stTruth.some((v) => v !== null) && cur.stTruth.every((v) => v !== null) ? cur.stTruth : parseTruth(cur.ansRaw, cur.statements.length);
-      out.push({ type: "tf", q: cur.q, statements: cur.statements.map((s) => s.trim()), truth, explain: cur.explain });
-    } else if (!cur.choices.length && cur.ansRaw && (section !== "tf")) {
-      out.push({ type: "short", q: cur.q, answer: cur.ansRaw.replace(/[.;]\s*$/, ""), explain: cur.explain });
-    } else out.push({ q: cur.q, choices: cur.choices, answer: cur.answer, explain: cur.explain });
+  // ý Đúng/Sai: a) …  a. …  (a) …  a/ …  (chữ thường a–d)
+  const stRe = /^(\*?)\(?([a-d])\s*(?:\)|\.(?=\s)|\/|:(?=\s))\s*(.*)$/;
+  const secRe = /^phần\s+([ivx\d]+)\b.*$/i;
+  const keyHead = /^(?:bảng\s+)?(?:đáp\s*án|dap\s*an|hướng\s*dẫn\s*chấm)(?:\s*(?:và|&)\s*(?:hướng\s*dẫn|lời\s*giải).*)?(?:\s*(?:đề|chi\s*tiết|tham\s*khảo|trắc\s*nghiệm))?\s*[:.]?\s*$/i;
+  const markRe = /^(Đúng|Sai|Đ|S)\b[\s.:,;\-–]*/i;
+  const tailMark = (t) => {
+    let mk = t.match(/\s*[([]\s*(Đ|S|Đúng|Sai)\s*[)\]]\s*\.?$/i);
+    if (!mk) mk = t.match(/(?:\t+|\s+[-–—→:]\s*|\s{2,})(Đúng|Sai|Đ|S)\s*\.?$/i);
+    return mk ? { truth: toBool(mk[1]), text: t.slice(0, mk.index) } : null;
   };
-  for (const line of lines) {
-    let m;
-    if (secRe.test(line) && line.length < 160) { push(); cur = null; section = /đúng\s*sai/i.test(line) ? "tf" : /trả\s*lời\s*ngắn|điền/i.test(line) ? "short" : "mc"; continue; }
-    if ((m = line.match(qStart)) || ((!cur || mode !== "q") && (m = line.match(numStart)))) {
-      push(); cur = { q: (m[2] || "").trim(), choices: [], statements: [], stTruth: [], answer: null, ansRaw: "", explain: "" }; mode = "q";
-      const split = splitOptions(cur.q, cur, true); if (split) { cur.q = split.head; addOpts(cur, split.opts); mode = "o"; }
-      continue;
+  const secType = (line) => /đúng\s*sai/i.test(line) ? "tf" : /trả\s*lời\s*ngắn|điền/i.test(line) ? "short" : /nhiều\s*phương\s*án|lựa\s*chọn|trắc\s*nghiệm/i.test(line) ? "mc" : ({ i: "mc", "1": "mc", ii: "tf", "2": "tf", iii: "short", "3": "short" }[(line.match(secRe) || [])[1]?.toLowerCase()] || "mc");
+  const items = []; let cur = null, mode = "q", section = "", keyMode = false, keySec = "";
+  const push = () => { if (cur) items.push(cur); cur = null; };
+  /* ---- bảng đáp án cuối đề ---- */
+  const findItem = (num, want) => {
+    const same = items.filter((it) => it.num === num);
+    const typed = (it) => it.statements.length && !it.choices.length ? "tf" : it.choices.length ? "mc" : "short";
+    return (want && same.find((it) => (it.sec || typed(it)) === want && typed(it) === (want === "short" ? "short" : want))) || (want && same.find((it) => typed(it) === want)) || (same.length === 1 ? same[0] : null);
+  };
+  const applyKey = (it, val) => {
+    if (!it) return false;
+    if (it.statements.length && !it.choices.length) {
+      const t = parseTruth(val, it.statements.length); if (!t) return false;
+      it.stTruth = t; return true;
     }
-    if (!cur) continue;
+    if (it.choices.length) { const L = String(val).trim().match(/^\(?([A-F])\b/i); if (!L) return false; it.answer = L[1].toUpperCase(); return true; }
+    const v = String(val).trim().replace(/[.;]\s*$/, ""); if (!v) return false; it.ansRaw = v; return true;
+  };
+  let keyNums = null;
+  const keyLine = (line) => {
+    let m;
+    if (secRe.test(line) && line.length < 160) { keySec = secType(line); keyNums = null; return; }
+    // bảng ngang: "Câu | 1 | 2 | 3" rồi "Đáp án | B | ĐSĐS | 12"
+    const cells = line.split(/\t|\s*\|\s*/).map((c) => c.trim()).filter((c, i, a) => c !== "" || (i > 0 && i < a.length - 1));
+    if (cells.length >= 3 && /^c[aâ]u$/i.test(cells[0]) && cells.slice(1).every((c) => /^\d{1,3}$/.test(c))) { keyNums = cells.slice(1).map(Number); return; }
+    if (keyNums && cells.length === keyNums.length + 1 && !/^\d/.test(cells[0])) { keyNums.forEach((n, i) => applyKey(findItem(n, keySec || ""), cells[i + 1])); return; }
+    // nhiều cặp trên một dòng: 1B 2A, 1-B; 2-C, 1.B …
+    const pairs = [...line.matchAll(/(?:^|[\s,;|])(?:c[aâ]u\s*)?(\d{1,3})\s*[.:)\-–]?\s*([A-D])(?![A-Za-zÀ-ỹ])/gi)];
+    if (pairs.length >= 2 || (pairs.length === 1 && pairs[0][0].trim().length === line.trim().length && keySec !== "tf" && keySec !== "short")) {
+      pairs.forEach((pm) => applyKey(findItem(+pm[1], "mc"), pm[2])); return;
+    }
+    if ((m = line.match(/^(?:c[aâ]u\s*)?(\d{1,3})\s*[:.)\-–|\t]\s*(.+)$/i))) applyKey(findItem(+m[1], keySec || ""), m[2].replace(/\|/g, " "));
+  };
+  const handle = (line) => {
+    let m;
+    if (keyHead.test(line) && line.length < 80) { push(); keyMode = true; keySec = ""; return; }
+    if (keyMode) { keyLine(line); return; }
+    if (secRe.test(line) && line.length < 160) { push(); section = secType(line); return; }
+    if ((m = line.match(qStart)) || ((!cur || mode !== "q") && (m = line.match(numStart)))) {
+      push(); cur = { num: +m[1], sec: section, q: (m[2] || "").trim(), choices: [], statements: [], stTruth: [], answer: null, ansRaw: "", explain: "" }; mode = "q";
+      const split = section === "tf" ? null : splitOptions(cur.q, cur, true); if (split) { cur.q = split.head; addOpts(cur, split.opts); mode = "o"; }
+      return;
+    }
+    if (!cur) return;
+    // đáp án từng ý ghi lại sau phần ý: "a) Đúng vì …" (trong lời giải hoặc ngay sau)
+    if (cur.statements.length && !cur.choices.length && (m = line.match(stRe))) {
+      const i = "abcd".indexOf(m[2]), mk = m[3].match(markRe);
+      if (mk && (mode === "e" || mode === "a" || i < cur.statements.length)) {
+        if (i < cur.statements.length) cur.stTruth[i] = toBool(mk[1]);
+        cur.explain += (cur.explain ? "\n" : "") + line; if (mode !== "e") mode = "e"; return;
+      }
+    }
     if ((m = line.match(ansRe))) {
       const v = m[1].trim(); cur.ansRaw = v;
       const L = v.match(/^\(?([A-F])\b(?![a-zà-ỹ])/);
       if (L && cur.choices.length) cur.answer = L[1].toUpperCase();
-      mode = "a"; continue;
+      mode = "a"; return;
     }
-    if ((m = line.match(exRe)) && (cur.choices.length || cur.statements.length || cur.ansRaw)) { cur.explain = m[1]; mode = "e"; continue; }
-    if (mode !== "e" && mode !== "a" && !cur.choices.length && (m = line.match(stRe)) && (m[2] === "a" || cur.statements.length === "abcd".indexOf(m[2]))) {
-      let t = m[3]; let truth = m[1] ? true : null;
-      const mk = t.match(/\s*[([]\s*(Đ|S|Đúng|Sai)\s*[)\]]\s*$/i);
-      if (mk) { truth = toBool(mk[1]); t = t.slice(0, mk.index); }
-      cur.statements.push(t); cur.stTruth.push(truth); mode = "s"; continue;
+    if ((m = line.match(exRe)) && (cur.choices.length || cur.statements.length || cur.ansRaw)) { cur.explain = m[1]; mode = "e"; return; }
+    if (mode !== "e" && mode !== "a" && !cur.choices.length && (m = line.match(stRe)) && (m[2] === "a" ? !cur.statements.length : cur.statements.length === "abcd".indexOf(m[2]))) {
+      let t = m[3], truth = m[1] ? true : null; if (m[1]) cur.starMarked = true;
+      const tm = tailMark(t); if (tm) { truth = tm.truth; t = tm.text; }
+      cur.statements.push(t); cur.stTruth.push(truth); mode = "s"; return;
     }
-    if (mode !== "e" && mode !== "s") {
+    if (mode !== "e" && mode !== "s" && cur.sec !== "tf") {
       const split = splitOptions(line, cur, false);
-      if (split && split.head === "") { addOpts(cur, split.opts); mode = "o"; continue; }
+      if (split && split.head === "") { addOpts(cur, split.opts); mode = "o"; return; }
     }
     if (mode === "q") cur.q += "\n" + line;
     else if (mode === "o" && cur.choices.length) cur.choices[cur.choices.length - 1] += " " + line;
     else if (mode === "s" && cur.statements.length) cur.statements[cur.statements.length - 1] += " " + line;
     else if (mode === "e" || mode === "a") cur.explain += (cur.explain ? "\n" : "") + line;
+  };
+  for (const raw of lines) {
+    const af = raw.startsWith("[[autofail]]"), au = af || raw.startsWith("[[auto]]");
+    const line = raw.replace(/^\[\[auto(?:fail)?\]\]/, "");
+    if (!line) continue;
+    handle(line);
+    if (au && cur && !keyMode) { cur.autoNum = true; if (af) cur.autoFail = true; }
   }
   push();
+  const out = [], flags = (it) => it.autoNum ? { autoNum: it.autoFail ? "fail" : true } : {};
+  for (const it of items) {
+    it.choices = it.choices.map((c) => c.trim());
+    if (it.statements.length && !it.choices.length) {
+      const n = it.statements.length;
+      let truth = it.stTruth.length === n && it.stTruth.every((v) => v === true || v === false) ? it.stTruth : parseTruth(it.ansRaw, n);
+      if (!truth && it.starMarked) truth = it.stTruth.map((v) => v === true);
+      const needKey = !truth;
+      out.push({ type: "tf", q: it.q, statements: it.statements.map((x) => x.trim()), truth: truth || Array(n).fill(true), explain: it.explain, ...(needKey ? { needKey: true } : {}), ...flags(it) });
+    } else if (!it.choices.length && (it.ansRaw || it.sec === "short")) {
+      if (it.ansRaw) out.push({ type: "short", q: it.q, answer: it.ansRaw.replace(/[.;]\s*$/, ""), explain: it.explain, ...flags(it) });
+    } else out.push({ q: it.q, choices: it.choices, answer: it.answer, explain: it.explain, ...flags(it) });
+  }
   return out;
 }
 /* Find option markers A. B. C. D. in sequence; markers out of sequence stay as text. */
@@ -3132,7 +3234,7 @@ async function handleFile(file) {
     const topic = guessTopic(file.name);
     if (!found.length && rows) found = parseRows(rows);
     if (!found.length && text && !rows) found = parseText(text).map((r) => normalize(attachImgs(r, imgs), { source: "file", topic })).filter(Boolean);
-    current = { name: file.name, ext, text: text.trim(), pdf, pages, imgs };
+    current = { name: file.name, ext, text: text.replace(/\[\[auto(?:fail)?\]\]/g, "").trim(), pdf, pages, imgs };
 
     const chars = current.text.replace(/\s|\[\[img:\d+\]\]/g, "").length;
     const scanned = ext === "pdf" && chars < pages * 40;
@@ -3144,9 +3246,10 @@ async function handleFile(file) {
       if (stats.mathtype) extra.push(`${stats.mathtype} công thức MathType`);
       if (stats.omml) extra.push(`${stats.omml} công thức Word`);
       if (stats.images) extra.push(`${stats.images} hình ảnh`);
+      if (stats.autoNum) extra.push(`${stats.autoNum} dòng đánh số tự động của Word`);
     }
     const extraTxt = extra.length ? ` Đã đọc ${extra.join(", ")}.` : "";
-    const warnTxt = (stats?.mtFail ? ` ${stats.mtFail} công thức không đọc được, hãy kiểm tra và sửa lại.` : "") + (stats?.skipped ? ` Bỏ qua ${stats.skipped} hình dạng WMF/EMF (trình duyệt không hiển thị được); thêm lại bằng nút “Sửa” nếu cần.` : "");
+    const warnTxt = (stats?.mtFail ? ` ${stats.mtFail} công thức không đọc được, hãy kiểm tra và sửa lại.` : "") + (stats?.autoFail ? ` ${stats.autoFail} dòng đánh số tự động không đọc được chữ/số – các câu liên quan được đánh dấu ⚠, hãy kiểm tra lại.` : "") + (stats?.skipped ? ` Bỏ qua ${stats.skipped} hình dạng WMF/EMF (trình duyệt không hiển thị được); thêm lại bằng nút “Sửa” nếu cần.` : "");
     if (found.length) {
       setFileStatus(`Tìm thấy <b>${found.length}</b> câu hỏi trong <b>${esc(file.name)}</b>.${esc(extraTxt)}${esc(warnTxt)} Xem lại, bấm “Sửa” để chỉnh hoặc thêm ảnh, rồi lưu.` + (ext === "pdf" ? " Nếu công thức bị lỗi, dùng “Gửi ảnh trang PDF cho Claude”." : ""), warnTxt ? "warn" : "good");
       renderPreview($("filePreview"), found);
@@ -3191,8 +3294,8 @@ async function runExtract(useImages) {
     const maxChars = 120000;
     if (body.length > maxChars) { body = body.slice(0, maxChars); toast("Tệp dài, chỉ gửi phần đầu cho Claude"); }
     const hasImgs = !useImages && current.imgs && current.imgs.length;
-    const prompt = `Dưới đây là ${useImages ? `ảnh ${images.length} trang đầu` : "nci dung"} của tệp "${current.name}" (đề kiểm tra hoặc tài liệu môn ${curSubject}).${useImages ? "" : " Công thức đã được chuyển sang LaTeX giữa hai dấu $."}
-Hãy trích xuất MỌI câu hỏi có trong đó, giữ nguyên nci dung câu hỏi, công thức, các phương án và các ý.
+    const prompt = `Dưới đây là ${useImages ? `ảnh ${images.length} trang đầu` : "nội dung"} của tệp "${current.name}" (đề kiểm tra hoặc tài liệu môn ${curSubject}).${useImages ? "" : " Công thức đã được chuyển sang LaTeX giữa hai dấu $."}
+Hãy trích xuất MỌI câu hỏi có trong đó, giữ nguyên nội dung câu hỏi, công thức, các phương án và các ý.
 - Phân loại đúng dạng: trắc nghiệm nhiều phương án → dạng 1; câu có các ý a), b), c), d) yêu cầu chọn Đúng/Sai → dạng 2; câu yêu cầu điền đáp số, trả lời ngắn → dạng 3.
 - Nếu tài liệu có đáp án thì dùng đáp án đó và đặt "answerGuessed": false.
 - Nếu không có đáp án, tự giải cẩn thận để chọn đáp án đúng và đặt "answerGuessed": true.
