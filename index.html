@@ -176,6 +176,7 @@ textarea { resize: vertical; min-height: 80px; }
 .pv-topic { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .pv-topic .pv-in { flex: 1 1 200px; min-width: 0; width: auto; }
 .pv-topic .pv-gr { flex: 0 1 170px; min-width: 0; width: auto; }
+.pv-topic .pv-lv { flex: 0 1 210px; min-width: 0; width: auto; }
 .pv-topic .pv-lbl { white-space: nowrap; }
 .pv-groups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .pv-groups:empty { display: none; }
@@ -2286,9 +2287,9 @@ function renderPreview(container, list, note) {
   if (note) { const n = document.createElement("div"); n.className = "notice warn"; n.style.marginTop = "10px"; n.textContent = note; container.appendChild(n); }
   const tb = document.createElement("div"); tb.className = "pv-topic";
   const dlId = "pvTopicList" + (++pvSeq);
-  tb.innerHTML = `<div class="row"><b class="pv-lbl">Chủ đề</b><input type="text" class="pv-in" list="${dlId}" maxlength="80" placeholder="Nhập tên chủ đề, ví dụ: Hệ phương trình" aria-label="Tên chủ đề"><datalist id="${dlId}"></datalist><select class="pv-gr" aria-label="Lớp của chủ đề"><option value="__keep">Lớp: giữ nguyên</option><option value="">Không ghi lớp</option>${GRADES.map((g) => `<option value="${g}">Lớp ${g}</option>`).join("")}</select><button class="btn small primary" data-act="topic">Đặt cho câu đã chọn</button></div><div class="pv-groups"></div><div class="hint pv-hint">Bấm vào một nhóm bên trên để chọn các câu của nhóm đó, sửa tên chủ đề hoặc chọn lớp rồi bấm «Đặt cho câu đã chọn». Hoặc tích chọn từng câu. Học sinh chỉ gặp câu hỏi đúng lớp của mình.</div>`;
+  tb.innerHTML = `<div class="row"><b class="pv-lbl">Chủ đề</b><input type="text" class="pv-in" list="${dlId}" maxlength="80" placeholder="Nhập tên chủ đề, ví dụ: Hệ phương trình" aria-label="Tên chủ đề"><datalist id="${dlId}"></datalist><select class="pv-gr" aria-label="Lớp của chủ đề"><option value="__keep">Lớp: giữ nguyên</option><option value="">Không ghi lớp</option>${GRADES.map((g) => `<option value="${g}">Lớp ${g}</option>`).join("")}</select><select class="pv-lv" aria-label="Mức độ"><option value="__keep">Mức độ: giữ nguyên</option><option value="">Chưa đặt mức độ</option><option value="Dễ">Dễ (nhận biết)</option><option value="Trung bình">Trung bình (thông hiểu)</option><option value="Khó">Khó (vận dụng)</option></select><button class="btn small primary" data-act="topic">Đặt cho câu đã chọn</button></div><div class="pv-groups"></div><div class="hint pv-hint">Bấm vào một nhóm bên trên để chọn các câu của nhóm đó, sửa tên chủ đề, chọn lớp hoặc mức độ rồi bấm «Đặt cho câu đã chọn». Hoặc tích chọn từng câu. Học sinh chỉ gặp câu hỏi đúng lớp của mình; vòng càng cao càng ưu tiên câu khó.</div>`;
   container.appendChild(tb);
-  const tIn = tb.querySelector(".pv-in"), gSel = tb.querySelector(".pv-gr"), gBox = tb.querySelector(".pv-groups");
+  const tIn = tb.querySelector(".pv-in"), gSel = tb.querySelector(".pv-gr"), lSel = tb.querySelector(".pv-lv"), gBox = tb.querySelector(".pv-groups");
   const box = document.createElement("div"); box.className = "qlist";
   container.appendChild(box);
   const els = [];
@@ -2298,25 +2299,25 @@ function renderPreview(container, list, note) {
   };
   const refresh = (i) => { const fresh = build(i), wasChecked = els[i].querySelector("input").checked; els[i].replaceWith(fresh); els[i] = fresh; fresh.querySelector("input").checked = wasChecked; sync(); };
   function groups() {
-    const cnt = new Map(), gk = (q) => (q.topic || "Chung") + "\u0001" + (q.grade || "");
+    const cnt = new Map(), gk = (q) => (q.topic || "Chung") + "\u0001" + (q.grade || "") + "\u0001" + (q.level || "");
     list.forEach((q) => { const k = gk(q); cnt.set(k, (cnt.get(k) || 0) + 1); });
     gBox.innerHTML = ""; gBox.hidden = false;
     for (const [k, n] of cnt) {
-      const [t, g] = k.split("\u0001");
-      const b = document.createElement("button"); b.type = "button"; b.className = "chip pv-g"; b.textContent = `${t} · ${g ? "Lớp " + g : "chưa ghi lớp"} · ${n} câu`; b.title = "Chọn các câu thuộc nhóm này";
-      b.addEventListener("click", () => { checks().forEach((c, i) => c.checked = gk(list[i]) === k); sync(); tIn.value = t; gSel.value = g; tIn.focus(); tIn.select(); });
+      const [t, g, lv] = k.split("\u0001");
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip pv-g"; b.textContent = `${t} · ${g ? "Lớp " + g : "chưa ghi lớp"} · ${lv || "chưa đặt mức độ"} · ${n} câu`; b.title = "Chọn các câu thuộc nhóm này";
+      b.addEventListener("click", () => { checks().forEach((c, i) => c.checked = gk(list[i]) === k); sync(); tIn.value = t; gSel.value = g; lSel.value = lv; tIn.focus(); tIn.select(); });
       gBox.appendChild(b);
     }
     tb.querySelector("datalist").innerHTML = [...new Set([...list.map((q) => q.topic || "Chung"), ...topics()])].map((t) => `<option value="${esc(t)}">`).join("");
   }
   const applyTopic = () => {
-    const name = tIn.value.replace(/\s+/g, " ").trim().slice(0, 80), g = gSel.value, setG = g !== "__keep";
-    if (!name && !setG) { toast("Hãy nhập tên chủ đề hoặc chọn lớp"); tIn.focus(); return; }
+    const name = tIn.value.replace(/\s+/g, " ").trim().slice(0, 80), g = gSel.value, setG = g !== "__keep", lv = lSel.value, setL = lv !== "__keep";
+    if (!name && !setG && !setL) { toast("Hãy nhập tên chủ đề, chọn lớp hoặc mức độ"); tIn.focus(); return; }
     const idx = checks().map((c, i) => c.checked ? i : -1).filter((i) => i >= 0);
     if (!idx.length) { toast("Hãy chọn ít nhất một câu"); return; }
-    idx.forEach((i) => { const u = { ...list[i] }; if (name) u.topic = name; if (setG) u.grade = g; list[i] = u; refresh(i); });
+    idx.forEach((i) => { const u = { ...list[i] }; if (name) u.topic = name; if (setG) u.grade = g; if (setL) u.level = lv; list[i] = u; refresh(i); });
     groups();
-    toast(`Đã đặt ${[name ? `chủ đề «${name}»` : "", setG ? (g ? "lớp " + g : "không ghi lớp") : ""].filter(Boolean).join(", ")} cho ${idx.length} câu`);
+    toast(`Đã đặt ${[name ? `chủ đề «${name}»` : "", setG ? (g ? "lớp " + g : "không ghi lớp") : "", setL ? (lv ? "mức độ " + lv.toLowerCase() : "chưa đặt mức độ") : ""].filter(Boolean).join(", ")} cho ${idx.length} câu`);
   };
   tb.querySelector('[data-act="topic"]').addEventListener("click", applyTopic);
   tIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyTopic(); } });
@@ -5362,17 +5363,37 @@ function updateLobby() {
   const nh = +$("gHeistTeams").value;
   $("gHeistNames").hidden = nh < 2;
   [0, 1, 2, 3].forEach((k) => { $("gH" + k).hidden = k >= nh; });
-  const n = gamePool().length;
-  $("gInfo").textContent = `${n} câu hỏi phù hợp`;
+  const n = uniqPool(gamePool()).length, need = roundNeed(selGame, selRound);
+  const fresh = RANKED.includes(selRound) ? (() => { const o = otherRoundKeys(selRound); return uniqPool(gamePool()).filter((q) => !o.has(qKey(q))).length; })() : n;
+  $("gInfo").textContent = `${n} câu hỏi phù hợp` + (n && need && fresh < need ? (RANKED.includes(selRound) && fresh < n ? ` · còn ${fresh} câu chưa gặp ở vòng khác, vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ` : ` · vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ`) : "");
   $("gEmpty").hidden = n > 0; $("gStart").disabled = n === 0;
 }
 
 /* ---- question queue ---- */
+/* Câu đã gặp ở từng vòng (theo học sinh, môn, nguồn câu hỏi) để các vòng không lặp câu của nhau */
+const USED_MAX = 3000;
+function usedKey() { return "gquiz-used:" + ((auth && auth.id) || "khach") + ":" + curSubject + ":" + (srcKey() || "-"); }
+function loadUsed() { try { return JSON.parse(localStorage.getItem(usedKey()) || "{}") || {}; } catch (e) { return {}; } }
+function saveUsed(u) { try { localStorage.setItem(usedKey(), JSON.stringify(u)); } catch (e) {} }
+const RANKED = ["loai", "banket", "chungket"];
+function otherRoundKeys(round, used = loadUsed()) { const s = new Set(); if (RANKED.includes(round)) RANKED.filter((r) => r !== round).forEach((r) => (used[r] || []).forEach((k) => s.add(k))); return s; }
+function uniqPool(pool) { const seen = new Set(); return pool.filter((q) => { const k = qKey(q); if (seen.has(k)) return false; seen.add(k); return true; }); }
+/* Số câu một vòng cần (ước lượng) để báo khi ngân hàng không đủ câu khác nhau */
+function roundNeed(game, round) { const R = (ROUNDS[round] || {})[game] || {}; return R.n || R.boxes || R.max || (R.waves ? R.waves * 3 : 0); }
 function makeQueue(pool, round) {
-  const weight = (q) => round === "chungket" ? ({ "Khó": 0, "Trung bình": 1 }[q.level] ?? 2) : round === "banket" ? ({ "Trung bình": 0, "Khó": 0.6 }[q.level] ?? 1.6) : round === "luyen" ? ({ "Dễ": 0, "Trung bình": 1 }[q.level] ?? 2) : 1;
+  const weight = (q) => round === "chungket" ? ({ "Khó": 0, "Trung bình": 1 }[q.level] ?? 2) : round === "banket" ? ({ "Trung bình": 0, "Khó": 0.6 }[q.level] ?? 1.6) : round === "luyen" ? ({ "Dễ": 0, "Trung bình": 1 }[q.level] ?? 2) : round === "loai" ? ({ "Dễ": 0.3, "Trung bình": 0 }[q.level] ?? 0.8) : 1;
+  pool = uniqPool(pool);
+  const used = loadUsed(), other = otherRoundKeys(round, used), before = new Set(used[round] || []);
+  const mine = used[round] = (used[round] || []).filter((k) => true);
   let order = [];
-  const refill = () => { order = shuffle(pool).map((q) => ({ q, k: weight(q) + Math.random() * 1.5 })).sort((a, b) => a.k - b.k).map((x) => x.q); };
-  return () => { if (!order.length) refill(); return order.shift(); };
+  // Ưu tiên: câu chưa dùng ở vòng khác > câu chưa gặp ở vòng này > đúng mức độ của vòng
+  const refill = () => { order = shuffle(pool).map((q) => { const k = qKey(q); return { q, k: (other.has(k) ? 100 : 0) + (before.has(k) ? 10 : 0) + weight(q) + Math.random() * 1.5 }; }).sort((a, b) => a.k - b.k).map((x) => x.q); };
+  return () => {
+    if (!order.length) refill();
+    const q = order.shift();
+    if (q) { const k = qKey(q); if (!mine.includes(k)) { mine.push(k); if (mine.length > USED_MAX) mine.splice(0, mine.length - USED_MAX); saveUsed(used); } }
+    return q;
+  };
 }
 
 /* ---- HUD, panel, timer ---- */
@@ -7186,7 +7207,7 @@ function maybeAskSubject() {
   if (!picked) openSubject(true);
 }
 
-window.__quiz = { mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
+window.__quiz = { mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
 initStore();
 })();
