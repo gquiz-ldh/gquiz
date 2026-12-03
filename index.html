@@ -44,8 +44,10 @@ window.GQUIZ_AI = true;
   var KEY = "gquiz-ai-model", st = null;
   function init() {
     if (st) return st;
-    st = Promise.all([import(BASE + "firebase-app.js"), import(BASE + "firebase-ai.js")]).then(function (m) {
-      var app = m[0].initializeApp(window.GQUIZ_FB_CONFIG, "gquiz-ai");
+    st = Promise.all([import(BASE + "firebase-app.js"), import(BASE + "firebase-ai.js"), import(BASE + "firebase-auth.js").catch(function () { return null; })]).then(async function (m) {
+      /* app mặc định: đọc lại phiên đăng nhập đã lưu để gửi kèm mã xác thực Firebase cho AI */
+      var app = m[0].initializeApp(window.GQUIZ_FB_CONFIG);
+      if (m[2]) { try { var au = m[2].getAuth(app); await Promise.race([au.authStateReady(), new Promise(function (ok) { setTimeout(ok, 4000); })]); window.gqAiAuth = au; } catch (e) { console.warn("AI auth", e); } }
       return { AI: m[1], ai: m[1].getAI(app, { backend: new m[1].GoogleAIBackend() }) };
     });
     st.catch(function () { st = null; });
@@ -69,7 +71,9 @@ window.GQUIZ_AI = true;
     if (/token count|too long|exceeds the maximum/i.test(msg)) return { code: "prompt_too_large" };
     if (/SAFETY|blocked/i.test(msg)) return { code: "refused" };
     if (code === "parse-failed") return { code: "invalid_json" };
-    return { code: "other", message: msg.replace(/^AI:\s*/, "").slice(0, 160) };
+    if (sc === 401 && /app ?check/i.test(msg)) return { code: "ai_appcheck" };
+    if (sc === 401) return { code: "ai_auth", message: msg.replace(/^[\s\S]*?\[401[^\]]*\]\s*/, "").slice(0, 300) };
+    return { code: "other", message: msg.replace(/^AI:\s*/, "").slice(0, 400) };
   }
   var sample = {
     limits: async function () { return { images: { maxCount: 10, maxBytes: 1500000 } }; },
@@ -2319,6 +2323,8 @@ function sampleErrorText(e) {
     case "images_unavailable": return "Chế độ xem này không gửi được ảnh cho AI.";
     case "session_expired": return "Phiên đăng nhập đã hết hạn. Tải lại trang.";
     case "ai_off": return "Chưa bật AI cho dự án Firebase. Giáo viên quản trị vào Firebase Console → AI Logic → Get started → chọn Gemini Developer API, đợi vài phút rồi thử lại.";
+    case "ai_appcheck": return "Dự án Firebase đang bắt buộc App Check cho AI. Vào Firebase Console → App Check (Kiểm tra ứng dụng) → tab APIs → Firebase AI Logic → chọn Unenforce (Bỏ thực thi), rồi thử lại.";
+    case "ai_auth": return "AI từ chối yêu cầu (401): " + (e?.message || "") + " Hãy đăng xuất, đăng nhập lại rồi thử lại.";
     case "ai_load": return "Không tải được thư viện AI. Kiểm tra mạng rồi tải lại trang.";
     case "no_model": return "Không tìm thấy mô hình Gemini dùng được" + (e?.message ? ": " + e.message : ".");
     case "quota": return "Đã dùng hết lượt AI miễn phí tạm thời. Đợi một lúc (hoặc sang ngày mai) rồi thử lại.";
