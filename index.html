@@ -66,13 +66,15 @@ window.GQUIZ_AI = true;
   }
   function mapErr(e) {
     var code = e && e.code, sc = e && e.customErrorData && e.customErrorData.status, msg = String((e && e.message) || "");
-    if (code === "api-not-enabled" || /not been used|is disabled|API_NOT_ENABLED|firebasevertexai/i.test(msg) && sc === 403) return { code: "ai_off" };
+    var detail = msg.replace(/^[\s\S]*?\[\d{3}[^\]]*\]\s*/, "").slice(0, 400);
+    if (code === "api-not-enabled") return { code: "ai_off", message: detail };
+    if (sc === 403) return { code: "ai_403", message: detail };
     if (sc === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) return { code: /quota|exhausted/i.test(msg) ? "quota" : "rate_limited" };
     if (/token count|too long|exceeds the maximum/i.test(msg)) return { code: "prompt_too_large" };
     if (/SAFETY|blocked/i.test(msg)) return { code: "refused" };
     if (code === "parse-failed") return { code: "invalid_json" };
     if (sc === 401 && /app ?check/i.test(msg)) return { code: "ai_appcheck" };
-    if (sc === 401) return { code: "ai_auth", message: msg.replace(/^[\s\S]*?\[401[^\]]*\]\s*/, "").slice(0, 300) };
+    if (sc === 401) return { code: "ai_auth", message: detail };
     return { code: "other", message: msg.replace(/^AI:\s*/, "").slice(0, 400) };
   }
   var sample = {
@@ -2322,7 +2324,8 @@ function sampleErrorText(e) {
     case "image_rejected": return "Ảnh trang không hợp lệ.";
     case "images_unavailable": return "Chế độ xem này không gửi được ảnh cho AI.";
     case "session_expired": return "Phiên đăng nhập đã hết hạn. Tải lại trang.";
-    case "ai_off": return "Chưa bật AI cho dự án Firebase. Giáo viên quản trị vào Firebase Console → AI Logic → Get started → chọn Gemini Developer API, đợi vài phút rồi thử lại.";
+    case "ai_off": return "Chưa bật AI cho dự án Firebase. Giáo viên quản trị vào Firebase Console → AI Logic → Get started → chọn Gemini Developer API, đợi vài phút rồi thử lại." + (e?.message ? " (Chi tiết: " + e.message + ")" : "");
+    case "ai_403": return "Google từ chối yêu cầu AI (403): " + (e?.message || "") + (/blocked|API_KEY/i.test(e?.message || "") ? " → Khoá API của dự án đang chặn AI Logic: vào Google Cloud Console → APIs & Services → Credentials, mở khoá “Browser key”, thêm “Firebase AI Logic API” vào danh sách API được phép." : /generativelanguage/i.test(e?.message || "") ? " → Cần bật Gemini API (generativelanguage.googleapis.com) cho dự án." : "");
     case "ai_appcheck": return "Dự án Firebase đang bắt buộc App Check cho AI. Vào Firebase Console → App Check (Kiểm tra ứng dụng) → tab APIs → Firebase AI Logic → chọn Unenforce (Bỏ thực thi), rồi thử lại.";
     case "ai_auth": return "AI từ chối yêu cầu (401): " + (e?.message || "") + " Hãy đăng xuất, đăng nhập lại rồi thử lại.";
     case "ai_load": return "Không tải được thư viện AI. Kiểm tra mạng rồi tải lại trang.";
