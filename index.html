@@ -839,7 +839,8 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <button class="gcard" type="button" data-game="monster" aria-pressed="false"><canvas id="thumbMonster" aria-hidden="true"></canvas><div class="gc-body"><h3>Săn quái vật <span class="chip">3D</span></h3><span class="hint">Thợ săn 3D đối đầu quái vật dễ thương từ nhỏ tới lớn: slime, nấm, dơi bông, người đá, rồng con. Trả lời đúng để tấn công, chọn vũ khí trước mỗi vòng.</span></div></button>
           <button class="gcard" type="button" data-game="race" aria-pressed="false"><canvas id="thumbRace" aria-hidden="true"></canvas><div class="gc-body"><h3>Đua xe vượt chướng ngại <span class="chip">3D</span></h3><span class="hint">Lái xe đua với 2 đối thủ. Mỗi chướng ngại vật là một câu hỏi: đúng thì xe bật qua và bứt tốc, sai thì đâm vào và tụt hạng. Về đích càng sớm càng nhiều điểm.</span></div></button>
           <button class="gcard" type="button" data-game="moba" aria-pressed="false"><canvas id="thumbMoba" aria-hidden="true"></canvas><div class="gc-body"><h3>Đại chiến phá trụ <span class="chip">3D</span></h3><span class="hint">Đấu trường đường giữa: dẫn tướng cùng lính phá 2 trụ và nhà chính phe đỏ. Trả lời đúng để tung chiêu, 3 câu đúng liên tiếp mở chiêu cuối. Trả lời sai, tướng địch phản công trụ của bạn.</span></div></button>
-          <button class="gcard" type="button" data-game="climb" aria-pressed="false"><canvas id="thumbClimb" aria-hidden="true"></canvas><div class="gc-body"><h3>Leo thang năng lượng <span class="chip">Mới</span></h3><span class="hint">Leo cầu thang lên đỉnh tháp. Mỗi bước đi tốn 1 năng lượng, mỗi cú nhảy tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng.</span></div></button>
+          <button class="gcard" type="button" data-game="climb" aria-pressed="false"><canvas id="thumbClimb" aria-hidden="true"></canvas><div class="gc-body"><h3>Leo thang năng lượng</h3><span class="hint">Leo cầu thang lên đỉnh tháp. Mỗi bước đi tốn 1 năng lượng, mỗi cú nhảy tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng.</span></div></button>
+          <button class="gcard" type="button" data-game="fish" aria-pressed="false"><canvas id="thumbFish" aria-hidden="true"></canvas><div class="gc-body"><h3>Câu cá năng lượng <span class="chip">Mới</span></h3><span class="hint">Chèo thuyền tới chỗ có cá và thả câu. Mỗi lần chèo tốn 1 năng lượng, mỗi lần thả câu tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng. Cá vàng quý được nhiều điểm.</span></div></button>
         </div>
         <div class="label section-gap" style="margin-bottom:8px">Vòng thi</div>
         <div class="rounds" id="gRounds">
@@ -929,7 +930,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       <h2>Bảng xếp hạng</h2>
       <p class="lead">Điểm vòng loại và chung kết của mọi người chơi trang này. Trận kéo co hai đội ghi tên đội thắng.</p>
       <div class="grid">
-        <div class="field"><label class="label" for="lbGame">Trò chơi</label><select id="lbGame"><option value="hunt">Truy tìm báu vật</option><option value="tug">Kéo co đối kháng</option><option value="heist">Cướp ngân hàng</option><option value="monster">Săn quái vật</option><option value="race">Đua xe</option><option value="moba">Đại chiến phá trụ</option><option value="climb">Leo thang năng lượng</option></select></div>
+        <div class="field"><label class="label" for="lbGame">Trò chơi</label><select id="lbGame"><option value="hunt">Truy tìm báu vật</option><option value="tug">Kéo co đối kháng</option><option value="heist">Cướp ngân hàng</option><option value="monster">Săn quái vật</option><option value="race">Đua xe</option><option value="moba">Đại chiến phá trụ</option><option value="climb">Leo thang năng lượng</option><option value="fish">Câu cá năng lượng</option></select></div>
         <div class="field"><label class="label" for="lbRound">Vòng</label><select id="lbRound"><option value="chungket">Chung kết</option><option value="banket">Bán kết</option><option value="loai">Vòng loại</option></select></div>
       </div>
       <div id="myStats" class="section-gap" hidden></div>
@@ -3558,13 +3559,13 @@ $("exportBtn").addEventListener("click", () => {
 /* ================= ĐẤU TRƯỜNG: games, rounds, leaderboard ================= */
 const W = 960, H = 540, GY = 452;
 const ROUNDS = {
-  luyen: { label: "Tự luyện", climb: { steps: 30, hearts: Infinity, time: 0, energy: 6, gain: 7, need: 6 }, moba: { max: 24, time: 0 }, race: { n: 6, hearts: Infinity, time: 0 }, monster: { waves: 4, hearts: Infinity, time: 0 }, hunt: { n: 8, hearts: Infinity, time: 0 }, tug: { n: 12, time: 0, win: 5 }, heist: { boxes: 12, time: 0, alarms: Infinity }, rank: false, pass: 0.5, mult: 1 },
-  loai: { label: "Vòng loại", climb: { steps: 40, hearts: 3, time: 45, energy: 5, gain: 6, need: 10 }, moba: { max: 20, time: 45 }, race: { n: 8, hearts: 3, time: 45 }, monster: { waves: 5, hearts: 3, time: 45 }, hunt: { n: 10, hearts: 3, time: 45 }, tug: { n: 12, time: 30, win: 5 }, heist: { boxes: 16, time: 45, alarms: 3 }, rank: true, pass: 0.6, mult: 1 },
-  banket: { label: "Bán kết", climb: { steps: 48, hearts: 3, time: 38, energy: 4, gain: 6, need: 12 }, moba: { max: 20, time: 38 }, race: { n: 9, hearts: 3, time: 38 }, monster: { waves: 6, hearts: 3, time: 38 }, hunt: { n: 11, hearts: 3, time: 38 }, tug: { n: 13, time: 25, win: 5 }, heist: { boxes: 18, time: 38, alarms: 3 }, rank: true, pass: 0.65, mult: 1.25 },
-  chungket: { label: "Chung kết", climb: { steps: 56, hearts: 3, time: 30, energy: 4, gain: 6, need: 14 }, moba: { max: 20, time: 30 }, race: { n: 10, hearts: 3, time: 30 }, monster: { waves: 7, hearts: 3, time: 30 }, hunt: { n: 12, hearts: 3, time: 30 }, tug: { n: 15, time: 20, win: 6 }, heist: { boxes: 20, time: 30, alarms: 3 }, rank: true, mult: 1.5 },
+  luyen: { label: "Tự luyện", climb: { steps: 30, hearts: Infinity, time: 0, energy: 6, gain: 7, need: 6 }, fish: { target: 6, hearts: Infinity, time: 0, energy: 6, gain: 7, need: 5 }, moba: { max: 24, time: 0 }, race: { n: 6, hearts: Infinity, time: 0 }, monster: { waves: 4, hearts: Infinity, time: 0 }, hunt: { n: 8, hearts: Infinity, time: 0 }, tug: { n: 12, time: 0, win: 5 }, heist: { boxes: 12, time: 0, alarms: Infinity }, rank: false, pass: 0.5, mult: 1 },
+  loai: { label: "Vòng loại", climb: { steps: 40, hearts: 3, time: 45, energy: 5, gain: 6, need: 10 }, fish: { target: 8, hearts: 3, time: 45, energy: 5, gain: 6, need: 7 }, moba: { max: 20, time: 45 }, race: { n: 8, hearts: 3, time: 45 }, monster: { waves: 5, hearts: 3, time: 45 }, hunt: { n: 10, hearts: 3, time: 45 }, tug: { n: 12, time: 30, win: 5 }, heist: { boxes: 16, time: 45, alarms: 3 }, rank: true, pass: 0.6, mult: 1 },
+  banket: { label: "Bán kết", climb: { steps: 48, hearts: 3, time: 38, energy: 4, gain: 6, need: 12 }, fish: { target: 9, hearts: 3, time: 38, energy: 4, gain: 6, need: 8 }, moba: { max: 20, time: 38 }, race: { n: 9, hearts: 3, time: 38 }, monster: { waves: 6, hearts: 3, time: 38 }, hunt: { n: 11, hearts: 3, time: 38 }, tug: { n: 13, time: 25, win: 5 }, heist: { boxes: 18, time: 38, alarms: 3 }, rank: true, pass: 0.65, mult: 1.25 },
+  chungket: { label: "Chung kết", climb: { steps: 56, hearts: 3, time: 30, energy: 4, gain: 6, need: 14 }, fish: { target: 10, hearts: 3, time: 30, energy: 4, gain: 6, need: 9 }, moba: { max: 20, time: 30 }, race: { n: 10, hearts: 3, time: 30 }, monster: { waves: 7, hearts: 3, time: 30 }, hunt: { n: 12, hearts: 3, time: 30 }, tug: { n: 15, time: 20, win: 6 }, heist: { boxes: 20, time: 30, alarms: 3 }, rank: true, mult: 1.5 },
 };
-const GAMES = { hunt: "Truy tìm báu vật", tug: "Kéo co đối kháng", heist: "Cướp ngân hàng", monster: "Săn quái vật", race: "Đua xe vượt chướng ngại", moba: "Đại chiến phá trụ", climb: "Leo thang năng lượng" };
-const GAME_KEYS = ["hunt", "tug", "heist", "monster", "race", "moba", "climb"];
+const GAMES = { hunt: "Truy tìm báu vật", tug: "Kéo co đối kháng", heist: "Cướp ngân hàng", monster: "Săn quái vật", race: "Đua xe vượt chướng ngại", moba: "Đại chiến phá trụ", climb: "Leo thang năng lượng", fish: "Câu cá năng lượng" };
+const GAME_KEYS = ["hunt", "tug", "heist", "monster", "race", "moba", "climb", "fish"];
 const subjScores = () => scores.filter((s) => (s.subject || "Toán") === curSubject && (!s.src || s.src === playKey()));
 const ROUND_KEYS = ["loai", "banket", "chungket"];          // ranked rounds, in order
 const PREV_ROUND = { loai: "luyen", banket: "loai", chungket: "banket" };  // round that must be passed first
@@ -4496,6 +4497,7 @@ function thumb(canvas, kind) {
   if (kind === "hunt") { const s = HuntScene("loai", 3); s.hero.x = 380; s.cam = 0; s.obs[0].x = 640; s.t = 1; s.draw(c, 1); drawChest(c, 870, 0.6, 1); }
   else if (kind === "heist") { const s = HeistScene([{ name: "Đội Đỏ", color: HEIST_COLORS[0], money: 1500 }, { name: "Đội Xanh", color: HEIST_COLORS[1], money: 900 }, { name: "Đội Lá", color: HEIST_COLORS[2], money: 600 }], false); s.teams.forEach((t) => t.shown = t.money); s.t = 1; s.draw(c, 1); }
   else if (kind === "climb") { const s = ClimbScene("loai", climbLevel(30, 77)); let i = 0; while (i < 6) { const tg = climbTarget(s.tiles, i, "step"); i = tg.to ?? climbTarget(s.tiles, i, "jump").to; } const p = s.posOf(i); s.hero.i = i; s.hero.x = p.x; s.hero.y = p.y; s.camX = Math.max(0, p.x - 380); s.camY = Math.min(0, p.y - 340); s.energy = s.eDisp = 13; s.t = 1; s.draw(c, 1); }
+  else if (kind === "fish") { const s = FishScene("luyen"); s.boat.x = s.boat.tx = s.laneX(3); s.fish[0].x = s.laneX(3) + 10; s.fish[0].y = 330; s.energy = s.eDisp = 11; s.t = 1; s.draw(c, 1); }
   else { const s = TugScene(5, ["Đội Đỏ", "Đội Xanh"]); s.pos = s.vis = -1; s.t = 1; s.draw(c, 1); }
   parts = [];
 }
@@ -5713,6 +5715,7 @@ const MUSIC_STYLES = {
   race: { bpm: 152, root: 64, scale: "major", prog: [0, 4, 5, 3], lead: "square", bass: "sawtooth", style: "drive" },
   moba: { bpm: 140, root: 62, scale: "minor", prog: [0, 3, 5, 4], lead: "square", bass: "sawtooth", style: "epic" },
   climb: { bpm: 122, root: 65, scale: "major", prog: [0, 4, 5, 3], lead: "square", bass: "triangle", style: "adventure" },
+  fish: { bpm: 98, root: 67, scale: "major", prog: [0, 3, 4, 0], lead: "triangle", bass: "triangle", style: "sneak" },
 };
 let musicOn = true;
 try { musicOn = localStorage.getItem("gquiz-music") !== "0"; } catch (e) {}
@@ -6014,8 +6017,13 @@ function ClimbScene(round, tiles) {
       drawKid(c, h.x, h.y + 2, { s: 0.6, face: h.face, shirt: "#ff8a3d", pants: "#3d5a80", skin: "#f3c9a0", hair: "#4a2c1a", hat: "explorer", pack: "#7a5230", pose, phase: h.phase, t, blink: h.blinkT < 0, mouth: pose === "idle" || pose === "sit" ? "o" : "smile" });
       drawParts(c, 0);
       c.restore();
-      // cột năng lượng
-      const bx = 26, by = 92, bw = 34, bh = 330, frac = Math.max(0, Math.min(1, this.eDisp / this.maxE)), low = this.energy < 3;
+      drawEnergyBar(c, this, t);
+    },
+  };
+  return sc;
+}
+function drawEnergyBar(c, sc, t) {
+      const bx = 26, by = 92, bw = 34, bh = 330, frac = Math.max(0, Math.min(1, sc.eDisp / sc.maxE)), low = sc.energy < 3;
       c.fillStyle = "rgba(20,16,50,.72)"; rr(c, bx - 8, by - 44, bw + 16, bh + 84, 16); c.fill();
       c.fillStyle = "rgba(255,255,255,.18)"; rr(c, bx, by, bw, bh, 10); c.fill();
       if (frac > 0) {
@@ -6024,16 +6032,13 @@ function ClimbScene(round, tiles) {
         c.fillStyle = fg; c.fillRect(bx, by + bh * (1 - frac), bw, bh * frac); c.globalAlpha = 1;
         c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(bx + 5, by + bh * (1 - frac) + 4, 6, Math.max(0, bh * frac - 8)); c.restore();
       }
-      c.fillStyle = "rgba(255,255,255,.35)"; for (let k = 1; k < this.maxE; k++) c.fillRect(bx, by + bh - (bh * k) / this.maxE, k % 5 ? 8 : bw, 2);
-      if (this.lowFlash > 0) { c.strokeStyle = `rgba(255,90,95,${this.lowFlash})`; c.lineWidth = 4; rr(c, bx - 4, by - 4, bw + 8, bh + 8, 12); c.stroke(); }
+      c.fillStyle = "rgba(255,255,255,.35)"; for (let k = 1; k < sc.maxE; k++) c.fillRect(bx, by + bh - (bh * k) / sc.maxE, k % 5 ? 8 : bw, 2);
+      if (sc.lowFlash > 0) { c.strokeStyle = `rgba(255,90,95,${sc.lowFlash})`; c.lineWidth = 4; rr(c, bx - 4, by - 4, bw + 8, bh + 8, 12); c.stroke(); }
       c.fillStyle = "#ffd84a"; c.beginPath(); const lx = bx + bw / 2, ly = by - 24;
       c.moveTo(lx + 4, ly - 14); c.lineTo(lx - 9, ly + 3); c.lineTo(lx - 1, ly + 3); c.lineTo(lx - 5, ly + 15); c.lineTo(lx + 9, ly - 3); c.lineTo(lx + 1, ly - 3); c.closePath(); c.fill();
-      c.fillStyle = "#fff"; c.font = "800 17px Nunito, sans-serif"; c.textAlign = "center"; c.fillText(`${Math.round(this.eDisp)}/${this.maxE}`, bx + bw / 2, by + bh + 26);
-      for (const p of this.pops) { c.globalAlpha = Math.max(0, 1 - p.t / 1.4); c.fillStyle = p.col; c.font = "800 24px Nunito, sans-serif"; c.textAlign = "left"; c.fillText(p.text, bx + bw + 16, by + bh * (1 - frac) - p.t * 40); }
+      c.fillStyle = "#fff"; c.font = "800 17px Nunito, sans-serif"; c.textAlign = "center"; c.fillText(`${Math.round(sc.eDisp)}/${sc.maxE}`, bx + bw / 2, by + bh + 26);
+      for (const p of sc.pops) { c.globalAlpha = Math.max(0, 1 - p.t / 1.4); c.fillStyle = p.col; c.font = "800 24px Nunito, sans-serif"; c.textAlign = "left"; c.fillText(p.text, bx + bw + 16, by + bh * (1 - frac) - p.t * 40); }
       c.globalAlpha = 1;
-    },
-  };
-  return sc;
 }
 function startClimb(cfg) {
   const R = ROUNDS[cfg.round].climb;
@@ -6099,9 +6104,12 @@ function climbAct(kind) {
     if (!G.cur) climbControls();
   });
 }
+function egHud() { if (G) (G.kind === "fish" ? updFishHud : updClimbHud)(); }
+function egControls(msg, cls) { if (G) (G.kind === "fish" ? fishControls : climbControls)(msg, cls); }
+function egEnd(ok) { if (G) (G.kind === "fish" ? fishEnd : climbEnd)(ok); }
 function climbAsk() {
   if (!G || G.over || G.cur) return;
-  if (G.energy >= CLIMB_MAXE) { climbSay("Năng lượng đã đầy, hãy leo tiếp!"); return; }
+  if (G.energy >= CLIMB_MAXE) { climbSay(G.kind === "fish" ? "Năng lượng đã đầy, hãy câu tiếp!" : "Năng lượng đã đầy, hãy leo tiếp!"); return; }
   const q = G.next(); if (!q) return;
   const order = qType(q) === "mc" ? choiceOrder(q) : null;
   G.cur = { q, order, t0: performance.now(), busy: false };
@@ -6134,14 +6142,14 @@ function climbAnswer(ok, info) {
     if (G.hearts !== Infinity) G.hearts--;
     msg = (info && info.timeout ? "Hết giờ! " : "Chưa đúng. ") + (G.hearts === Infinity ? "Không được thêm năng lượng." : `Mất một mạng, còn ${G.hearts}.`);
   }
-  updClimbHud();
-  if (!ok && G.hearts <= 0) { later(() => { sfx("lose"); climbEnd(false); }, 1500); return; }
-  const back = () => climbControls(msg, ok ? "good" : "");
+  egHud();
+  if (!ok && G.hearts <= 0) { later(() => { sfx("lose"); egEnd(false); }, 1500); return; }
+  const back = () => egControls(msg, ok ? "good" : "");
   if (G.cfg.round === "luyen") {
     const box = document.createElement("div"); box.className = "gp-after";
     if (!ok) { const a = document.createElement("div"); a.className = "gp-msg"; rich(a, "Đáp án: " + answerText(q)); box.appendChild(a); }
     if (q.explain) { const ex = document.createElement("div"); ex.className = "explain"; rich(ex, q.explain); box.appendChild(ex); }
-    const btn = document.createElement("button"); btn.className = "btn primary"; btn.textContent = "Tiếp tục leo"; btn.onclick = () => { btn.disabled = true; back(); };
+    const btn = document.createElement("button"); btn.className = "btn primary"; btn.textContent = G.kind === "fish" ? "Tiếp tục câu" : "Tiếp tục leo"; btn.onclick = () => { btn.disabled = true; back(); };
     box.appendChild(btn); $("gPanel").appendChild(box); btn.focus({ preventScroll: true });
   } else later(back, ok ? 800 : 1800);
 }
@@ -6175,6 +6183,213 @@ function climbKey(e) {
 }
 
 try { thumb($("thumbClimb"), "climb"); } catch (e) {}
+/* ================= CÂU CÁ NĂNG LƯỢNG (2D) =================
+   Cùng luật với Leo thang: chèo thuyền sang trái/phải tốn 1 năng lượng, thả câu tốn 3.
+   Mở câu hỏi bất cứ lúc nào để nạp năng lượng. Câu đủ số cá để thắng. */
+const FISH_LANES = 10, FISH_X0 = 130, FISH_DX = 82, FISH_SURF = 244, FISH_REACH = 48;
+const FISH_COST = { left: 1, right: 1, cast: 3 };
+const FISH_KINDS = {
+  nho: { name: "cá nhỏ", body: "#4fb3ff", fin: "#2a7fd1", len: 30, pts: 40, speed: [26, 40] },
+  vua: { name: "cá chép", body: "#ff9a3d", fin: "#d9661c", len: 42, pts: 70, speed: [20, 32] },
+  vang: { name: "cá vàng quý", body: "#ffd84a", fin: "#f0a400", len: 38, pts: 150, speed: [40, 58] },
+};
+const FISH_THEMES = {
+  luyen: { sky: ["#8fd3ff", "#e8f7ff"], water: ["#4cc3e8", "#1f6fa8"], shore: "#8fd16a", sand: "#e9d39a", sun: true },
+  loai: { sky: ["#ff9e5e", "#ffe1b0"], water: ["#3aa8c8", "#16507e"], shore: "#e8c58a", sand: "#e3c27d", sun: true },
+  banket: { sky: ["#9fb4ff", "#eef2ff"], water: ["#6fb6d8", "#2b5f8f"], shore: "#f4f8ff", sand: "#d7e3f2", snow: true },
+  chungket: { sky: ["#1d1542", "#7a3f6e"], water: ["#2c4f8a", "#0d1b3d"], shore: "#3f3170", sand: "#4a3f6e", stars: true },
+};
+function FishScene(round) {
+  const th = FISH_THEMES[round] || FISH_THEMES.luyen;
+  const laneX = (i) => FISH_X0 + i * FISH_DX;
+  const newFish = (edge) => {
+    const r = Math.random(), kind = r < 0.1 ? "vang" : r < 0.42 ? "vua" : "nho", K = FISH_KINDS[kind];
+    const dir = Math.random() < 0.5 ? -1 : 1, sp = K.speed[0] + Math.random() * (K.speed[1] - K.speed[0]);
+    return { kind, x: edge ? (dir > 0 ? 70 : W - 70) : 110 + Math.random() * (W - 220), y: 310 + Math.random() * 185, vx: dir * sp, ph: Math.random() * 6, hooked: false, gone: false };
+  };
+  const sc = {
+    t: 0, th, energy: 0, eDisp: 0, maxE: CLIMB_MAXE, pops: [], lowFlash: 0, hurt: 0, won: false, shake: 0,
+    fish: Array.from({ length: 5 }, () => newFish(false)), boat: { lane: 4, x: laneX(4), tx: laneX(4), cb: null }, line: null, bubbles: [],
+    laneX, newFish,
+    below() { const bx = this.boat.x; return this.fish.filter((f) => !f.hooked && !f.gone && Math.abs(f.x - bx) < FISH_REACH).sort((a, b) => Math.abs(a.x - bx) - Math.abs(b.x - bx))[0] || null; },
+    row(lane, cb) { this.boat.lane = lane; this.boat.tx = laneX(lane); this.boat.cb = cb; },
+    cast(cb) {
+      const f = this.below();
+      if (f) { f.hooked = true; f.vx = 0; }
+      this.line = { f, t: 0, depth: f ? f.y : 470, phase: "down", cb };
+    },
+    pop(text, col) { this.pops.push({ text, col: col || "#3ed17a", t: 0 }); },
+    update(dt) {
+      const b = this.boat;
+      if (Math.abs(b.tx - b.x) > 0.5) { b.x += Math.sign(b.tx - b.x) * Math.min(Math.abs(b.tx - b.x), dt * 260); if (Math.abs(b.tx - b.x) <= 0.5) { b.x = b.tx; const cb = b.cb; b.cb = null; cb && cb(); } }
+      for (const f of this.fish) {
+        if (f.hooked || f.gone) continue;
+        f.ph += dt * 6; f.x += f.vx * dt; f.y += Math.sin(f.ph * 0.4) * dt * 6;
+        if ((f.x < 90 && f.vx < 0) || (f.x > W - 70 && f.vx > 0) || Math.random() < dt * 0.12) f.vx = -f.vx;
+      }
+      const L = this.line;
+      if (L) {
+        L.t += dt;
+        if (L.phase === "down" && L.t >= 0.55) { L.phase = "up"; L.t = 0; if (!L.f) burst(b.x + 58, L.depth, 6, { col: ["#ffffff", "#bfe9ff"], size: 4, speed: 80, life: 0.6, g: -120 }); }
+        else if (L.phase === "up" && L.t >= 0.75) {
+          const f = L.f; this.line = null;
+          if (f) { f.gone = true; burst(b.x + 20, FISH_SURF - 20, 16, { col: ["#ffffff", FISH_KINDS[f.kind].body], size: 5, speed: 240, life: 0.8 }); later(() => { const i = this.fish.indexOf(f); if (i >= 0) this.fish[i] = newFish(true); }, 1200); }
+          L.cb && L.cb(f);
+        }
+      }
+      if (Math.random() < dt * 3) this.bubbles.push({ x: 60 + Math.random() * (W - 120), y: 530, v: 20 + Math.random() * 30, r: 2 + Math.random() * 3 });
+      this.bubbles.forEach((q) => { q.y -= q.v * dt; }); this.bubbles = this.bubbles.filter((q) => q.y > FISH_SURF + 6);
+      this.eDisp += (this.energy - this.eDisp) * Math.min(1, dt * 6);
+      this.lowFlash = Math.max(0, this.lowFlash - dt); this.hurt = Math.max(0, this.hurt - dt); this.shake = Math.max(0, this.shake - dt);
+      this.pops.forEach((p) => { p.t += dt; }); this.pops = this.pops.filter((p) => p.t < 1.4);
+    },
+    hookPos() {
+      const L = this.line, b = this.boat, top = FISH_SURF - 4;
+      if (!L) return null;
+      const k = Math.min(1, L.t / (L.phase === "down" ? 0.55 : 0.75));
+      const y = L.phase === "down" ? top + (L.depth - top) * k : L.depth - (L.depth - (FISH_SURF - 90)) * (k * k);
+      return { x: b.x + 58, y };
+    },
+    draw(c, t) {
+      const b = this.boat, sh = this.shake ? Math.sin(t * 60) * 5 * this.shake : 0;
+      const g = c.createLinearGradient(0, 0, 0, FISH_SURF); g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]); c.fillStyle = g; c.fillRect(0, 0, W, FISH_SURF);
+      if (th.stars) { for (const s of STARS) { if (s.y > 180) continue; c.globalAlpha = 0.4 + 0.5 * Math.sin(t * 2 + s.p); circ(c, s.x, s.y, s.r, "#fff"); } c.globalAlpha = 1; circ(c, 820, 70, 30, "#fff3c4"); circ(c, 834, 62, 26, th.sky[0]); }
+      else circ(c, 810, 70, 36, "rgba(255,240,170,.95)");
+      for (let k = 0; k < 4; k++) cloud(c, ((k * 290 + t * 10) % (W + 260)) - 130, 50 + (k * 37) % 70, 0.8, th.stars ? 0.2 : 0.85);
+      c.fillStyle = th.shore; c.beginPath(); c.moveTo(0, FISH_SURF); for (let x = 0; x <= W; x += 40) c.lineTo(x, FISH_SURF - 26 - Math.sin(x * 0.012) * 18 - Math.sin(x * 0.031) * 8); c.lineTo(W, FISH_SURF); c.fill();
+      const wg = c.createLinearGradient(0, FISH_SURF, 0, H); wg.addColorStop(0, th.water[0]); wg.addColorStop(1, th.water[1]); c.fillStyle = wg; c.fillRect(0, FISH_SURF, W, H - FISH_SURF);
+      c.fillStyle = "rgba(255,255,255,.08)"; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(k * 180 + Math.sin(t + k) * 20, FISH_SURF); c.lineTo(k * 180 + 60, H); c.lineTo(k * 180 + 110, H); c.lineTo(k * 180 + 40 + Math.sin(t + k) * 20, FISH_SURF); c.fill(); }
+      c.fillStyle = th.sand; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 30) c.lineTo(x, 516 + Math.sin(x * 0.02) * 8); c.lineTo(W, H); c.fill();
+      for (let k = 0; k < 9; k++) { const sx = 70 + k * 110; c.strokeStyle = th.snow ? "#7aa0b8" : "#3f9c5a"; c.lineWidth = 5; c.beginPath(); c.moveTo(sx, 524); c.quadraticCurveTo(sx + Math.sin(t * 1.5 + k) * 14, 480, sx + Math.sin(t * 1.2 + k) * 8, 440 + (k % 3) * 12); c.stroke(); }
+      for (const q of this.bubbles) { c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 1.5; c.beginPath(); c.arc(q.x + Math.sin(q.y * 0.05) * 3, q.y, q.r, 0, 7); c.stroke(); }
+      // vùng câu được dưới thuyền
+      c.fillStyle = "rgba(255,255,255,.10)"; c.fillRect(b.x - FISH_REACH + sh, FISH_SURF, FISH_REACH * 2, 300);
+      c.strokeStyle = "rgba(255,255,255,.35)"; c.setLineDash([6, 8]); c.lineWidth = 2; c.strokeRect(b.x - FISH_REACH + sh, FISH_SURF + 4, FISH_REACH * 2, 296); c.setLineDash([]);
+      // cá
+      for (const f of this.fish) {
+        if (f.gone) continue;
+        const K = FISH_KINDS[f.kind], hp = f.hooked && this.line ? this.hookPos() : null;
+        const fx = hp ? hp.x : f.x, fy = hp ? hp.y + K.len * 0.5 : f.y, dir = f.vx >= 0 ? 1 : -1, wig = Math.sin(f.ph * 2) * 0.25;
+        c.save(); c.translate(fx, fy); if (hp) c.rotate(-Math.PI / 2 + Math.sin(t * 20) * 0.3); else c.scale(dir, 1);
+        c.fillStyle = K.fin; c.beginPath(); c.moveTo(-K.len * 0.8, 0); c.lineTo(-K.len * 1.25, -K.len * 0.45 + wig * 10); c.lineTo(-K.len * 1.25, K.len * 0.45 + wig * 10); c.closePath(); c.fill();
+        c.fillStyle = K.body; c.beginPath(); c.ellipse(0, 0, K.len, K.len * 0.48, 0, 0, 7); c.fill();
+        c.fillStyle = K.fin; c.beginPath(); c.moveTo(-K.len * 0.2, -K.len * 0.42); c.lineTo(K.len * 0.25, -K.len * 0.7); c.lineTo(K.len * 0.35, -K.len * 0.38); c.fill();
+        c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.ellipse(K.len * 0.1, -K.len * 0.15, K.len * 0.55, K.len * 0.14, 0, 0, 7); c.fill();
+        circ(c, K.len * 0.55, -K.len * 0.1, K.len * 0.13, "#fff"); circ(c, K.len * 0.6, -K.len * 0.1, K.len * 0.07, "#1b1630");
+        if (f.kind === "vang") starShape(c, -K.len * 0.3, -K.len * 0.75, 6, "#fffbe0", t * 3);
+        c.restore();
+      }
+      // thuyền + người câu
+      const bob = Math.sin(t * 2.2) * 3, bx = b.x + sh, by = FISH_SURF + bob;
+      const pose = this.won ? "cheer" : this.hurt > 0 ? "hit" : this.energy <= 0 ? "sit" : "idle";
+      drawKid(c, bx - 8, by - 12, { s: 0.64, face: 1, shirt: "#2f9e6e", pants: "#3d5a80", skin: "#f3c9a0", hair: "#4a2c1a", hat: "explorer", pack: "#7a5230", pose, t, mouth: pose === "idle" || pose === "sit" ? "o" : "smile" });
+      const tipX = bx + 58, tipY = by - 92;
+      c.strokeStyle = "#6b4a2b"; c.lineWidth = 4; c.beginPath(); c.moveTo(bx + 8, by - 34); c.quadraticCurveTo(bx + 40, by - 70, tipX, tipY); c.stroke();
+      const hp = this.hookPos() || { x: tipX, y: by - 40 };
+      c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(tipX, tipY); c.lineTo(hp.x, hp.y); c.stroke();
+      c.strokeStyle = "#cfd6e0"; c.lineWidth = 2; c.beginPath(); c.arc(hp.x - 4, hp.y, 5, 0, Math.PI); c.stroke();
+      if (!this.line) { circ(c, hp.x, hp.y - 8, 5, "#ff5a5f"); circ(c, hp.x, hp.y - 11, 3, "#fff"); }
+      c.fillStyle = "#8a5a33"; c.beginPath(); c.moveTo(bx - 58, by - 18); c.lineTo(bx + 58, by - 18); c.lineTo(bx + 42, by + 12); c.lineTo(bx - 44, by + 12); c.closePath(); c.fill();
+      c.fillStyle = "#6b4426"; c.fillRect(bx - 58, by - 20, 116, 7); c.fillStyle = "rgba(255,255,255,.25)"; c.fillRect(bx - 40, by - 6, 80, 3);
+      c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 2; c.beginPath(); for (let x = -70; x <= 70; x += 10) c.lineTo(bx + x, by + 13 + Math.sin(t * 4 + x * 0.2) * 2); c.stroke();
+      if (th.snow) { c.fillStyle = "rgba(255,255,255,.8)"; for (let k = 0; k < 40; k++) c.fillRect((k * 97 + t * 25 * (1 + k % 3)) % W, (k * 53 + t * 45 * (1 + k % 2)) % H, 2.5, 2.5); }
+      drawParts(c, 0);
+      drawEnergyBar(c, this, t);
+    },
+  };
+  return sc;
+}
+function startFish(cfg) {
+  const R = ROUNDS[cfg.round].fish;
+  scene = FishScene(cfg.round);
+  G = { kind: "fish", sc: scene, cfg, R, energy: R.energy, hearts: R.hearts, score: 0, streak: 0, correct: 0, total: 0, wrong: [], moves: 0, casts: 0, misses: 0, caught: 0, byKind: { nho: 0, vua: 0, vang: 0 }, cur: null, over: false, busyAct: false, next: makeQueue(cfg.pool, cfg.round) };
+  scene.energy = scene.eDisp = G.energy;
+  updFishHud(); fishControls(`Câu đủ ${R.target} con cá! Chèo thuyền tốn 1 năng lượng, thả câu tốn 3. Hết năng lượng thì mở câu hỏi để nạp thêm.`);
+}
+function updFishHud() {
+  if (!G) return;
+  hud(`<span class="pill">${hearts(G.hearts, G.R.hearts)}</span><span class="pill">Điểm ${G.score.toLocaleString("vi-VN")}</span>`,
+    `<span class="pill">${ROUNDS[G.cfg.round].label} · Cá ${G.caught}/${G.R.target}${G.streak >= 3 ? ` · Chuỗi ${G.streak}` : ""}</span>`,
+    `<span class="pill climb-e${G.energy < 3 ? " low" : ""}">⚡ ${G.energy}/${CLIMB_MAXE}</span>`);
+}
+function fishAhead() { const f = scene.below(); return f ? `Có ${FISH_KINDS[f.kind].name} ngay dưới thuyền – thả câu đi!` : "Chưa có cá dưới thuyền. Chèo thuyền tới chỗ có cá rồi thả câu."; }
+function fishControls(msg, cls) {
+  if (!G || G.over) return;
+  G.cur = null;
+  const p = $("gPanel"); p.innerHTML = "";
+  const m = document.createElement("div"); m.className = "gp-msg" + (cls ? " " + cls : ""); m.id = "climbMsg";
+  m.textContent = msg || (G.energy <= 0 ? "Hết năng lượng! Mở câu hỏi để nạp thêm." : fishAhead());
+  p.appendChild(m);
+  const row = document.createElement("div"); row.className = "climb-ctl";
+  const full = G.energy >= CLIMB_MAXE;
+  const mk = (act, label, cost, key, primary) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (primary ? " primary" : ""); b.dataset.act = act;
+    b.innerHTML = `<span></span><span class="cost"></span><span class="key"></span>`;
+    b.children[0].textContent = label; b.children[1].textContent = cost; b.children[2].textContent = key;
+    b.onclick = () => (act === "ask" ? climbAsk() : fishAct(act));
+    row.appendChild(b); return b;
+  };
+  const ask = mk("ask", full ? "Năng lượng đã đầy" : "Mở câu hỏi", full ? "" : `+${climbGain()}⚡`, "Q", true); ask.disabled = full;
+  mk("left", "◀ Chèo trái", "−1⚡", "←");
+  mk("right", "Chèo phải ▶", "−1⚡", "→");
+  mk("cast", "Thả câu 🎣", "−3⚡", "↓ / Space");
+  p.appendChild(row);
+}
+function fishAct(kind) {
+  if (!G || G.over || G.cur || G.busyAct) return;
+  const lane = scene.boat.lane;
+  if (kind === "left" && lane <= 0) { climbSay("Thuyền đã sát bờ trái."); scene.shake = 0.3; return; }
+  if (kind === "right" && lane >= FISH_LANES - 1) { climbSay("Thuyền đã sát bờ phải."); scene.shake = 0.3; return; }
+  const cost = FISH_COST[kind];
+  if (G.energy < cost) { climbSay(`Không đủ năng lượng (cần ${cost}, còn ${G.energy}). Mở câu hỏi để nạp thêm!`); scene.lowFlash = 1; sfx("bad"); const a = document.querySelector('#gPanel [data-act="ask"]'); if (a) a.focus({ preventScroll: true }); return; }
+  G.energy -= cost; scene.energy = G.energy; scene.pop(`−${cost}⚡`, "#ffb3b3"); G.busyAct = true;
+  if (kind === "cast") {
+    G.casts++; sfx("pull"); updFishHud(); climbSay("Đang thả câu…");
+    scene.cast((f) => {
+      if (!G) return; G.busyAct = false;
+      if (f) {
+        const K = FISH_KINDS[f.kind]; G.caught++; G.byKind[f.kind]++; G.score += Math.round(K.pts * (ROUNDS[G.cfg.round].mult || 1)); sfx("coin");
+        updFishHud();
+        if (G.caught >= G.R.target) { fishWin(); return; }
+        if (!G.cur) fishControls(`Câu được ${K.name}! +${Math.round(K.pts * (ROUNDS[G.cfg.round].mult || 1))} điểm.`, "good");
+      } else { G.misses++; if (!G.cur) fishControls("Hụt rồi! Không có cá trong vùng câu. Hãy chèo tới gần cá hơn."); }
+    });
+  } else {
+    G.moves++; sfx("step"); updFishHud();
+    scene.row(lane + (kind === "left" ? -1 : 1), () => { if (!G) return; G.busyAct = false; if (!G.cur) climbSay(G.energy <= 0 ? "Hết năng lượng! Mở câu hỏi để nạp thêm." : fishAhead()); });
+  }
+}
+function fishWin() {
+  G.over = true; scene.won = true; sfx("win");
+  burst(scene.boat.x, FISH_SURF - 80, 40, { col: ["#ffd84a", "#ff5a5f", "#3aa8ff", "#3ed17a"], shape: "star", size: 8, speed: 380, life: 1.4 });
+  $("gPanel").innerHTML = `<div class="gp-msg good">Đã câu đủ ${G.R.target} con cá!</div>`;
+  later(() => fishEnd(true), 1900);
+}
+function fishEnd(done) {
+  if (!G) return;
+  G.over = true;
+  const acc = G.total ? G.correct / G.total : 0, mult = ROUNDS[G.cfg.round].mult || 1;
+  const winBonus = done ? Math.round(500 * mult) : 0, heartBonus = done && G.R.hearts !== Infinity ? G.hearts * 100 : 0, eBonus = done ? G.energy * 10 : 0;
+  G.score += winBonus + heartBonus + eBonus;
+  const pass = ROUNDS[G.cfg.round].pass, passed = pass ? done && acc >= pass : done;
+  const title = !done ? "Hết mạng rồi!" : NEXT_ROUND[G.cfg.round] ? (passed ? `Vượt qua ${ROUNDS[G.cfg.round].label.toLowerCase()}!` : `Chưa đạt ${ROUNDS[G.cfg.round].label.toLowerCase()}`) : "Vua câu cá!";
+  const kinds = Object.entries(G.byKind).filter(([, n]) => n).map(([k, n]) => `${n} ${FISH_KINDS[k].name}`).join(", ");
+  showResult({ title, win: done && passed, passed, wrong: G.wrong,
+    lines: [`Điểm: ${G.score.toLocaleString("vi-VN")}`, `Câu được ${G.caught}/${G.R.target} con cá` + (kinds ? ` (${kinds})` : "") + ` · ${G.casts} lần thả câu, hụt ${G.misses}`, `Đúng ${G.correct}/${G.total} câu (${Math.round(acc * 100)}%)`, done ? `Thưởng: đủ cá +${winBonus}` + (heartBonus ? `, mạng còn lại +${heartBonus}` : "") + (eBonus ? `, năng lượng còn lại +${eBonus}` : "") : ""],
+    rec: ROUNDS[G.cfg.round].rank ? { name: G.cfg.name, score: Math.min(16000, G.score), correct: G.correct, total: G.total, game: "fish", round: G.cfg.round, passed, mode: `${G.caught} cá · ${G.casts} lần thả`, topic: G.cfg.topic } : null });
+}
+function fishKey(e) {
+  if (G.cur && G.cur.ui && !G.cur.ui.done) { if (G.cur.ui.key(e.key)) e.preventDefault(); return; }
+  if (G.cur || G.over) return;
+  const onBtn = document.activeElement && document.activeElement.tagName === "BUTTON";
+  const k = e.key.toLowerCase();
+  const act = { arrowright: "right", d: "right", arrowleft: "left", a: "left", arrowdown: "cast", s: "cast", " ": "cast", q: "ask", enter: "ask" }[k];
+  if (!act || ((k === " " || k === "enter") && onBtn)) return;
+  e.preventDefault();
+  if (act === "ask") climbAsk(); else fishAct(act);
+}
+try { thumb($("thumbFish"), "fish"); } catch (e) {}
+
 /* ---- Tug game ---- */
 function startTug(cfg) {
   const R = ROUNDS[cfg.round].tug;
@@ -6332,6 +6547,7 @@ function launch(cfg) {
   mathReady().catch(() => {});
   if (cfg.game === "hunt") startHunt(cfg);
   else if (cfg.game === "climb") startClimb(cfg);
+  else if (cfg.game === "fish") startFish(cfg);
   else if (cfg.game === "heist") startHeist(cfg);
   else if (is3d) (cfg.game === "race" ? startRace(cfg) : cfg.game === "moba" ? startMoba(cfg) : startMonster(cfg)).catch(() => { $("gPanel").innerHTML = `<div class="gp-msg">Không tải được đồ hoạ 3D. Kiểm tra kết nối mạng hoặc thử trình duyệt Chrome, Edge mới.</div>`; });
   else startTug(cfg);
@@ -6353,6 +6569,7 @@ document.addEventListener("keydown", (e) => {
   if ($("view-game").hidden || $("gStage").hidden || !G || !$("gOverlay").hidden) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
   if (G.kind === "climb") { climbKey(e); return; }
+  if (G.kind === "fish") { fishKey(e); return; }
   if (G.kind === "hunt" || G.kind === "heist" || G.kind === "monster" || G.kind === "race" || G.kind === "moba") {
     if (G.cur?.ui && !G.cur.ui.done && G.cur.ui.key(e.key)) e.preventDefault();
   } else if (G.cur && !G.cur.done && G.cur.uis) {
@@ -7723,7 +7940,7 @@ function renderClass() {
       const passed = mine.some((s) => s.game === g && s.round === "loai" && s.passed);
       const bc = bestOf(p.id, g, "chungket"), bb = bestOf(p.id, g, "banket"), bl = bestOf(p.id, g, "loai");
       const c = document.createElement("span"); c.className = "chip " + (bc ? "lv-de" : bb || passed ? "lv-tb" : "grey");
-      c.textContent = ({ hunt: "Báu vật: ", tug: "Kéo co: ", heist: "Ngân hàng: ", monster: "Quái vật: ", race: "Đua xe: ", moba: "Phá trụ: ", climb: "Leo thang: " }[g]) + (bc ? "CK " + bc.toLocaleString("vi-VN") : bb ? "BK " + bb.toLocaleString("vi-VN") : bl ? "VL " + bl.toLocaleString("vi-VN") : "chưa thi");
+      c.textContent = ({ hunt: "Báu vật: ", tug: "Kéo co: ", heist: "Ngân hàng: ", monster: "Quái vật: ", race: "Đua xe: ", moba: "Phá trụ: ", climb: "Leo thang: ", fish: "Câu cá: " }[g]) + (bc ? "CK " + bc.toLocaleString("vi-VN") : bb ? "BK " + bb.toLocaleString("vi-VN") : bl ? "VL " + bl.toLocaleString("vi-VN") : "chưa thi");
       chips.appendChild(c);
     }
     box.appendChild(row);
