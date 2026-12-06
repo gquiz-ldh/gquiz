@@ -720,6 +720,94 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .auth-steps li::before { background: var(--sun); color: #3a2a00; }
 .team { border-width: 3px; border-radius: 20px; }
 @media (prefers-reduced-motion: reduce) { .btn, .tab, .gcard, .rcard, .choice, .optbtn { transition: none; } }
+/* ---- Thi đấu trực tiếp ---- */
+.live-box { display: grid; gap: 12px; }
+.live-join, .live-host { display: grid; gap: 10px; padding: 14px 16px; border-radius: 14px; border: 2px dashed var(--line); background: var(--card); }
+.live-host { border-color: var(--grape); border-style: solid; background: linear-gradient(135deg, var(--accent-soft), var(--card)); }
+.live-join b, .live-host b { font-family: var(--f-display); font-size: 18px; display: block; }
+.live-join .hint, .live-host .hint { display: block; }
+#liveCode { width: 9.5em; font: 700 20px var(--f-mono); letter-spacing: 0.18em; text-align: center; }
+.live-wait { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 28px 16px; border-radius: 20px; background: linear-gradient(160deg, #2a1d6b, #4b2aa8 60%, #7b2ff0); color: #fff; min-height: 340px; align-content: center; }
+.live-wait h2 { margin: 0; font-family: var(--f-display); font-size: clamp(24px, 5vw, 36px); color: #fff; }
+.live-wait .lw-room { font: 700 14px var(--f-mono); letter-spacing: 0.08em; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); }
+.live-wait .lw-sub { font-size: 17px; opacity: .92; max-width: 34em; }
+.live-wait .lw-dots span { display: inline-block; width: 12px; height: 12px; margin: 0 4px; border-radius: 50%; background: #ffd84a; animation: lwDot 1.2s infinite ease-in-out; }
+.live-wait .lw-dots span:nth-child(2) { animation-delay: .15s; } .live-wait .lw-dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes lwDot { 0%, 80%, 100% { transform: scale(.5); opacity: .5; } 40% { transform: scale(1); opacity: 1; } }
+.live-wait .lw-count { font: 800 64px/1 var(--f-display); color: #ffd84a; animation: lwPop .9s ease-out; }
+@keyframes lwPop { 0% { transform: scale(2.2); opacity: 0; } 60% { transform: scale(.95); opacity: 1; } 100% { transform: scale(1); } }
+.live-wait .lw-big { font: 800 clamp(40px, 10vw, 72px)/1 var(--f-display); color: #ffd84a; }
+.live-wait .lw-top { display: grid; gap: 6px; width: min(100%, 360px); }
+.live-wait .lw-top div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.12); font-weight: 700; }
+.live-wait .lw-top div.me { background: #ffd84a; color: #2a1d6b; }
+.live-wait .btn { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.4); }
+.live-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; padding: 8px 14px; margin-bottom: 8px; border-radius: 12px; background: linear-gradient(90deg, #3a1d8c, #7b2ff0); color: #fff; font-weight: 700; font-size: 14px; }
+.live-bar .lb-time { font: 800 18px var(--f-mono); color: #ffd84a; }
+.live-bar .lb-time.low { color: #ff8a8a; animation: lhBlink 1s infinite; }
+.result-card .live-res { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); font-weight: 700; }
+/* màn hình trình chiếu */
+.lh { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr; background: radial-gradient(1200px 600px at 50% -10%, #4b2aa8 0%, #1d1450 55%, #0e0a2c 100%); color: #fff; font-family: Nunito, system-ui, sans-serif; overflow: hidden; }
+.lh-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px 20px; background: rgba(0,0,0,.25); border-bottom: 1px solid rgba(255,255,255,.1); }
+.lh-brand { font: 800 22px var(--f-display); color: #ffd84a; } .lh-brand span { color: #fff; font-weight: 700; font-size: 16px; margin-left: 6px; }
+.lh-game { flex: 1; min-width: 160px; font-weight: 700; opacity: .9; }
+.lh-timer { font: 800 30px var(--f-mono); color: #ffd84a; min-width: 4ch; text-align: center; }
+.lh-timer.low { color: #ff7a7a; animation: lhBlink 1s infinite; }
+@keyframes lhBlink { 50% { opacity: .45; } }
+.lh-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.lh-btn { font: 700 13px Nunito, sans-serif; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.lh-btn:hover { background: rgba(255,255,255,.22); }
+.lh-btn.go { background: #ffd84a; color: #2a1d6b; border-color: #ffd84a; font-size: 18px; padding: 12px 28px; }
+.lh-btn.go:disabled { opacity: .5; cursor: default; }
+.lh-btn.stop { background: rgba(255,90,95,.25); border-color: rgba(255,120,120,.6); }
+.lh-body { overflow: auto; padding: 18px 20px 24px; }
+.lh-lobby { display: grid; grid-template-columns: minmax(260px, 420px) 1fr; gap: 24px; align-items: start; max-width: 1400px; margin: 0 auto; }
+.lh-qr { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 18px; border-radius: 22px; background: #fff; color: #1d1450; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.lh-qr canvas { width: 100%; max-width: 340px; height: auto; image-rendering: pixelated; }
+.lh-qr .lh-code { font: 800 clamp(40px, 6vw, 64px)/1 var(--f-mono); letter-spacing: 0.12em; color: #5b2ff0; }
+.lh-qr .lh-url { font-size: 13px; color: #6d6890; overflow-wrap: anywhere; }
+.lh-side h2 { margin: 0 0 6px; font: 800 clamp(26px, 3.4vw, 42px) var(--f-display); color: #fff; }
+.lh-side .lh-sub { opacity: .85; margin-bottom: 16px; font-size: 17px; }
+.lh-chips { display: flex; flex-wrap: wrap; gap: 10px; min-height: 120px; align-content: flex-start; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px dashed rgba(255,255,255,.2); margin-bottom: 18px; }
+.lh-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(255,255,255,.14); font-weight: 800; font-size: 17px; animation: lhIn .5s cubic-bezier(.2,1.6,.4,1); }
+.lh-chip i, .lh-card .av { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-style: normal; font-weight: 800; color: #fff; flex: none; }
+@keyframes lhIn { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.lh-empty { opacity: .6; font-size: 16px; padding: 30px; text-align: center; width: 100%; }
+.lh-stats { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 0 auto 14px; max-width: 1600px; font-weight: 700; font-size: 16px; }
+.lh-stats b { font: 800 22px var(--f-display); color: #ffd84a; margin-right: 4px; }
+.lh-stats .lh-mini { margin-left: auto; display: flex; align-items: center; gap: 10px; background: #fff; color: #1d1450; border-radius: 12px; padding: 6px 10px 6px 6px; font-weight: 800; }
+.lh-stats .lh-mini canvas { width: 64px; height: 64px; image-rendering: pixelated; }
+.lh-stats .lh-mini span { font: 800 22px var(--f-mono); letter-spacing: .08em; color: #5b2ff0; }
+.lh-grid { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; max-width: 1600px; margin: 0 auto; }
+.lh-card { position: relative; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); overflow: hidden; will-change: transform; }
+.lh-card.r1 { background: linear-gradient(135deg, rgba(255,216,74,.38), rgba(255,216,74,.12)); border-color: #ffd84a; }
+.lh-card.r2 { background: linear-gradient(135deg, rgba(220,226,240,.32), rgba(220,226,240,.1)); border-color: #dfe5f2; }
+.lh-card.r3 { background: linear-gradient(135deg, rgba(232,150,90,.34), rgba(232,150,90,.1)); border-color: #e8965a; }
+.lh-card.off { opacity: .55; }
+.lh-card .rk { font: 800 22px var(--f-display); width: 1.6em; text-align: center; color: #ffd84a; }
+.lh-card .nm { min-width: 0; } .lh-card .nm b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lh-card .nm small { opacity: .8; font-size: 13px; }
+.lh-card .sc { font: 800 24px var(--f-display); text-align: right; }
+.lh-card .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+.lh-card .bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c3a0, #ffd84a); border-radius: 3px; transition: width .6s; }
+.lh-card .st { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; margin-left: 6px; background: rgba(255,255,255,.18); }
+.lh-card .st.done { background: #22c3a0; color: #062b22; } .lh-card .st.out { background: #ff6b6b; color: #3a0710; } .lh-card .st.wait { background: rgba(255,255,255,.18); }
+.lh-card .dl { position: absolute; right: 14px; top: 2px; font: 800 16px var(--f-display); color: #3ef0a8; animation: lhUp 1.4s ease-out forwards; pointer-events: none; }
+@keyframes lhUp { from { transform: translateY(14px); opacity: 1; } to { transform: translateY(-18px); opacity: 0; } }
+.lh-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); justify-content: center; align-items: end; gap: 14px; margin: 10px auto 24px; }
+.lh-pod { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.lh-pod .av { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font: 800 28px var(--f-display); color: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.25); }
+.lh-pod b { font-size: 19px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lh-pod .blk { width: 100%; border-radius: 14px 14px 0 0; display: grid; place-items: start center; padding-top: 10px; font: 800 44px var(--f-display); color: #1d1450; transform-origin: bottom; animation: lhRise 1.1s cubic-bezier(.2,1.2,.4,1) both; }
+.lh-pod.p1 .blk { height: 210px; background: linear-gradient(#ffe27a, #e7b20f); animation-delay: 1.2s; } .lh-pod.p2 .blk { height: 150px; background: linear-gradient(#f2f5fb, #b9c2d6); animation-delay: .6s; } .lh-pod.p3 .blk { height: 110px; background: linear-gradient(#f3b07c, #c9733a); }
+.lh-pod.p1 { order: 2; } .lh-pod.p2 { order: 1; } .lh-pod.p3 { order: 3; }
+@keyframes lhRise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.lh-pod .ps { font: 800 20px var(--f-display); color: #ffd84a; }
+.lh-table { width: min(100%, 900px); margin: 0 auto 18px; border-collapse: collapse; font-size: 16px; }
+.lh-table th, .lh-table td { color: #fff; background: transparent; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
+.lh-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.lh-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
+.lh-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 61; }
+@media (max-width: 760px) { .lh-lobby { grid-template-columns: 1fr; } .lh-top { padding: 10px 14px; } .lh-body { padding: 14px 16px; } .lh-stats .lh-mini { margin-left: 0; } .lh-podium { gap: 8px; } .lh-pod .blk { font-size: 30px; } .lh-pod.p1 .blk { height: 150px; } .lh-pod.p2 .blk { height: 110px; } .lh-pod.p3 .blk { height: 80px; } }
 </style>
 
 <div class="wrap">
@@ -840,7 +928,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <button class="gcard" type="button" data-game="race" aria-pressed="false"><canvas id="thumbRace" aria-hidden="true"></canvas><div class="gc-body"><h3>Đua xe vượt chướng ngại <span class="chip">3D</span></h3><span class="hint">Lái xe đua với 2 đối thủ. Mỗi chướng ngại vật là một câu hỏi: đúng thì xe bật qua và bứt tốc, sai thì đâm vào và tụt hạng. Về đích càng sớm càng nhiều điểm.</span></div></button>
           <button class="gcard" type="button" data-game="moba" aria-pressed="false"><canvas id="thumbMoba" aria-hidden="true"></canvas><div class="gc-body"><h3>Đại chiến phá trụ <span class="chip">3D</span></h3><span class="hint">Đấu trường đường giữa: dẫn tướng cùng lính phá 2 trụ và nhà chính phe đỏ. Trả lời đúng để tung chiêu, 3 câu đúng liên tiếp mở chiêu cuối. Trả lời sai, tướng địch phản công trụ của bạn.</span></div></button>
           <button class="gcard" type="button" data-game="climb" aria-pressed="false"><canvas id="thumbClimb" aria-hidden="true"></canvas><div class="gc-body"><h3>Leo thang năng lượng</h3><span class="hint">Leo cầu thang lên đỉnh tháp. Mỗi bước đi tốn 1 năng lượng, mỗi cú nhảy tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng.</span></div></button>
-          <button class="gcard" type="button" data-game="fish" aria-pressed="false"><canvas id="thumbFish" aria-hidden="true"></canvas><div class="gc-body"><h3>Câu cá năng lượng <span class="chip">Mới</span></h3><span class="hint">Chèo thuyền tới chỗ có cá và thả câu. Mỗi lần chèo tốn 1 năng lượng, mỗi lần thả câu tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng. Cá vàng quý được nhiều điểm.</span></div></button>
+          <button class="gcard" type="button" data-game="fish" aria-pressed="false"><canvas id="thumbFish" aria-hidden="true"></canvas><div class="gc-body"><h3>Câu cá năng lượng</h3><span class="hint">Chèo thuyền tới chỗ có cá và thả câu. Mỗi lần chèo tốn 1 năng lượng, mỗi lần thả câu tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng. Cá vàng quý được nhiều điểm.</span></div></button>
         </div>
         <div class="label section-gap" style="margin-bottom:8px">Vòng thi</div>
         <div class="rounds" id="gRounds">
@@ -872,8 +960,24 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         </div>
         <div class="row section-gap"><button class="btn primary" id="gStart">Vào trận</button><span class="stat" id="gInfo"></span></div>
         <div id="gEmpty" class="notice warn section-gap" hidden>Chưa có câu hỏi phù hợp. Đổi chủ đề, lớp, hoặc thêm câu hỏi trong mục Thêm bằng Claude và Nhập từ tệp.</div>
+        <div id="liveBox" class="live-box section-gap" hidden>
+          <div class="live-join" id="liveJoinWrap">
+            <div><b>Vào phòng thi đấu</b><span class="hint">Quét mã QR trên màn hình của thầy cô, hoặc nhập mã phòng 6 số.</span></div>
+            <div class="row"><input id="liveCode" type="text" inputmode="numeric" maxlength="6" placeholder="Mã phòng" aria-label="Mã phòng thi đấu" autocomplete="off"><button class="btn primary" id="liveJoinBtn">Vào phòng</button></div>
+          </div>
+          <div class="live-host" id="liveHostWrap" hidden>
+            <div><b>Thi đấu trực tiếp</b><span class="hint">Cả lớp cùng chơi trò đang chọn ở trên, mỗi em trên máy của mình. Học sinh quét mã QR để vào phòng, màn hình của thầy cô hiện bảng điểm của tất cả người chơi.</span></div>
+            <div class="row">
+              <label class="label" for="liveRound" style="margin:0">Mức độ</label><select id="liveRound"><option value="luyen">Tự luyện (xem lời giải)</option><option value="loai" selected>Vòng loại</option><option value="banket">Bán kết</option><option value="chungket">Chung kết</option></select>
+              <label class="label" for="liveDur" style="margin:0">Thời gian</label><select id="liveDur"><option value="3">3 phút</option><option value="5">5 phút</option><option value="7" selected>7 phút</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="20">20 phút</option></select>
+              <button class="btn primary" id="liveOpen">Mở phòng thi đấu</button><button class="btn" id="liveResume" hidden>Mở lại phòng đang chạy</button>
+            </div>
+          </div>
+        </div>
       </div>
+      <div id="liveWait" class="live-wait" hidden></div>
       <div id="gStage" hidden>
+        <div class="live-bar" id="liveBar" hidden></div>
         <div class="stage"><canvas id="gCanvas" aria-label="Màn chơi"></canvas><canvas id="g3d" aria-label="Màn chơi 3D" hidden></canvas><div class="g3d-labels" id="g3dLabels"></div><div class="hud" id="gHud"></div><div class="overlay" id="gOverlay" hidden></div></div>
         <div class="gpanel" id="gPanel" aria-live="polite"></div>
       </div>
@@ -1236,6 +1340,10 @@ Câu 4: Tính 2³ + √16.
   </div>
 </div>
 <input type="file" id="imgInput" hidden accept="image/*">
+<div class="lh" id="liveHost" hidden role="dialog" aria-label="Màn hình trình chiếu thi đấu trực tiếp">
+  <div class="lh-top"><div class="lh-brand">GQUIZ <span>Thi đấu trực tiếp</span></div><div class="lh-game" id="lhGame"></div><div class="lh-timer" id="lhTimer"></div><div class="lh-btns"><button class="lh-btn" id="lhMusic">Nhạc: tắt</button><button class="lh-btn" id="lhFull">Toàn màn hình</button><button class="lh-btn" id="lhHide">Thu nhỏ</button></div></div>
+  <div class="lh-body" id="lhBody"></div>
+</div>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
@@ -3707,7 +3815,7 @@ function sfx(type) {
   if (muted) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const seq = { ok: [660, 880], bad: [196, 147], win: [523, 659, 784, 1046], lose: [392, 330, 262], pull: [330, 494], step: [880], coin: [988, 1319] }[type] || [440];
+    const seq = { ok: [660, 880], bad: [196, 147], win: [523, 659, 784, 1046], lose: [392, 330, 262], pull: [330, 494], step: [880], coin: [988, 1319], tick: [740], go: [523, 784, 1046, 1568] }[type] || [440];
     seq.forEach((f, i) => {
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = type === "bad" || type === "lose" ? "sawtooth" : "triangle"; o.frequency.value = f;
@@ -5674,6 +5782,7 @@ function updateLobby() {
   const fresh = RANKED.includes(selRound) ? (() => { const o = otherRoundKeys(selRound); return uniqPool(gamePool()).filter((q) => !o.has(qKey(q))).length; })() : n;
   $("gInfo").textContent = `${n} câu hỏi phù hợp` + (usingCommon() ? " trong ngân hàng chung" : "") + (n && need && fresh < need ? (RANKED.includes(selRound) && fresh < n ? ` · còn ${fresh} câu chưa gặp ở vòng khác, vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ` : ` · vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ`) : "");
   $("gEmpty").hidden = n > 0; $("gStart").disabled = n === 0;
+  if (typeof liveUpdateBox === "function") liveUpdateBox();
 }
 
 /* ---- question queue ---- */
@@ -5688,6 +5797,7 @@ function uniqPool(pool) { const seen = new Set(); return pool.filter((q) => { co
 /* Số câu một vòng cần (ước lượng) để báo khi ngân hàng không đủ câu khác nhau */
 function roundNeed(game, round) { const R = (ROUNDS[round] || {})[game] || {}; return R.need || R.n || R.boxes || R.max || (R.waves ? R.waves * 3 : 0); }
 function makeQueue(pool, round) {
+  if (pool && pool.liveSeq) { const list = pool.slice(); let i = 0; return () => list[i++ % list.length]; }   // thi đấu trực tiếp: mọi người cùng thứ tự câu
   const weight = (q) => round === "chungket" ? ({ "Khó": 0, "Trung bình": 1 }[q.level] ?? 2) : round === "banket" ? ({ "Trung bình": 0, "Khó": 0.6 }[q.level] ?? 1.6) : round === "luyen" ? ({ "Dễ": 0, "Trung bình": 1 }[q.level] ?? 2) : round === "loai" ? ({ "Dễ": 0.3, "Trung bình": 0 }[q.level] ?? 0.8) : 1;
   pool = uniqPool(pool);
   const used = loadUsed(), other = otherRoundKeys(round, used), before = new Set(used[round] || []);
@@ -6390,6 +6500,7 @@ function fishKey(e) {
 }
 try { thumb($("thumbFish"), "fish"); } catch (e) {}
 
+
 /* ---- Tug game ---- */
 function startTug(cfg) {
   const R = ROUNDS[cfg.round].tug;
@@ -6500,6 +6611,8 @@ function tugEnd(w) {
 
 /* ---- results ---- */
 async function showResult(r) {
+  const live = !!(G && G.cfg.live && LP);
+  if (live) { liveFinish(r, r.win || r.passed ? "done" : "out"); r = { ...r, rec: null, passed: false }; }
   const ov = $("gOverlay"); ov.hidden = false;
   const card = document.createElement("div"); card.className = "result-card";
   card.innerHTML = `<div class="res-badge ${r.win ? "win" : "lose"}">${r.win ? "★" : "!"}</div><h2></h2><div class="res-lines"></div><div class="res-rank hint"></div><div class="row res-btns"></div><details class="res-wrong"><summary></summary><div class="qlist"></div></details>`;
@@ -6517,6 +6630,7 @@ async function showResult(r) {
   const uniq = [...new Set(r.wrong)];
   if (uniq.length) { wd.querySelector("summary").textContent = `Xem lại ${uniq.length} câu chưa đúng`; uniq.forEach((q) => wd.querySelector(".qlist").appendChild(qItem(q, {}))); } else wd.hidden = true;
   ov.innerHTML = ""; ov.appendChild(card);
+  if (live) { liveResultExtra(card); return; }
   if (r.rec) {
     const rk = card.querySelector(".res-rank"); rk.textContent = "Đang ghi vào bảng xếp hạng…";
     const ok = await saveScore(r.rec);
@@ -6579,6 +6693,477 @@ document.addEventListener("keydown", (e) => {
   }
 });
 document.addEventListener("visibilitychange", () => { lastT = 0; });
+
+
+/* ================= THI ĐẤU TRỰC TIẾP: nhiều người cùng chơi, giáo viên trình chiếu ================= */
+/* live/{mã}: phòng do giáo viên mở (trò chơi, câu hỏi, trạng thái, hạng)
+   livep/{mã}__{người chơi}: điểm của từng người chơi, chính người chơi ghi */
+const LIVE_URL = (code) => APP_URL + "#vao=" + code;
+const LIVE_COLORS = ["#ff6b6b", "#3aa8ff", "#22c3a0", "#a05cff", "#ff9f1c", "#ff5fa2", "#2ec4b6", "#5b4cf0", "#e76f51", "#43aa8b"];
+const liveColor = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return LIVE_COLORS[h % LIVE_COLORS.length]; };
+const liveInit = (n) => (String(n || "?").trim().split(/\s+/).pop() || "?").charAt(0).toUpperCase();
+const livePid = () => String(auth.id || "").replace(/[^A-Za-z0-9_\-.~:@+]/g, "_").slice(0, 120);
+const liveFmt = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const LIVE_STATE = { join: "Đang chờ", play: "Đang chơi", done: "Hoàn thành", out: "Dừng cuộc chơi", quit: "Đã thoát" };
+const liveCanUse = () => !!db && !localMode && !!auth.id && auth.role !== "guest";
+async function liveQr(canvas, text) {
+  await loadScript(QR_LIB);
+  const qr = window.qrcode(0, "M"); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), q = 3, cell = Math.max(1, Math.floor(canvas.width / (n + q * 2))), off = Math.floor((canvas.width - cell * n) / 2), ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "#111";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect(off + k * cell, off + r * cell, cell, cell);
+}
+function liveConfetti() {
+  const c = document.createElement("canvas"); c.className = "lh-confetti"; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
+  const g = c.getContext("2d"), cols = ["#ffd84a", "#ff5a5f", "#3aa8ff", "#3ed17a", "#ffffff", "#a05cff"];
+  const ps = Array.from({ length: 180 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.6, vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 3, r: Math.random() * 6, w: 6 + Math.random() * 6, col: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  const step = (t) => { g.clearRect(0, 0, c.width, c.height); for (const p of ps) { p.x += p.vx; p.y += p.vy; p.r += 0.1; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.col; g.fillRect(-p.w / 2, -3, p.w, 6); g.restore(); } if (t - t0 < 6000) requestAnimationFrame(step); else c.remove(); };
+  requestAnimationFrame(step);
+}
+
+/* ---------- Giáo viên: mở phòng và màn hình trình chiếu ---------- */
+var LH = null;
+function liveUpdateBox() {
+  const box = $("liveBox"); if (!box) return;
+  const ok = liveCanUse();
+  box.hidden = !ok || !!LP;
+  $("liveHostWrap").hidden = !isTeacher();
+  $("liveJoinWrap").hidden = isTeacher() && !auth.canJoinLive;
+  $("liveOpen").disabled = !uniqPool(gamePool()).length;
+  let last = null; try { last = localStorage.getItem("gquiz-live-host:" + auth.id); } catch (e) {}
+  $("liveResume").hidden = !last;
+  if (last) $("liveResume").textContent = "Mở lại phòng " + last;
+}
+async function liveCreate() {
+  if (!liveCanUse() || !isTeacher()) return;
+  const pool = uniqPool(gamePool()).filter((q) => q.id && !String(q.id).startsWith("demo"));
+  if (!pool.length) { toast("Chưa có câu hỏi phù hợp để mở phòng"); return; }
+  const btn = $("liveOpen"); btn.disabled = true;
+  try {
+    let code = "";
+    for (let k = 0; k < 6; k++) {
+      code = String(100000 + Math.floor(Math.random() * 900000));
+      const d = await withTimeout(db.doc("live/" + code).get(), 8000).catch(() => null);
+      if (!d || !d.exists || (d.data() || {}).status === "closed" && Date.now() - ((d.data() || {}).createdAt || 0) > 864e5) break;
+    }
+    const doc = { code, host: auth.id, hostName: auth.name || "", subject: curSubject, game: selGame, round: $("liveRound").value, topic: $("gTopic").value || "",
+      qids: shuffle(pool).slice(0, 300).map((q) => q.id), dur: +$("liveDur").value * 60000, status: "lobby", startAt: 0, endAt: 0, createdAt: Date.now(), rank: {}, top: [], n: 0, v: 1 };
+    await db.doc("live/" + code).set(doc);
+    try { localStorage.setItem("gquiz-live-host:" + auth.id, code); } catch (e) {}
+    liveHostOpen(code, doc);
+  } catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền mở phòng thi đấu." : "Không mở được phòng: " + (e?.code || e?.message || "lỗi mạng")); }
+  finally { btn.disabled = false; }
+}
+async function liveResume() {
+  let code = null; try { code = localStorage.getItem("gquiz-live-host:" + auth.id); } catch (e) {}
+  if (!code) return;
+  try {
+    const d = await withTimeout(db.doc("live/" + code).get(), 8000);
+    if (!d.exists || d.data().host !== auth.id || d.data().status === "closed") { try { localStorage.removeItem("gquiz-live-host:" + auth.id); } catch (e) {} liveUpdateBox(); toast("Phòng " + code + " đã đóng"); return; }
+    liveHostOpen(code, d.data());
+  } catch (e) { toast("Không mở lại được phòng " + code); }
+}
+function liveHostOpen(code, doc) {
+  liveHostClose(true);
+  LH = { code, doc, players: new Map(), cards: new Map(), unsubD: null, unsubP: null, tick: null, rankSent: "", lastRankAt: 0, phase: "", ending: false, prevScore: new Map() };
+  $("liveHost").hidden = false; document.body.style.overflow = "hidden";
+  $("lhGame").textContent = `${GAMES[doc.game] || doc.game} · ${ROUNDS[doc.round].label} · ${doc.subject}${doc.topic ? " · " + doc.topic : ""}`;
+  LH.unsubD = db.doc("live/" + code).onSnapshot((s) => { if (!LH || LH.code !== code || !s.exists) return; LH.doc = { ...LH.doc, ...s.data() }; lhRender(); }, () => {});
+  LH.unsubP = db.collection("livep").where("code", "==", code).onSnapshot((snap) => {
+    if (!LH || LH.code !== code) return;
+    const before = LH.players.size;
+    LH.players = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));
+    if (LH.players.size > before && LH.doc.status === "lobby") sfx("ok");
+    lhRender();
+  }, () => {});
+  LH.tick = setInterval(lhTick, 500);
+  lhRender();
+}
+function liveHostClose(silent) {
+  if (!LH) return;
+  LH.unsubD && LH.unsubD(); LH.unsubP && LH.unsubP(); clearInterval(LH.tick);
+  LH = null; $("liveHost").hidden = true; document.body.style.overflow = "";
+  if (typeof music !== "undefined" && !G) music.stop();
+  if (!silent) liveUpdateBox();
+}
+function lhRanked() {
+  const list = [...LH.players.values()].filter((p) => p && p.uid);
+  list.sort((a, b) => (b.score || 0) - (a.score || 0) || (b.correct || 0) - (a.correct || 0) || (a.at || 0) - (b.at || 0));
+  return list;
+}
+function lhTick() {
+  if (!LH) return;
+  const d = LH.doc, now = Date.now();
+  const t = $("lhTimer");
+  if (d.status === "play") {
+    const left = d.endAt - now; t.textContent = liveFmt(left); t.classList.toggle("low", left < 30000);
+    const list = lhRanked(), active = list.filter((p) => p.state === "play" || p.state === "join");
+    if (!LH.ending && (left <= 0 || (list.length && !active.length && now - d.startAt > 8000))) { LH.ending = true; later0(() => liveEnd(), left <= 0 ? 1500 : 2500); }
+    // gửi hạng cho người chơi (thưa để tiết kiệm lượt đọc)
+    if (now - LH.lastRankAt > 8000) lhSendRank(list);
+  } else if (d.status === "lobby") { t.textContent = liveFmt(d.dur); t.classList.remove("low"); if (now - LH.lastRankAt > 8000 && LH.players.size !== d.n) lhSendRank(lhRanked()); }
+  else { t.textContent = "Kết thúc"; t.classList.remove("low"); }
+}
+function later0(fn, ms) { setTimeout(fn, ms); }
+function lhSendRank(list) {
+  const rank = {}; list.forEach((p, i) => { rank[p.id] = i + 1; });
+  const top = list.slice(0, 5).map((p) => [String(p.name || "").slice(0, 30), p.score || 0, p.id]);
+  const sig = JSON.stringify([rank, top]);
+  LH.lastRankAt = Date.now();
+  if (sig === LH.rankSent && list.length === LH.doc.n) return;
+  LH.rankSent = sig;
+  db.doc("live/" + LH.code).update({ rank, top, n: list.length }).catch(() => {});
+}
+async function liveStart() {
+  if (!LH || LH.doc.status !== "lobby") return;
+  const now = Date.now(), startAt = now + 4000;
+  try { await db.doc("live/" + LH.code).update({ status: "play", startAt, endAt: startAt + LH.doc.dur }); LH.doc.status = "play"; LH.doc.startAt = startAt; LH.doc.endAt = startAt + LH.doc.dur; sfx("go"); lhRender(); }
+  catch (e) { toast("Không bắt đầu được, kiểm tra mạng rồi thử lại"); }
+}
+async function liveEnd() {
+  if (!LH || LH.doc.status === "end" || LH.doc.status === "closed") return;
+  const list = lhRanked();
+  const results = list.slice(0, 200).map((p, i) => ({ r: i + 1, name: String(p.name || "").slice(0, 40), cls: String(p.cls || "").slice(0, 20), score: p.score || 0, correct: p.correct || 0, total: p.total || 0, state: p.state === "play" || p.state === "join" ? "done" : p.state || "" }));
+  const rank = {}; list.forEach((p, i) => { rank[p.id] = i + 1; });
+  try { await db.doc("live/" + LH.code).update({ status: "end", endedAt: Date.now(), rank, top: list.slice(0, 5).map((p) => [String(p.name || "").slice(0, 30), p.score || 0, p.id]), n: list.length, results }); }
+  catch (e) { toast("Không lưu được kết quả, thử lại"); LH.ending = false; return; }
+  LH.doc.status = "end"; LH.doc.results = results; sfx("win"); later0(liveConfetti, 1600); lhRender();
+}
+async function liveClose() {
+  if (!LH) return;
+  const code = LH.code, ids = [...LH.players.keys()];
+  if (LH.doc.status === "play" && !confirm("Trận đang diễn ra. Đóng phòng sẽ dừng trận của tất cả học sinh. Đóng phòng?")) return;
+  if (LH.doc.status === "play") await liveEnd();
+  try {
+    await db.doc("live/" + code).update({ status: "closed", closedAt: Date.now() });
+    // kết quả đã lưu trong phòng: dọn bản ghi từng người để bộ dữ liệu luôn gọn
+    await writeMany(ids.map((id) => ({ path: "livep/" + id, op: "delete" }))).catch(() => {});
+  } catch (e) {}
+  try { localStorage.removeItem("gquiz-live-host:" + auth.id); } catch (e) {}
+  liveHostClose();
+}
+function liveCsv() {
+  const rows = (LH.doc.results || lhRanked().map((p, i) => ({ r: i + 1, name: p.name, cls: p.cls, score: p.score || 0, correct: p.correct || 0, total: p.total || 0, state: p.state })));
+  const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const lines = [["Hạng", "Họ tên", "Lớp", "Điểm", "Số câu đúng", "Số câu đã làm", "Trạng thái"].map(q).join(",")].concat(rows.map((r) => [r.r, r.name, r.cls, r.score, r.correct, r.total, LIVE_STATE[r.state] || r.state].map(q).join(",")));
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" });
+  saveFile(`gquiz-thi-dau-${LH.code}.csv`, blob).catch((e) => { if (e?.code !== "cancelled" && e?.code !== "declined") toast("Không tải được tệp"); });
+}
+function lhRender() {
+  if (!LH) return;
+  const d = LH.doc, body = $("lhBody");
+  const phase = d.status === "lobby" ? "lobby" : d.status === "play" ? "play" : "end";
+  if (phase !== LH.phase) {
+    LH.phase = phase; LH.cards.clear(); body.innerHTML = "";
+    if (phase === "lobby") {
+      body.innerHTML = `<div class="lh-lobby"><div class="lh-qr"><canvas width="680" height="680" id="lhQr" aria-label="Mã QR vào phòng"></canvas><div>Mã phòng</div><div class="lh-code"></div><div class="lh-url"></div></div>
+        <div class="lh-side"><h2>Quét mã để vào trận!</h2><div class="lh-sub">Mở camera điện thoại hoặc máy tính bảng, quét mã QR rồi đăng nhập GQUIZ. Hoặc vào GQUIZ, mục Đấu trường và nhập mã phòng.</div>
+        <div class="lh-stats"><span><b id="lhN">0</b> người chơi đã vào</span></div><div class="lh-chips" id="lhChips"></div>
+        <div class="lh-actions" style="justify-content:flex-start"><button class="lh-btn go" id="lhStart">Bắt đầu trận đấu</button><button class="lh-btn stop" id="lhCancel">Huỷ phòng</button></div></div></div>`;
+      body.querySelector(".lh-code").textContent = LH.code.replace(/(\d{3})(\d{3})/, "$1 $2");
+      body.querySelector(".lh-url").textContent = LIVE_URL(LH.code);
+      liveQr($("lhQr"), LIVE_URL(LH.code)).catch(() => { $("lhQr").hidden = true; });
+      $("lhStart").onclick = liveStart; $("lhCancel").onclick = liveClose;
+    } else if (phase === "play") {
+      body.innerHTML = `<div class="lh-stats"><span><b id="lhPlay">0</b> đang chơi</span><span><b id="lhDone">0</b> đã xong</span><span><b id="lhAcc">0%</b> câu đúng (cả lớp)</span><span class="lh-mini"><canvas width="128" height="128" id="lhQrMini"></canvas><div>Vào muộn: mã<br><span></span></div></span></div>
+        <div class="lh-grid" id="lhGrid"></div><div class="lh-actions"><button class="lh-btn stop" id="lhStop">Kết thúc trận ngay</button></div>`;
+      body.querySelector(".lh-mini span").textContent = LH.code;
+      liveQr($("lhQrMini"), LIVE_URL(LH.code)).catch(() => {});
+      $("lhStop").onclick = () => { if (confirm("Kết thúc trận cho tất cả học sinh?")) liveEnd(); };
+    } else {
+      body.innerHTML = `<div class="lh-side" style="text-align:center"><h2>Kết quả chung cuộc</h2></div><div class="lh-podium" id="lhPodium"></div><table class="lh-table"><thead><tr><th>Hạng</th><th>Họ tên</th><th>Lớp</th><th class="n">Điểm</th><th class="n">Đúng</th><th>Trạng thái</th></tr></thead><tbody id="lhRows"></tbody></table>
+        <div class="lh-actions"><button class="lh-btn" id="lhCsv">Tải bảng kết quả (Excel/CSV)</button><button class="lh-btn" id="lhAgain">Mở phòng mới</button><button class="lh-btn stop" id="lhClose">Đóng phòng</button></div>`;
+      $("lhCsv").onclick = liveCsv; $("lhClose").onclick = liveClose;
+      $("lhAgain").onclick = async () => { await liveClose(); $("liveOpen").scrollIntoView({ block: "center" }); toast("Chọn trò chơi rồi bấm Mở phòng thi đấu"); };
+    }
+  }
+  if (phase === "lobby") {
+    const list = [...LH.players.values()].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    $("lhN").textContent = list.length; $("lhStart").disabled = !list.length;
+    const chips = $("lhChips");
+    if (!list.length) { chips.innerHTML = `<div class="lh-empty">Chưa có ai vào phòng. Mời các em quét mã QR…</div>`; LH.cards.clear(); return; }
+    chips.querySelector(".lh-empty")?.remove();
+    const seen = new Set();
+    for (const p of list) {
+      seen.add(p.id);
+      if (LH.cards.has(p.id)) continue;
+      const el = document.createElement("span"); el.className = "lh-chip";
+      const i = document.createElement("i"); i.style.background = liveColor(p.name); i.textContent = liveInit(p.name);
+      el.append(i, document.createTextNode(String(p.name || "Bạn").slice(0, 30)));
+      chips.appendChild(el); LH.cards.set(p.id, el);
+    }
+    for (const [id, el] of LH.cards) if (!seen.has(id)) { el.remove(); LH.cards.delete(id); }
+  } else if (phase === "play") lhGrid();
+  else lhFinal();
+}
+function lhGrid() {
+  const grid = $("lhGrid"); if (!grid) return;
+  const list = lhRanked();
+  let play = 0, done = 0, cor = 0, tot = 0;
+  for (const p of list) { if (p.state === "play" || p.state === "join") play++; else done++; cor += p.correct || 0; tot += p.total || 0; }
+  $("lhPlay").textContent = play; $("lhDone").textContent = done; $("lhAcc").textContent = (tot ? Math.round((cor / tot) * 100) : 0) + "%";
+  // FLIP: ghi vị trí cũ, sắp lại, rồi trượt về chỗ mới
+  const first = new Map(); for (const [id, el] of LH.cards) first.set(id, el.getBoundingClientRect());
+  const seen = new Set();
+  list.forEach((p, i) => {
+    seen.add(p.id);
+    let el = LH.cards.get(p.id);
+    if (!el) {
+      el = document.createElement("div"); el.className = "lh-card";
+      el.innerHTML = `<span class="rk"></span><span class="av"></span><span class="nm"><b></b><small></small></span><span class="sc"></span><span class="bar"><i></i></span>`;
+      el.querySelector(".av").style.background = liveColor(p.name); el.querySelector(".av").textContent = liveInit(p.name);
+      el.querySelector("b").textContent = String(p.name || "Bạn").slice(0, 40);
+      LH.cards.set(p.id, el);
+    }
+    el.className = "lh-card" + (i < 3 && (p.score || 0) > 0 ? " r" + (i + 1) : "") + (p.state === "quit" ? " off" : "");
+    el.querySelector(".rk").textContent = i + 1;
+    const hearts = typeof p.hearts === "number" && p.hearts >= 0 && p.hearts < 10 ? " · " + "♥".repeat(p.hearts) : "";
+    const st = p.state === "play" ? "" : `<span class="st ${p.state === "done" ? "done" : p.state === "join" ? "wait" : "out"}">${LIVE_STATE[p.state] || ""}</span>`;
+    el.querySelector("small").innerHTML = `${esc(p.cls ? p.cls + " · " : "")}Đúng ${p.correct || 0}/${p.total || 0}${hearts}${st}`;
+    const sc = el.querySelector(".sc"), prev = LH.prevScore.get(p.id) ?? 0, now = p.score || 0;
+    sc.textContent = now.toLocaleString("vi-VN");
+    if (now > prev) { const dl = document.createElement("span"); dl.className = "dl"; dl.textContent = "+" + (now - prev).toLocaleString("vi-VN"); el.appendChild(dl); setTimeout(() => dl.remove(), 1500); }
+    LH.prevScore.set(p.id, now);
+    el.querySelector(".bar i").style.width = (p.total ? Math.round(((p.correct || 0) / p.total) * 100) : 0) + "%";
+    if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null);
+  });
+  for (const [id, el] of LH.cards) if (!seen.has(id)) { el.remove(); LH.cards.delete(id); }
+  if (!list.length) grid.innerHTML = `<div class="lh-empty">Chưa có người chơi.</div>`; else grid.querySelector(".lh-empty")?.remove();
+  for (const [id, el] of LH.cards) {
+    const a = first.get(id); if (!a) continue;
+    const b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    if (!dx && !dy) continue;
+    el.style.transition = "none"; el.style.transform = `translate(${dx}px,${dy}px)`;
+    requestAnimationFrame(() => { el.style.transition = "transform .6s cubic-bezier(.2,.9,.3,1)"; el.style.transform = ""; });
+  }
+}
+function lhFinal() {
+  const res = LH.doc.results || lhRanked().map((p, i) => ({ r: i + 1, name: p.name, cls: p.cls, score: p.score || 0, correct: p.correct || 0, total: p.total || 0, state: p.state }));
+  const pod = $("lhPodium"), rows = $("lhRows"); if (!pod || pod.dataset.n === String(res.length)) return;
+  pod.dataset.n = res.length; pod.innerHTML = ""; rows.innerHTML = "";
+  res.slice(0, 3).forEach((r, i) => {
+    const el = document.createElement("div"); el.className = "lh-pod p" + (i + 1);
+    el.innerHTML = `<div class="av"></div><b></b><div class="ps"></div><div class="blk">${i + 1}</div>`;
+    el.querySelector(".av").style.background = liveColor(r.name); el.querySelector(".av").textContent = liveInit(r.name);
+    el.querySelector("b").textContent = r.name; el.querySelector(".ps").textContent = (r.score || 0).toLocaleString("vi-VN") + " điểm";
+    pod.appendChild(el);
+  });
+  for (const r of res) {
+    const tr = document.createElement("tr");
+    [r.r, r.name, r.cls, (r.score || 0).toLocaleString("vi-VN"), `${r.correct}/${r.total}`, LIVE_STATE[r.state] || ""].forEach((v, k) => { const td = document.createElement("td"); td.textContent = v; if (k === 3 || k === 4) td.className = "n"; tr.appendChild(td); });
+    rows.appendChild(tr);
+  }
+  if (!res.length) rows.innerHTML = `<tr><td colspan="6">Không có người chơi.</td></tr>`;
+}
+$("liveOpen").addEventListener("click", liveCreate);
+$("liveResume").addEventListener("click", liveResume);
+$("lhHide").addEventListener("click", () => { if (!LH) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $("liveHost").hidden = true; document.body.style.overflow = ""; liveUpdateBox(); toast("Phòng " + LH.code + " vẫn đang chạy. Bấm Mở lại phòng để trình chiếu tiếp."); });
+$("lhFull").addEventListener("click", () => { const el = $("liveHost"); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.())?.catch?.(() => toast("Trình duyệt không cho toàn màn hình ở đây")); });
+$("lhMusic").addEventListener("click", () => { const on = $("lhMusic").textContent.endsWith("tắt"); $("lhMusic").textContent = on ? "Nhạc: bật" : "Nhạc: tắt"; if (on && LH) { if (!musicOn) music.toggle(); music.play(LH.doc.game); } else music.stop(true); });
+
+/* ---------- Học sinh: vào phòng, chờ, chơi, gửi điểm ---------- */
+var LP = null;
+function liveGrabHash() {
+  const m = location.hash.match(/^#vao=(\d{6})$/);
+  if (!m) return;
+  try { localStorage.setItem("gquiz-live-join", m[1]); } catch (e) {}
+  history.replaceState(null, "", location.pathname + location.search + "#game");
+  if (auth.id && auth.role !== "guest" && db) setTimeout(livePending, 0);
+}
+function livePending() {
+  let code = null; try { code = localStorage.getItem("gquiz-live-join"); localStorage.removeItem("gquiz-live-join"); } catch (e) {}
+  if (!code) { try { code = localStorage.getItem("gquiz-live-p:" + auth.id); } catch (e) {} if (code) liveJoin(code, true); return; }
+  liveJoin(code);
+}
+async function liveJoin(code, quiet) {
+  code = String(code || "").replace(/\D/g, "");
+  if (code.length !== 6) { if (!quiet) toast("Mã phòng gồm 6 chữ số"); return; }
+  if (!liveCanUse()) { if (!quiet) toast("Hãy đăng nhập GQUIZ để vào phòng thi đấu"); return; }
+  if (LP && LP.code === code) { liveWaitRender(); return; }
+  if (LP) liveLeave(true);
+  let d;
+  try { const s = await withTimeout(db.doc("live/" + code).get(), 10000); if (!s.exists) throw { code: "nf" }; d = s.data(); }
+  catch (e) { if (quiet) { try { localStorage.removeItem("gquiz-live-p:" + auth.id); } catch (er) {} return; } toast(e?.code === "nf" ? "Không tìm thấy phòng " + code + ". Kiểm tra lại mã." : "Chưa kết nối được phòng, thử lại"); return; }
+  if (!GAMES[d.game]) { if (!quiet) toast("Trò chơi của phòng này không còn trong GQUIZ"); return; }
+  if (d.status === "closed" || d.status === "end") { try { localStorage.removeItem("gquiz-live-p:" + auth.id); } catch (er) {} if (!quiet) toast("Phòng " + code + " đã kết thúc"); return; }
+  const pid = code + "__" + livePid();
+  let mine = null;
+  try { const s = await db.doc("livep/" + pid).get(); if (s.exists) mine = s.data(); } catch (e) {}
+  if (mine && ["done", "out", "quit"].includes(mine.state)) {
+    LP = { code, pid, doc: d, me: mine, final: true, base: null, unsub: null, timer: null, started: true };
+  } else {
+    const me = mine || { code, uid: auth.id, name: String(auth.name || "Bạn").slice(0, 40), cls: String((auth.profile && auth.profile.cls) || "").slice(0, 20), score: 0, correct: 0, total: 0, hearts: null, state: "join", joinedAt: Date.now(), at: Date.now() };
+    try { await db.doc("livep/" + pid).set(me); }
+    catch (e) {
+      if (!quiet) liveNotice(permErr(e) ? "Tài khoản của em chỉ có quyền xem nên chưa vào được phòng thi đấu. Nhờ thầy cô cấp quyền sử dụng cho tài khoản, hoặc dùng bản GQUIZ trên Firebase." : "Không vào được phòng, kiểm tra mạng rồi thử lại.");
+      return;
+    }
+    LP = { code, pid, doc: d, me, final: false, base: mine && mine.state === "play" ? { score: mine.score || 0, correct: mine.correct || 0, total: mine.total || 0 } : null, unsub: null, timer: null, started: false };
+  }
+  try { localStorage.setItem("gquiz-live-p:" + auth.id, code); } catch (e) {}
+  if (d.subject && d.subject !== curSubject) { curSubject = d.subject; try { localStorage.setItem("gquiz-subject", curSubject); } catch (e) {} if (typeof syncSubjectUi === "function") syncSubjectUi(); refreshAll(); }
+  $("subjModal").hidden = true;
+  location.hash = "game"; show("game");
+  if (G && !G.cfg.live) { stopGame(); $("gStage").hidden = true; }
+  ensureQs(d.qids || []).catch(() => {});
+  LP.unsub = db.doc("live/" + code).onSnapshot((s) => { if (!LP || LP.code !== code) return; if (!s.exists) { liveLeave(true); return; } LP.doc = s.data(); liveOnDoc(); }, () => {});
+  LP.timer = setInterval(liveTickP, 1000);
+  if (!quiet) sfx("ok");
+  liveWaitRender();
+}
+function liveNotice(msg) {
+  const w = $("liveWait"); $("gLobby").hidden = true; w.hidden = false;
+  w.innerHTML = `<h2>Chưa vào được phòng</h2><div class="lw-sub"></div><button class="btn">Quay lại</button>`;
+  w.querySelector(".lw-sub").textContent = msg;
+  w.querySelector("button").onclick = () => { w.hidden = true; $("gLobby").hidden = false; };
+}
+function liveLeave(silent) {
+  if (!LP) return;
+  if (!silent && !LP.final && LP.doc.status !== "lobby" && !confirm("Rời phòng bây giờ sẽ kết thúc lượt thi của em. Rời phòng?")) return;
+  const lp = LP;
+  if (!lp.final && !silent) db.doc("livep/" + lp.pid)[lp.doc.status === "lobby" ? "delete" : "update"](lp.doc.status === "lobby" ? undefined : { state: "quit", at: Date.now() }).catch(() => {});
+  lp.unsub && lp.unsub(); clearInterval(lp.timer);
+  LP = null;
+  try { localStorage.removeItem("gquiz-live-p:" + auth.id); } catch (e) {}
+  if (G && G.cfg.live) stopGame();
+  $("liveBar").hidden = true; $("liveWait").hidden = true; $("gStage").hidden = true; $("gLobby").hidden = false;
+  liveUpdateBox();
+}
+function liveRankText() {
+  const r = LP && LP.doc.rank && LP.doc.rank[LP.pid], n = LP && (LP.doc.n || 0);
+  return r ? `Hạng ${r}/${Math.max(n, r)}` : "";
+}
+function liveWaitRender() {
+  if (!LP) return;
+  const d = LP.doc, w = $("liveWait");
+  const playing = G && G.cfg.live && !LP.final;
+  $("liveBox").hidden = true;
+  if (playing) { w.hidden = true; return; }
+  $("gLobby").hidden = true;
+  if (!$("gStage").hidden && $("gOverlay").hidden === false && d.status === "play") { w.hidden = true; return; } // đang xem kết quả của mình
+  $("gStage").hidden = true; w.hidden = false;
+  const head = `<div class="lw-room">PHÒNG ${esc(LP.code)} · ${esc(GAMES[d.game] || d.game)} · ${esc(ROUNDS[d.round] ? ROUNDS[d.round].label : "")}</div>`;
+  const top = (d.top || []).map((t, i) => `<div class="${t[2] === LP.pid ? "me" : ""}"><span>${i + 1}. ${esc(t[0])}</span><span>${(+t[1] || 0).toLocaleString("vi-VN")}</span></div>`).join("");
+  if (d.status === "lobby") {
+    w.innerHTML = `${head}<h2>Xin chào ${esc(auth.name || "bạn")}!</h2><div class="lw-sub">Em đã vào phòng. Chờ thầy cô bắt đầu trận đấu nhé.</div><div class="lw-dots"><span></span><span></span><span></span></div><div class="lw-sub">${d.n ? `Đã có ${d.n} bạn trong phòng` : ""}</div><div class="lw-sub" style="font-size:14px">Trò chơi: <b>${esc(GAMES[d.game] || d.game)}</b>. Thời gian ${Math.round(d.dur / 60000)} phút. Ai nhiều điểm nhất sẽ thắng.</div><button class="btn" id="lwLeave">Rời phòng</button>`;
+  } else if (d.status === "play" && !LP.final) {
+    w.innerHTML = `${head}<h2>Chuẩn bị!</h2><div class="lw-count" id="lwCount">3</div><div class="lw-sub">Trận đấu sắp bắt đầu…</div>`;
+  } else if (d.status === "play") {
+    w.innerHTML = `${head}<h2>${LP.me.state === "quit" ? "Em đã rời trận" : LP.me.state === "out" ? "Em đã dừng cuộc chơi" : "Em đã hoàn thành!"}</h2><div class="lw-big">${(LP.me.score || 0).toLocaleString("vi-VN")}</div><div class="lw-sub">điểm · đúng ${LP.me.correct || 0}/${LP.me.total || 0} câu</div><div class="lw-sub"><b>${liveRankText()}</b> (đang cập nhật)</div><div class="lw-sub">Chờ các bạn khác hoàn thành…</div><div class="lw-top">${top}</div>`;
+  } else {
+    const r = d.rank && d.rank[LP.pid];
+    w.innerHTML = `${head}<h2>${r === 1 ? "Vô địch!" : "Kết thúc trận đấu"}</h2>${r ? `<div class="lw-big">Hạng ${r}</div><div class="lw-sub">trên ${Math.max(d.n || 0, r)} người chơi</div>` : ""}<div class="lw-sub">Điểm của em: <b>${(LP.me.score || 0).toLocaleString("vi-VN")}</b> · đúng ${LP.me.correct || 0}/${LP.me.total || 0} câu</div><div class="lw-top">${top}</div><button class="btn" id="lwLeave">Về Đấu trường</button>`;
+    if (r && r <= 3 && !LP.cheered) { LP.cheered = true; sfx("win"); liveConfetti(); }
+  }
+  const lb = $("lwLeave"); if (lb) lb.onclick = () => liveLeave(d.status === "end" || d.status === "closed");
+}
+function liveOnDoc() {
+  const d = LP.doc;
+  if (d.status === "closed") { const was = LP.final || d.results; liveLeave(true); toast(was ? "Phòng đã đóng" : "Thầy cô đã đóng phòng"); return; }
+  if (d.status === "play" && !LP.started && !LP.final) { LP.started = true; liveCountdown(); return; }
+  if (d.status === "end" && !LP.final) { liveFinish(null, "done"); return; }
+  if (d.status === "end") { if (G && G.cfg.live) { stopGame(); $("gOverlay").hidden = true; $("gStage").hidden = true; $("liveBar").hidden = true; } liveWaitRender(); return; }
+  const lr = $("liveRes"); if (lr) lr.textContent = `Thi đấu trực tiếp · phòng ${LP.code}. ${liveRankText() || "Đang tính hạng…"} Kết quả chung cuộc hiện khi thầy cô kết thúc trận.`;
+  if (G && G.cfg.live) liveBar(); else liveWaitRender();
+}
+function liveCountdown() {
+  liveWaitRender();
+  const startIn = Math.max(0, Math.min(5000, LP.doc.startAt - Date.now()));
+  let n = Math.max(1, Math.ceil(startIn / 1000));
+  const step = () => {
+    if (!LP || LP.final) return;
+    const el = $("lwCount");
+    if (n <= 0) { liveLaunch(); return; }
+    if (el) { el.textContent = n; el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
+    sfx("tick"); n--; setTimeout(step, 1000);
+  };
+  if (startIn <= 0) liveLaunch(); else step();
+}
+function livePool() {
+  const by = new Map(bank.map((q) => [q.id, q]));
+  for (const [id, q] of qExtra) if (q && !by.has(id)) by.set(id, q);
+  const pool = (LP.doc.qids || []).map((id) => by.get(id)).filter(Boolean);
+  pool.liveSeq = true;
+  return pool;
+}
+async function liveLaunch() {
+  if (!LP || LP.final) return;
+  let pool = livePool();
+  if (pool.length < (LP.doc.qids || []).length) { await ensureQs(LP.doc.qids || []).catch(() => {}); pool = livePool(); }
+  if (!pool.length) { liveNotice("Không tải được câu hỏi của phòng. Kiểm tra mạng rồi quét lại mã QR."); return; }
+  const d = LP.doc, name = String(auth.name || "Bạn").slice(0, 40);
+  $("liveWait").hidden = true; $("gLobby").hidden = true;
+  LP.lastSent = ""; LP.lastAt = 0;
+  launch({ game: d.game, round: d.round, name, pool, topic: d.topic || "", live: LP.code, vsAI: d.game === "tug", ai: "tb", teamA: name, teamB: "Đội Xanh", teams: d.game === "heist" ? [name] : null });
+  livePush(true);
+  liveBar();
+}
+function liveStats() {
+  const b = LP.base || { score: 0, correct: 0, total: 0 };
+  if (!G) return null;
+  const t0 = G.teams && G.teams[0];
+  const score = (typeof G.score === "number" ? G.score : t0 ? (t0.score ?? t0.money ?? 0) : 0);
+  const correct = (typeof G.correct === "number" ? G.correct : t0 ? t0.correct || 0 : 0);
+  return { score: Math.round(b.score + score), correct: b.correct + correct, total: b.total + (G.total || 0), hearts: Number.isFinite(G.hearts) ? G.hearts : null };
+}
+function livePush(force, extra) {
+  if (!LP) return;
+  const st = extra || liveStats(); if (!st) return;
+  const data = { ...st, state: st.state || "play", at: Date.now() };
+  const sig = JSON.stringify([data.score, data.correct, data.total, data.hearts, data.state]);
+  if (!force && (sig === LP.lastSent || Date.now() - LP.lastAt < 2500)) return;
+  LP.lastSent = sig; LP.lastAt = Date.now();
+  Object.assign(LP.me, data);
+  db.doc("livep/" + LP.pid).update(data).catch(() => {});
+}
+function liveBar() {
+  const bar = $("liveBar"); if (!LP || !G || !G.cfg.live) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const left = LP.doc.endAt - Date.now();
+  bar.innerHTML = `<span>Phòng ${esc(LP.code)} · ${esc(liveRankText() || "Thi đấu trực tiếp")}</span><span class="lb-time${left < 30000 ? " low" : ""}">${liveFmt(left)}</span>`;
+}
+function liveTickP() {
+  if (!LP) return;
+  if (G && G.cfg.live && !LP.final) {
+    livePush(false); liveBar();
+    if (LP.doc.status === "play" && Date.now() > LP.doc.endAt + 800) liveFinish(null, "done", true);
+  }
+}
+/* Kết thúc lượt của học sinh: hết mạng, về đích, hết giờ, hoặc giáo viên dừng trận */
+function liveFinish(r, state, timeUp) {
+  if (!LP || LP.final) return;
+  const st = liveStats() || { score: LP.me.score || 0, correct: LP.me.correct || 0, total: LP.me.total || 0, hearts: LP.me.hearts ?? null };
+  if (r && r.rec && typeof r.rec.score === "number") st.score = Math.round((LP.base ? LP.base.score : 0) + r.rec.score);
+  else if (r && typeof r.liveScore === "number") st.score = Math.round((LP.base ? LP.base.score : 0) + r.liveScore);
+  LP.final = true;
+  livePush(true, { ...st, state, final: true });
+  if (r) return; // màn kết quả của trò chơi vẫn hiện, thêm dòng hạng ở showResult
+  stopGame(); $("liveBar").hidden = true;
+  $("gStage").hidden = true;
+  if (timeUp) toast("Hết giờ!");
+  liveWaitRender();
+}
+function liveResultExtra(card) {
+  const box = document.createElement("div"); box.className = "live-res"; box.id = "liveRes";
+  box.textContent = `Thi đấu trực tiếp · phòng ${LP.code}. ${liveRankText() || "Đang tính hạng…"} Kết quả chung cuộc hiện khi thầy cô kết thúc trận.`;
+  card.querySelector(".res-rank").appendChild(box);
+  const btns = card.querySelector(".res-btns"); btns.innerHTML = "";
+  const b = document.createElement("button"); b.className = "btn primary"; b.textContent = "Xem bảng xếp hạng trực tiếp"; b.onclick = () => { stopGame(); $("gOverlay").hidden = true; $("gStage").hidden = true; liveWaitRender(); };
+  btns.appendChild(b);
+}
+// Thoát giữa trận: hỏi lại, ghi trạng thái "đã thoát"
+document.addEventListener("click", (e) => {
+  if (!e.target || e.target.id !== "gQuit" || !LP || !G || !G.cfg.live) return;
+  if (LP.final) { setTimeout(liveWaitRender, 0); return; }
+  if (!confirm("Thoát bây giờ sẽ kết thúc lượt thi của em trong phòng " + LP.code + ". Thoát?")) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  liveFinish(null, "quit");
+  e.stopImmediatePropagation(); e.preventDefault();
+}, true);
+$("liveJoinBtn").addEventListener("click", () => liveJoin($("liveCode").value));
+$("liveCode").addEventListener("keydown", (e) => { if (e.key === "Enter") liveJoin($("liveCode").value); });
+$("liveCode").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); });
+liveGrabHash(); window.addEventListener("hashchange", liveGrabHash);
 
 
 /* ================= ACCOUNTS: claude.ai sign-in + GQUIZ profile with role ================= */
@@ -6968,9 +7553,9 @@ function makeResultCode(rec) {
   const mins = Math.max(0, Math.floor(rec.createdAt / 60000) - CODE_EPOCH) & 0xFFFFFF;
   let v = 0n;
   const push = (bits, val) => { v = (v << BigInt(bits)) | BigInt(Math.max(0, Math.min(val, 2 ** bits - 1))); };
-  push(3, Math.max(0, GAME_KEYS.indexOf(rec.game))); push(2, Math.max(0, ROUND_KEYS.indexOf(rec.round))); push(1, rec.passed ? 1 : 0);
+  push(4, Math.max(0, GAME_KEYS.indexOf(rec.game))); push(2, Math.max(0, ROUND_KEYS.indexOf(rec.round))); push(1, rec.passed ? 1 : 0);
   push(14, rec.score); push(7, rec.correct); push(7, rec.total); push(24, mins);
-  const chk = fnv("v3:" + u + ":" + v.toString(36)) & 0xFFF;
+  const chk = fnv("v4:" + u + ":" + v.toString(36)) & 0xFFF;
   const body = ((v << 12n) | BigInt(chk)).toString(36).toUpperCase();
   return u + "-" + body.match(/.{1,4}/g).join("-");
 }
@@ -6980,12 +7565,13 @@ function parseResultCode(code) {
   const u = m[1], body = m[2].replace(/-/g, "");
   let n = 0n; for (const ch of body) { const d = parseInt(ch, 36); if (isNaN(d)) return null; n = n * 36n + BigInt(d); }
   const chk = Number(n & 0xFFFn); let v = n >> 12n;
-  const v3 = (fnv("v3:" + u + ":" + v.toString(36)) & 0xFFF) === chk;
+  const v4 = (fnv("v4:" + u + ":" + v.toString(36)) & 0xFFF) === chk;
+  const v3 = !v4 && (fnv("v3:" + u + ":" + v.toString(36)) & 0xFFF) === chk;
   const v2 = !v3 && (fnv("v2:" + u + ":" + v.toString(36)) & 0xFFF) === chk;
-  if (!v3 && !v2 && (fnv(u + ":" + v.toString(36)) & 0xFFF) !== chk) return null;
+  if (!v4 && !v3 && !v2 && (fnv(u + ":" + v.toString(36)) & 0xFFF) !== chk) return null;
   const pop = (bits) => { const x = Number(v & ((1n << BigInt(bits)) - 1n)); v >>= BigInt(bits); return x; };
-  const mins = pop(24), total = pop(7), correct = pop(7), score = pop(14), passed = pop(1), round = v3 || v2 ? pop(2) : pop(1), game = pop(v3 ? 3 : 2);
-  const roundKey = v3 || v2 ? ROUND_KEYS[round] : (round ? "chungket" : "loai");
+  const mins = pop(24), total = pop(7), correct = pop(7), score = pop(14), passed = pop(1), round = v4 || v3 || v2 ? pop(2) : pop(1), game = pop(v4 ? 4 : v3 ? 3 : 2);
+  const roundKey = v4 || v3 || v2 ? ROUND_KEYS[round] : (round ? "chungket" : "loai");
   if (!GAME_KEYS[game] || !roundKey) return null;
   return { u, game: GAME_KEYS[game], round: roundKey, passed: !!passed, score, correct, total, createdAt: (mins + CODE_EPOCH) * 60000, key: u + "_" + body };
 }
@@ -7739,7 +8325,7 @@ function enterApp() {
   auth.role = auth.canEdit && (!p || p.role !== "student") ? "teacher" : "student";
   auth.name = (p && p.name) || auth.acctName || "Bạn";
   applyRole(); authShow(null);
-  exSubscribe(); exRender(); refreshAll(); renderSrc(); codesSubscribe(); joinPending();
+  exSubscribe(); exRender(); refreshAll(); renderSrc(); codesSubscribe(); joinPending(); liveUpdateBox(); setTimeout(livePending, 300);
   if (isTeacher() && !$("rosterSchool").value) $("rosterSchool").value = mySchoolName();
   if (FB && p && p.schoolKey !== schKey(p.school)) { p.schoolKey = schKey(p.school); db.doc("profiles/" + auth.id).update({ schoolKey: p.schoolKey }).catch(() => {}); }
   if (isTeacher() && !profilesSub && db) {
