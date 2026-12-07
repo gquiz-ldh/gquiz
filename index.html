@@ -8325,7 +8325,9 @@ function lhTick() {
   if (d.status === "play") {
     const left = d.endAt - now; t.textContent = liveFmt(left); t.classList.toggle("low", left < 30000);
     const list = lhRanked(), active = list.filter((p) => p.state === "play" || p.state === "join");
-    if (!LH.ending && (left <= 0 || (list.length && !active.length && now - d.startAt > 8000))) { LH.ending = true; later0(() => liveEnd(), left <= 0 ? 1500 : 2500); }
+    // hết giờ hoặc mọi em đã xong: tự kết thúc (một lần; nếu lỗi mạng thì thử lại sau)
+    if (!LH.ending && !LH.autoEndAt && (left <= 0 || (list.length && !active.length && now - d.startAt > 8000))) { LH.autoEndAt = now; const code = LH.code; later0(() => { if (LH && LH.code === code) liveEnd().finally(() => { if (LH && LH.code === code && LH.doc.status === "play") LH.autoEndAt = 0; }); }, left <= 0 ? 1500 : 2500); }
+    const sb = $("lhStop"); if (sb) { sb.disabled = !!LH.ending; sb.textContent = LH.ending ? "Đang kết thúc trận…" : "Kết thúc trận ngay"; }
     // gửi hạng cho người chơi (thưa để tiết kiệm lượt đọc)
     if (now - LH.lastRankAt > 8000) lhSendRank(list);
   } else if (d.status === "lobby") { t.textContent = liveFmt(d.dur); t.classList.remove("low"); if (now - LH.lastRankAt > 8000 && LH.players.size !== d.n) lhSendRank(lhRanked()); }
@@ -8349,13 +8351,15 @@ async function liveStart() {
 }
 async function liveEnd() {
   if (!LH || LH.ending || LH.doc.status === "end" || LH.doc.status === "closed") return;
-  LH.ending = true;
+  const code = LH.code;
+  LH.ending = true; lhTick();
   const list = lhRanked();
   const results = list.slice(0, 200).map((p, i) => ({ r: i + 1, name: String(p.name || "").slice(0, 40), cls: String(p.cls || "").slice(0, 20), score: p.score || 0, correct: p.correct || 0, total: p.total || 0, state: p.state === "play" || p.state === "join" ? "done" : p.state || "" }));
   const rank = {}; list.forEach((p, i) => { rank[p.id] = i + 1; });
-  try { await db.doc("live/" + LH.code).update({ status: "end", endedAt: Date.now(), rank, top: list.slice(0, 5).map((p) => [String(p.name || "").slice(0, 30), p.score || 0, p.id]), n: list.length, results }); }
-  catch (e) { toast("Không lưu được kết quả, thử lại"); LH.ending = false; return; }
-  LH.doc.status = "end"; LH.doc.results = results; sfx("win"); later0(liveConfetti, 1600); lhRender();
+  try { await withTimeout(db.doc("live/" + code).update({ status: "end", endedAt: Date.now(), rank, top: list.slice(0, 5).map((p) => [String(p.name || "").slice(0, 30), p.score || 0, p.id]), n: list.length, results }), 15000); }
+  catch (e) { if (LH && LH.code === code) { LH.ending = false; lhTick(); } toast("Chưa kết thúc được trận (mạng chậm hoặc mất kết nối). Bấm Kết thúc trận ngay để thử lại."); return; }
+  if (!LH || LH.code !== code) return;
+  LH.ending = false; LH.doc.status = "end"; LH.doc.results = results; sfx("win"); later0(liveConfetti, 1600); lhRender();
 }
 async function liveClose() {
   if (!LH) return;
