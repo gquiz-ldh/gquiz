@@ -7651,7 +7651,7 @@ function bHostMembers(list) {
   // thao tác gửi qua cơ sở dữ liệu (khi không kết nối trực tiếp được)
   for (const m of list) if (Array.isArray(m.q)) {
     const last = BR.relayIn.get(m.uid) || 0;
-    for (const [seq, msg] of m.q) if (seq > last) { BR.relayIn.set(m.uid, seq); bHostMsg(m.uid, msg); }
+    for (const it of m.q) { const seq = Array.isArray(it) ? it[0] : it && it.n, msg = Array.isArray(it) ? it[1] : it && it.m; if (seq > last) { BR.relayIn.set(m.uid, seq); bHostMsg(m.uid, msg); } }
   }
   if (changed) bSaveSlots(slots); else bRoomUi();
 }
@@ -7740,7 +7740,7 @@ function bClientSend(msg) {
   if (!BR) return;
   if (BR.chOpen && BR.ch) { try { BR.ch.send(JSON.stringify(msg)); return; } catch (e) {} }
   // chuyển tiếp qua cơ sở dữ liệu: gộp thao tác, ghi tối đa ~4 lần/giây
-  bRelayQ.push([++bRelaySeq, msg]); if (bRelayQ.length > 12) bRelayQ = bRelayQ.slice(-12);
+  bRelayQ.push({ n: ++bRelaySeq, m: msg }); // đối tượng, không dùng mảng lồng (Firestore không lưu được) if (bRelayQ.length > 12) bRelayQ = bRelayQ.slice(-12);
   if (bRelayTimer) return;
   bRelayTimer = setTimeout(() => { bRelayTimer = null; if (!BR) return; db.doc("bombp/" + bPid(BR.code, auth.id)).update({ q: bRelayQ.slice(), at: Date.now() }).catch(() => {}); }, 120);
 }
@@ -8336,7 +8336,7 @@ function lhTick() {
 function later0(fn, ms) { setTimeout(fn, ms); }
 function lhSendRank(list) {
   const rank = {}; list.forEach((p, i) => { rank[p.id] = i + 1; });
-  const top = list.slice(0, 5).map((p) => [String(p.name || "").slice(0, 30), p.score || 0, p.id]);
+  const top = liveTop(list);
   const sig = JSON.stringify([rank, top]);
   LH.lastRankAt = Date.now();
   if (sig === LH.rankSent && list.length === LH.doc.n) return;
@@ -8349,6 +8349,8 @@ async function liveStart() {
   try { await db.doc("live/" + LH.code).update({ status: "play", startAt, endAt: startAt + LH.doc.dur }); LH.doc.status = "play"; LH.doc.startAt = startAt; LH.doc.endAt = startAt + LH.doc.dur; sfx("go"); lhRender(); }
   catch (e) { toast("Không bắt đầu được, kiểm tra mạng rồi thử lại"); }
 }
+// Firestore không lưu được mảng nằm trong mảng, nên mỗi dòng top là một đối tượng
+const liveTop = (list) => list.slice(0, 5).map((p) => ({ n: String(p.name || "").slice(0, 30), s: p.score || 0, id: p.id }));
 async function liveEnd() {
   if (!LH || LH.ending || LH.doc.status === "end" || LH.doc.status === "closed") return;
   const code = LH.code;
@@ -8356,7 +8358,7 @@ async function liveEnd() {
   const list = lhRanked();
   const results = list.slice(0, 200).map((p, i) => ({ r: i + 1, name: String(p.name || "").slice(0, 40), cls: String(p.cls || "").slice(0, 20), score: p.score || 0, correct: p.correct || 0, total: p.total || 0, state: p.state === "play" || p.state === "join" ? "done" : p.state || "" }));
   const rank = {}; list.forEach((p, i) => { rank[p.id] = i + 1; });
-  try { await withTimeout(db.doc("live/" + code).update({ status: "end", endedAt: Date.now(), rank, top: list.slice(0, 5).map((p) => [String(p.name || "").slice(0, 30), p.score || 0, p.id]), n: list.length, results }), 15000); }
+  try { await withTimeout(db.doc("live/" + code).update({ status: "end", endedAt: Date.now(), rank, top: liveTop(list), n: list.length, results }), 15000); }
   catch (e) { if (LH && LH.code === code) { LH.ending = false; lhTick(); } toast("Chưa kết thúc được trận (mạng chậm hoặc mất kết nối). Bấm Kết thúc trận ngay để thử lại."); return; }
   if (!LH || LH.code !== code) return;
   LH.ending = false; LH.doc.status = "end"; LH.doc.results = results; sfx("win"); later0(liveConfetti, 1600); lhRender();
@@ -8585,7 +8587,7 @@ function liveWaitRender() {
   if (!$("gStage").hidden && $("gOverlay").hidden === false && d.status === "play") { w.hidden = true; return; } // đang xem kết quả của mình
   $("gStage").hidden = true; w.hidden = false;
   const head = `<div class="lw-room">PHÒNG ${esc(LP.code)} · ${esc(GAMES[d.game] || d.game)} · ${esc(ROUNDS[d.round] ? ROUNDS[d.round].label : "")}</div>`;
-  const top = (d.top || []).map((t, i) => `<div class="${t[2] === LP.pid ? "me" : ""}"><span>${i + 1}. ${esc(t[0])}</span><span>${(+t[1] || 0).toLocaleString("vi-VN")}</span></div>`).join("");
+  const top = (d.top || []).map((t) => Array.isArray(t) ? { n: t[0], s: t[1], id: t[2] } : t || {}).map((t, i) => `<div class="${t.id === LP.pid ? "me" : ""}"><span>${i + 1}. ${esc(t.n || "")}</span><span>${(+t.s || 0).toLocaleString("vi-VN")}</span></div>`).join("");
   if (d.status === "lobby") {
     w.innerHTML = `${head}<h2>Xin chào ${esc(auth.name || "bạn")}!</h2><div class="lw-sub">Em đã vào phòng. Chờ thầy cô bắt đầu trận đấu nhé.</div><div class="lw-dots"><span></span><span></span><span></span></div><div class="lw-sub">${d.n ? `Đã có ${d.n} bạn trong phòng` : ""}</div><div class="lw-sub" style="font-size:14px">Trò chơi: <b>${esc(GAMES[d.game] || d.game)}</b>. Thời gian ${Math.round(d.dur / 60000)} phút. Ai nhiều điểm nhất sẽ thắng.</div><button class="btn" id="lwLeave">Rời phòng</button>`;
   } else if (d.status === "play" && !LP.final) {
