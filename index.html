@@ -849,9 +849,11 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .b-pad button.on { background: var(--accent); color: #fff; }
 .b-pad [data-d="up"] { grid-column: 2; grid-row: 1; } .b-pad [data-d="left"] { grid-column: 1; grid-row: 2; } .b-pad [data-d="right"] { grid-column: 3; grid-row: 2; } .b-pad [data-d="down"] { grid-column: 2; grid-row: 3; }
 .b-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1; max-width: 340px; }
+.b-sk kbd { display: inline-block; min-width: 1.35em; margin-right: 6px; padding: 0 4px; border-radius: 6px; background: rgba(255,255,255,.28); font: 800 13px var(--f-mono); line-height: 1.5; text-align: center; }
+@media (hover: none) and (pointer: coarse) { .b-sk kbd { display: none; } }
 .b-sk { display: grid; gap: 1px; padding: 8px 6px; border-radius: 14px; border: 0; font: 800 15px Nunito, sans-serif; color: #fff; cursor: pointer; touch-action: manipulation; user-select: none; }
 .b-sk small { font-size: 11px; font-weight: 700; opacity: .9; }
-.b-sk.bomb { background: #2f8cff; } .b-sk.shield { background: #12a8b8; } .b-sk.wall { background: #6b7bd6; } .b-sk.ask { background: #ff9f1c; } .b-sk.rev { background: #ff5a7a; grid-column: 1 / -1; }
+.b-sk.bomb { background: #2f8cff; } .b-sk.shield { background: #12a8b8; } .b-sk.wall { background: #6b7bd6; } .b-sk.ask { background: #ff9f1c; } .b-sk.wall { grid-column: 1 / -1; } .b-sk.rev { background: #ff5a7a; grid-column: 1 / -1; }
 .b-sk:disabled { opacity: .45; cursor: default; }
 .b-res { width: 100%; font-size: 14px; border-collapse: collapse; margin: 8px 0; } .b-res th, .b-res td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; } .b-res td.n, .b-res th.n { text-align: right; } .b-res tr.me td { font-weight: 800; color: var(--accent); }
 @media (max-width: 520px) { .b-pad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); } .b-keys { display: none; } .b-ctl { gap: 8px; } .b-sk { font-size: 14px; } }
@@ -1007,7 +1009,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <button class="gcard" type="button" data-game="moba" aria-pressed="false"><canvas id="thumbMoba" aria-hidden="true"></canvas><div class="gc-body"><h3>Đại chiến phá trụ <span class="chip">3D</span></h3><span class="hint">Đấu trường đường giữa: dẫn tướng cùng lính phá 2 trụ và nhà chính phe đỏ. Trả lời đúng để tung chiêu, 3 câu đúng liên tiếp mở chiêu cuối. Trả lời sai, tướng địch phản công trụ của bạn.</span></div></button>
           <button class="gcard" type="button" data-game="climb" aria-pressed="false"><canvas id="thumbClimb" aria-hidden="true"></canvas><div class="gc-body"><h3>Leo thang năng lượng</h3><span class="hint">Leo cầu thang lên đỉnh tháp. Mỗi bước đi tốn 1 năng lượng, mỗi cú nhảy tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng.</span></div></button>
           <button class="gcard" type="button" data-game="fish" aria-pressed="false"><canvas id="thumbFish" aria-hidden="true"></canvas><div class="gc-body"><h3>Câu cá năng lượng</h3><span class="hint">Chèo thuyền tới chỗ có cá và thả câu. Mỗi lần chèo tốn 1 năng lượng, mỗi lần thả câu tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng. Cá vàng quý được nhiều điểm.</span></div></button>
-          <button class="gcard" type="button" data-game="bomb" aria-pressed="false"><canvas id="thumbBomb" aria-hidden="true"></canvas><div class="gc-body"><h3>Đấu bom nước <span class="chip">Mới · 4 người</span></h3><span class="hint">Đặt bom nước, mở khiên, dựng chướng ngại trên bản đồ 10×10. Chơi với máy hoặc tạo phòng tối đa 4 người, đấu đơn hoặc đấu đôi. Trả lời câu hỏi để có thêm bom.</span></div></button>
+          <button class="gcard" type="button" data-game="bomb" aria-pressed="false"><canvas id="thumbBomb" aria-hidden="true"></canvas><div class="gc-body"><h3>Đấu bom nước <span class="chip">Mới · 4 người</span></h3><span class="hint">Đặt bom nước, mở khiên, dựng chướng ngại trên bản đồ 10×10. Chơi với máy hoặc tạo phòng tối đa 4 người, đấu đơn hoặc đấu đôi. Bom, khiên, chướng ngại không giới hạn, bị trọng thương thì trả lời câu hỏi để hồi sinh.</span></div></button>
         </div>
         <div class="label section-gap" style="margin-bottom:8px" id="gRoundsLabel">Vòng thi</div>
         <div class="rounds" id="gRounds">
@@ -1052,12 +1054,12 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <div class="notice warn section-gap" id="bOnlineNote" hidden>Đăng nhập để tạo phòng và chơi cùng bạn bè. Không cần mạng vẫn chơi được với máy.</div>
           <details class="b-rules section-gap"><summary>Luật chơi và phím bấm</summary>
             <ul>
-              <li>Di chuyển bằng <b>phím mũi tên</b> (điện thoại: nút điều hướng). <b>Dấu cách</b>: đặt bom · <b>X</b>: mở khiên · <b>V</b>: đặt chướng ngại phía trước · <b>Q</b>: trả lời câu hỏi · <b>R</b>: trả lời câu hỏi để hồi sinh khi bị trọng thương.</li>
+              <li>Di chuyển bằng <b>phím mũi tên</b> (điện thoại: nút điều hướng). Phím <b>Dấu cách</b> (hoặc <b>1</b>): đặt bom · <b>2</b>: mở khiên · <b>3</b>: đặt chướng ngại phía trước · <b>R</b> (hoặc Q): trả lời câu hỏi để hồi sinh khi bị trọng thương.</li>
               <li>Bom nước nổ sau 3 giây theo hình dấu cộng (1 ô mỗi hướng, vật phẩm tăng thêm 1 ô mỗi hướng). Dính nổ thì bị <b>trọng thương</b>.</li>
               <li>Khiên tồn tại 3 giây (hồi chiêu 8 giây). Bom nổ chạm khiên chỉ làm mất 10% máu tối đa; hết máu thì trọng thương.</li>
               <li>Chướng ngại chặn đường đi của mọi người và chặn trọn một lần nổ rồi vỡ (10% rơi vật phẩm). Thùng gỗ có sẵn vỡ ra 40% rơi vật phẩm.</li>
               <li>Bị trọng thương: có <b>20 giây</b> để trả lời câu hỏi, chỉ cần <b>đúng 1 câu</b> là hồi sinh ngay (đấu đôi: đồng đội chạm vào cũng cứu được). Hết 20 giây chưa đúng câu nào thì bị loại.</li>
-              <li>Bắt đầu với 3 bom, 3 chướng ngại. Trả lời đúng câu hỏi được thêm 2 bom và 1 chướng ngại. Trong lúc trả lời, trận vẫn tiếp diễn.</li>
+              <li><b>Bom và khiên không giới hạn.</b> Bom chỉ giới hạn số quả đặt cùng lúc (ban đầu 2, tăng bằng vật phẩm). Khiên mở được nhiều lần nhưng có <b>thời gian hồi chiêu 8 giây</b>. <b>Chướng ngại cũng không giới hạn</b>, hồi chiêu <b>10 giây</b> sau mỗi lần đặt.</li>
               <li>Vật phẩm: tăng phạm vi nổ, tăng tốc chạy, thêm số bom đặt cùng lúc, thuốc hồi máu.</li>
               <li>Hết đối thủ thì thắng. Các đội cuối cùng bị loại cùng lúc thì hoà.</li>
               <li>Cứ mỗi 1 phút, một đợt <b>mưa bom nước</b> (8 giây) tự động rơi xuống, nhắm gần người chơi; đợt sau dày hơn đợt trước. Hết 6 phút mà còn nhiều đội: hoà.</li>
@@ -1092,14 +1094,14 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <div class="b-ctl">
           <div class="b-pad" id="bPad"><button type="button" data-d="up" aria-label="Lên">▲</button><button type="button" data-d="left" aria-label="Trái">◀</button><button type="button" data-d="right" aria-label="Phải">▶</button><button type="button" data-d="down" aria-label="Xuống">▼</button></div>
           <div class="b-skills">
-            <button type="button" class="b-sk bomb" id="bBomb">Đặt bom<small></small></button>
-            <button type="button" class="b-sk shield" id="bShield">Mở khiên<small></small></button>
-            <button type="button" class="b-sk wall" id="bWall">Chướng ngại<small></small></button>
-            <button type="button" class="b-sk ask" id="bAsk">Câu hỏi<small></small></button>
+            <button type="button" class="b-sk bomb" id="bBomb"><span><kbd>1</kbd>Đặt bom</span><small></small></button>
+            <button type="button" class="b-sk shield" id="bShield"><span><kbd>2</kbd>Mở khiên</span><small></small></button>
+            <button type="button" class="b-sk wall" id="bWall"><span><kbd>3</kbd>Chướng ngại</span><small></small></button>
+            <button type="button" class="b-sk ask" id="bAsk" hidden>Câu hỏi<small></small></button>
             <button type="button" class="b-sk rev" id="bRevive" hidden>Trả lời để hồi sinh<small></small></button>
           </div>
         </div>
-        <div class="hint b-keys">Phím: mũi tên di chuyển · Dấu cách đặt bom · X khiên · V chướng ngại · Q câu hỏi · R trả lời để hồi sinh</div>
+        <div class="hint b-keys">Phím: mũi tên di chuyển · Dấu cách/1 đặt bom · 2 khiên · 3 chướng ngại · R trả lời để hồi sinh (khi trọng thương)</div>
       </div>
       <div id="gStage" hidden>
         <div class="live-bar" id="liveBar" hidden></div>
@@ -6849,7 +6851,7 @@ function askConfirm(text, okLabel, cancelLabel) {
    Máy chủ phòng chạy toàn bộ trận (người tạo phòng), các máy khác gửi thao tác và nhận hình ảnh trận.
    Kết nối: WebRTC trực tiếp giữa các máy (báo hiệu qua cơ sở dữ liệu); không được thì chuyển tiếp qua cơ sở dữ liệu.
    bomb/{mã}: phòng · bombp/{mã}__{uid}: người xin vào phòng (+ thao tác khi chuyển tiếp) · bombsig/{mã}__{uid}: báo hiệu WebRTC */
-const BB = { N: 10, FUSE: 3000, SHIELD: 3000, SHIELD_CD: 8000, DOWN: 20000, MAXHP: 100, LIMIT: 360000, RAIN: 60000, WAVE: 8000, BOMBS: 3, WALLS: 3, CAP: 2, RANGE: 1, SPEED: 3.2, CELL: 60 };
+const BB = { N: 10, FUSE: 3000, SHIELD: 3000, SHIELD_CD: 8000, WALL_CD: 10000, DOWN: 20000, MAXHP: 100, LIMIT: 360000, RAIN: 60000, WAVE: 8000, BOMBS: 3, WALLS: 3, CAP: 2, RANGE: 1, SPEED: 3.2, CELL: 60 };
 const B_ITEMS = {
   r: { name: "Tăng phạm vi nổ", short: "Phạm vi", col: "#3aa8ff" },
   s: { name: "Tăng tốc chạy", short: "Tốc độ", col: "#ffb020" },
@@ -6875,7 +6877,7 @@ function bNewSim(slots, mode, seed) {
     else sp = order[i];
     return { id: s.id, name: String(s.name || "Người chơi").slice(0, 24), bot: !!s.bot, team: mode === "duo" ? (s.team || 0) : i, slot: i,
       x: sp[0], y: sp[1], cx: sp[0], cy: sp[1], tx: null, ty: null, dir: "down", moving: false, in: null,
-      hp: BB.MAXHP, st: "ok", downAt: 0, shieldUntil: 0, shieldCd: 0, invuln: 0,
+      hp: BB.MAXHP, st: "ok", downAt: 0, shieldUntil: 0, shieldCd: 0, wallCd: 0, invuln: 0,
       inv: { bomb: BB.BOMBS, wall: BB.WALLS, rev: 0 }, cap: BB.CAP, range: BB.RANGE, speed: BB.SPEED,
       stats: { bombs: 0, downs: 0, walls: 0, items: 0, rescues: 0 }, ai: s.bot ? { next: 0, path: null, lvl: s.lvl || 1, gift: 0 } : null };
   });
@@ -6901,13 +6903,13 @@ function bAct(S, p, a) {
   // trọng thương: trả lời đúng 1 câu trong 20 giây thì hồi sinh ngay
   if (a === "reward" && p.st === "down") { p.stats.selfRev = (p.stats.selfRev || 0) + 1; bRevive(S, p, null); return; }
   if (a === "reward" && p.st === "dead") return;
-  if (a === "reward") { p.inv.bomb = Math.min(30, p.inv.bomb + 2); p.inv.wall = Math.min(20, p.inv.wall + 1); bEv(S, "reward", p.cx, p.cy, { p: p.id }); return; }
+  if (a === "reward") return; // bom và khiên không giới hạn: câu hỏi chỉ dùng để hồi sinh
   if (p.st !== "ok") return;
   const cx = Math.round(p.x), cy = Math.round(p.y);
   if (a === "bomb") {
-    if (p.inv.bomb <= 0 || S.bombs.filter((b) => b.owner === p.id).length >= p.cap || bBombAt(S, cx, cy)) return;
+    if (S.bombs.filter((b) => b.owner === p.id).length >= p.cap || bBombAt(S, cx, cy)) return;
     const g = S.grid[bIdx(cx, cy)]; if (g === "#" || g === "w") return;
-    p.inv.bomb--; p.stats.bombs++;
+    p.stats.bombs++; // bom không giới hạn, chỉ giới hạn số bom đặt cùng lúc
     S.bombs.push({ id: ++S.bid, x: cx, y: cy, owner: p.id, t: BB.FUSE, r: p.range });
     if (p.cx !== cx || p.cy !== cy) { p.cx = cx; p.cy = cy; }
     bEv(S, "place", cx, cy);
@@ -6915,12 +6917,12 @@ function bAct(S, p, a) {
     if (now < p.shieldCd) return;
     p.shieldUntil = now + BB.SHIELD; p.shieldCd = now + BB.SHIELD_CD; bEv(S, "shield", cx, cy, { p: p.id });
   } else if (a === "wall") {
-    if (p.inv.wall <= 0) return;
+    if (now < p.wallCd) return; // chướng ngại không giới hạn, hồi chiêu 10 giây
     const [dx, dy] = B_DIRS[p.dir], x = cx + dx, y = cy + dy;
     if (!bIn(x, y) || S.grid[bIdx(x, y)] !== "." || bBombAt(S, x, y)) return;
     if (S.players.some((o) => o.st !== "dead" && Math.round(o.x) === x && Math.round(o.y) === y)) return;
     if (S.players.some((o) => o.st !== "dead" && o.tx === x && o.ty === y)) return;
-    p.inv.wall--; p.stats.walls++; S.grid[bIdx(x, y)] = "w"; bEv(S, "wall", x, y);
+    p.wallCd = now + BB.WALL_CD; p.stats.walls++; S.grid[bIdx(x, y)] = "w"; bEv(S, "wall", x, y);
   }
 }
 function bRevive(S, p, by) {
@@ -7063,7 +7065,6 @@ function bBfs(S, p, sx, sy, goal, T, maxD = 30, strict = false) {
 }
 function bBot(S, p) {
   const ai = p.ai, now = S.t;
-  if (now >= ai.gift) { ai.gift = now + 12000; if (ai.next) { p.inv.bomb = Math.min(30, p.inv.bomb + 2); if (Math.random() < 0.5) p.inv.wall = Math.min(20, p.inv.wall + 1); } }
   if (p.st === "down") { // máy "trả lời câu hỏi": đúng khoảng 50% số lần, mất 3–17 giây
     if (ai.revFor !== p.downAt) { ai.revFor = p.downAt; ai.revAt = Math.random() < 0.5 ? p.downAt + 3000 + Math.random() * 14000 : Infinity; }
     if (now >= ai.revAt) { ai.revAt = Infinity; bRevive(S, p, null); }
@@ -7125,7 +7126,7 @@ function bBot(S, p) {
 /* Ảnh trận gửi cho các máy (gọn) */
 function bSnap(S) {
   return { g: S.grid.join(""), t: Math.round(S.t), o: S.over ? 1 : 0, res: S.result,
-    p: S.players.map((p) => [p.id, Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100, p.dir, p.hp, p.st, p.st === "down" ? Math.max(0, BB.DOWN - (S.t - p.downAt)) : 0, Math.max(0, p.shieldUntil - S.t), Math.max(0, p.shieldCd - S.t), p.inv.bomb, p.inv.wall, p.inv.rev, p.cap, p.range, p.speed, p.moving ? 1 : 0, p.invuln > S.t ? 1 : 0, S.bombs.filter((b) => b.owner === p.id).length]),
+    p: S.players.map((p) => [p.id, Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100, p.dir, p.hp, p.st, p.st === "down" ? Math.max(0, BB.DOWN - (S.t - p.downAt)) : 0, Math.max(0, p.shieldUntil - S.t), Math.max(0, p.shieldCd - S.t), p.inv.bomb, p.inv.wall, Math.max(0, (p.wallCd || 0) - S.t), p.cap, p.range, p.speed, p.moving ? 1 : 0, p.invuln > S.t ? 1 : 0, S.bombs.filter((b) => b.owner === p.id).length]),
     b: S.bombs.map((b) => [b.id, b.x, b.y, Math.round(b.t), b.r]),
     f: S.flames.map((f) => [f.cells, f.broke, Math.round(f.t), f.max]),
     e: S.ev.slice(-12) };
@@ -7152,7 +7153,7 @@ function bLobbyUi() {
   $("bOnlineNote").hidden = online;
   document.querySelectorAll("#bModes .rcard").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === bSelMode)));
   const n = uniqPool(gamePool()).length;
-  $("bQNote").textContent = n ? `${n} câu hỏi để kiếm thêm bom và chướng ngại.` : "Chưa có câu hỏi phù hợp: vẫn chơi được nhưng không kiếm thêm bom bằng câu hỏi.";
+  $("bQNote").textContent = n ? `${n} câu hỏi dùng để hồi sinh khi bị trọng thương.` : "Chưa có câu hỏi phù hợp: vẫn chơi được nhưng không hồi sinh bằng câu hỏi được.";
 }
 document.querySelectorAll("#bModes .rcard").forEach((b) => b.addEventListener("click", () => { bSelMode = b.dataset.mode; bLobbyUi(); }));
 
@@ -7205,7 +7206,6 @@ function bOnEvent(e, s) {
   else if (e.type === "revive") { sfx("ok"); bPop(e.x, e.y, "Hồi sinh!", "#22c37a"); }
   else if (e.type === "block") { sfx("coin"); bPop(e.x, e.y, "-10% máu", "#ffb020"); }
   else if (e.type === "item") { if (e.p === me) { sfx("coin"); bToastMini("+ " + B_ITEMS[e.k].name); } bPop(e.x, e.y, B_ITEMS[e.k].short, B_ITEMS[e.k].col); }
-  else if (e.type === "reward" && e.p === me) { bToastMini("+2 bom, +1 chướng ngại"); }
   else if (e.type === "wall") sfx("step");
   else if (e.type === "rain" && BM.rainSaid !== (e.w || 1)) { BM.rainSaid = e.w || 1; bToastMini(`Mưa bom nước! (đợt ${e.w || 1})`); sfx("bad"); }
 }
@@ -7341,15 +7341,15 @@ function bHud(s) {
   else { tEl.textContent = `Mưa bom sau ${fmt((wv + 1) * BB.RAIN - s.t)} · còn ${fmt(Math.max(0, BB.LIMIT - s.t))}`; tEl.classList.remove("rain"); }
   const mine = s.p.find((p) => p[0] === me);
   if (!mine) { $("bInv").innerHTML = `<span class="b-inv-note">Bạn đang xem trận.</span>`; return; }
-  const [, , , , hp, st, downLeft, shield, shieldCd, bomb, wall, rev, cap, range, speed, , , active] = mine;
-  $("bInv").innerHTML = `<span title="Số bom còn">💧 Bom <b>${bomb}</b></span><span title="Chướng ngại còn">🧊 Chướng ngại <b>${wall}</b></span><span title="Bom đặt cùng lúc">Cùng lúc <b>${active}/${cap}</b></span><span title="Phạm vi nổ">Phạm vi <b>${range}</b></span><span title="Tốc độ">Tốc độ <b>${speed.toFixed(1)}</b></span>`;
+  const [, , , , hp, st, downLeft, shield, shieldCd, bomb, wall, wallCd, cap, range, speed, , , active] = mine;
+  $("bInv").innerHTML = `<span title="Bom không giới hạn">💧 Bom <b>∞</b></span><span title="Chướng ngại không giới hạn">🧊 Chướng ngại <b>∞</b></span><span title="Bom đặt cùng lúc">Cùng lúc <b>${active}/${cap}</b></span><span title="Phạm vi nổ">Phạm vi <b>${range}</b></span><span title="Tốc độ">Tốc độ <b>${speed.toFixed(1)}</b></span>`;
   const sb = $("bShield");
   sb.disabled = st !== "ok" || shieldCd > 0; sb.querySelector("small").textContent = shield > 0 ? `${(shield / 1000).toFixed(1)}s` : shieldCd > 0 ? `chờ ${Math.ceil(shieldCd / 1000)}s` : "3 giây";
-  $("bBomb").disabled = st !== "ok" || bomb <= 0 || active >= cap; $("bBomb").querySelector("small").textContent = `còn ${bomb}`;
-  $("bWall").disabled = st !== "ok" || wall <= 0; $("bWall").querySelector("small").textContent = `còn ${wall}`;
+  $("bBomb").disabled = st !== "ok" || active >= cap; $("bBomb").querySelector("small").textContent = active >= cap ? `đã đặt ${active}/${cap}` : "không giới hạn";
+  $("bWall").disabled = st !== "ok" || wallCd > 0; $("bWall").querySelector("small").textContent = wallCd > 0 ? `chờ ${Math.ceil(wallCd / 1000)}s` : "sẵn sàng";
   const rb = $("bRevive"), secs = Math.ceil(downLeft / 1000); rb.hidden = st !== "down"; rb.disabled = !BM.next || Date.now() < BM.qLock; rb.querySelector("small").textContent = !BM.next ? "chưa có câu hỏi" : `đúng 1 câu · còn ${secs}s`;
   // vừa bị trọng thương: mở ngay câu hỏi hồi sinh; hồi sinh xong hoặc bị loại thì thôi
-  if (st === "down" && BM.myDown !== "down") { BM.qLock = 0; BM.revQ = true; bAsk(); }
+  if (st === "down" && BM.myDown !== "down") { BM.qLock = 0; BM.revQ = true; BM.myDown = st; bAsk(); }
   else if (st !== "down" && BM.myDown === "down") { BM.revQ = false; if (st === "dead") { $("bQ").hidden = true; BM.q = null; } }
   BM.myDown = st;
   if (st === "down") { const h = document.querySelector("#bQ .bq-head span"); if (h) h.textContent = `Hồi sinh: trả lời đúng 1 câu · còn ${secs} giây`; }
@@ -7372,10 +7372,10 @@ document.addEventListener("keydown", (e) => {
   if (d) { e.preventDefault(); if (!BM.keys.includes(d)) BM.keys.push(d); bSetDir(bKeyDir()); return; }
   if (typing) return;
   if (BM.q && BM.q.ui && !BM.q.ui.done && BM.q.ui.key(e.key)) { e.preventDefault(); return; }
-  if (e.key === " " || e.code === "Space") { e.preventDefault(); bSend({ t: "act", a: "bomb" }); }
-  else if (e.key === "x" || e.key === "X") bSend({ t: "act", a: "shield" });
-  else if (e.key === "v" || e.key === "V") bSend({ t: "act", a: "wall" });
-  else if (e.key === "q" || e.key === "Q") bAsk();
+  // phím kỹ năng: Dấu cách hoặc 1 đặt bom · 2 mở khiên · 3 đặt chướng ngại (cả hàng số và bàn phím số)
+  const sk = { Space: "bomb", Digit1: "bomb", Numpad1: "bomb", Digit2: "shield", Numpad2: "shield", Digit3: "wall", Numpad3: "wall" }[e.code] || { " ": "bomb", 1: "bomb", 2: "shield", 3: "wall" }[e.key];
+  if (sk) { e.preventDefault(); if (!e.repeat) bSend({ t: "act", a: sk }); }
+  else if ((e.key === "q" || e.key === "Q") && BM.myDown === "down") bAsk();
   else if (e.key === "r" || e.key === "R") bAsk();
 });
 document.addEventListener("keyup", (e) => { const d = B_KEYMAP[e.key]; if (!d || !BM) return; BM.keys = BM.keys.filter((k) => k !== d); bSetDir(bKeyDir()); });
@@ -7400,7 +7400,8 @@ function bUpdQBtn() {
   b.querySelector("small").textContent = !BM.next ? "chưa có câu hỏi" : left > 0 ? `chờ ${left}s` : BM.myDown === "down" ? "để hồi sinh" : "+2 bom +1 chướng ngại";
 }
 function bAsk() {
-  if (!BM || BM.over || !BM.next || Date.now() < BM.qLock) return;
+  if (!BM || BM.myDown !== "down") return; // chỉ trả lời câu hỏi khi bị trọng thương (để hồi sinh)
+  if (BM.over || !BM.next || Date.now() < BM.qLock) return;
   if (BM.q && !BM.q.ui.done) { $("bQ").hidden = false; return; }
   const q = BM.next(); if (!q) return;
   const order = qType(q) === "mc" ? choiceOrder(q) : null, box = $("bQ");
@@ -7437,7 +7438,7 @@ function bShowEnd(s) {
   const ov = $("bOver"); ov.hidden = false;
   const rows = (BM.finalMeta || BM.meta || []).map((m) => { const st = m.stats || {}; return `<tr${m.id === me ? ' class="me"' : ""}><td>${esc(m.name)}${m.bot ? " (máy)" : ""}</td><td>${BM.mode === "duo" ? B_TEAMNAME[m.team] : ""}</td><td class="n">${st.downs ?? "–"}</td><td class="n">${st.bombs ?? "–"}</td><td class="n">${st.items ?? "–"}</td><td class="n">${st.rescues ?? "–"}</td></tr>`; }).join("");
   ov.innerHTML = `<div class="result-card"><div class="res-badge ${win ? "win" : "lose"}">${win ? "★" : res.team === null ? "=" : "!"}</div><h2></h2>
-    <div class="res-lines"><div>Bạn trả lời đúng ${BM.qCorrect}/${BM.qTotal} câu hỏi</div></div>
+    <div class="res-lines"><div>${BM.qTotal ? `Câu hỏi hồi sinh: đúng ${BM.qCorrect}/${BM.qTotal} câu` : "Bạn không bị trọng thương lần nào cần trả lời câu hỏi"}</div></div>
     <div class="table-wrap"><table class="b-res"><thead><tr><th>Người chơi</th><th>${BM.mode === "duo" ? "Đội" : ""}</th><th class="n">Hạ gục</th><th class="n">Bom</th><th class="n">Vật phẩm</th><th class="n">Cứu</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="row res-btns" id="bEndBtns"></div></div>`;
   ov.querySelector("h2").textContent = title;
