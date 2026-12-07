@@ -808,6 +808,84 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .lh-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
 .lh-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 61; }
 @media (max-width: 760px) { .lh-lobby { grid-template-columns: 1fr; } .lh-top { padding: 10px 14px; } .lh-body { padding: 14px 16px; } .lh-stats .lh-mini { margin-left: 0; } .lh-podium { gap: 8px; } .lh-pod .blk { font-size: 30px; } .lh-pod.p1 .blk { height: 150px; } .lh-pod.p2 .blk { height: 110px; } .lh-pod.p3 .blk { height: 80px; } }
+/* ---- Đấu bom nước ---- */
+.b-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.b-joinrow { display: inline-flex; gap: 6px; }
+#bCode { width: 7.5em; font: 700 18px var(--f-mono); letter-spacing: .14em; text-align: center; }
+.b-rules ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+.b-room { display: grid; gap: 8px; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.b-room-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.b-code { font: 800 40px/1.1 var(--f-mono); letter-spacing: .14em; color: var(--accent); }
+.b-pub { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; font-size: 14px; }
+.b-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 8px; }
+.b-slot { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper); }
+.b-slot > div { flex: 1; min-width: 0; } .b-slot b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .b-slot small { color: var(--muted); }
+.b-slot.empty { border-style: dashed; opacity: .8; } .b-slot.me { border-color: var(--accent); }
+.b-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--line); flex: none; }
+.b-wrap { display: grid; gap: 8px; justify-items: center; }
+.b-wrap:fullscreen { background: var(--paper); padding: 12px; overflow: auto; align-content: start; }
+.b-top { width: 100%; max-width: 640px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.b-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; flex: 1; min-width: 0; }
+.bp { display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; align-items: center; padding: 4px 8px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 12px; min-width: 0; }
+.bp i { width: 12px; height: 12px; border-radius: 50%; grid-row: span 2; }
+.bp b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.bp-hp { display: block; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 2px; } .bp-hp span { display: block; height: 100%; background: #3ed17a; transition: width .3s; }
+.bp small { grid-column: 2; color: var(--muted); }
+.bp.me { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); } .bp.down { background: var(--bad-soft); } .bp.dead { opacity: .5; }
+.b-topr { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; align-items: center; min-width: 0; max-width: 100%; } .b-time { font: 800 14px var(--f-mono); color: var(--accent); } .b-time.rain { color: var(--bad); }
+.b-board { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(42,35,80,.18); touch-action: none; }
+.b-board canvas { width: 100%; height: 100%; display: block; }
+.b-msg { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(20,16,50,.75); color: #fff; font-weight: 800; font-size: 14px; opacity: 0; pointer-events: none; white-space: nowrap; }
+.b-msg.show { animation: bMsg 1.6s ease-out; } @keyframes bMsg { 0% { opacity: 0; transform: translate(-50%, 8px); } 15%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+.b-q { position: absolute; left: 8px; right: 8px; top: 8px; max-height: 64%; overflow: auto; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--card) 94%, transparent); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.b-q .gp-q { font-size: 16px; margin: 6px 0; } .b-q .gp-opts { gap: 6px; }
+.bq-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-weight: 800; font-size: 13px; color: var(--accent); }
+.b-down { width: 100%; max-width: 640px; padding: 8px 12px; border-radius: 12px; background: var(--bad-soft); color: var(--bad); font-weight: 800; text-align: center; }
+.b-inv { width: 100%; max-width: 640px; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 13px; color: var(--muted); }
+.b-inv b { color: var(--ink); font-size: 15px; }
+.b-ctl { width: 100%; max-width: 640px; display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.b-pad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 4px; flex: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+.b-pad button { border: 0; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 20px; font-weight: 800; touch-action: none; cursor: pointer; }
+.b-pad button.on { background: var(--accent); color: #fff; }
+.b-pad [data-d="up"] { grid-column: 2; grid-row: 1; } .b-pad [data-d="left"] { grid-column: 1; grid-row: 2; } .b-pad [data-d="right"] { grid-column: 3; grid-row: 2; } .b-pad [data-d="down"] { grid-column: 2; grid-row: 3; }
+.b-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1; max-width: 340px; }
+.b-sk { display: grid; gap: 1px; padding: 8px 6px; border-radius: 14px; border: 0; font: 800 15px Nunito, sans-serif; color: #fff; cursor: pointer; touch-action: manipulation; user-select: none; }
+.b-sk small { font-size: 11px; font-weight: 700; opacity: .9; }
+.b-sk.bomb { background: #2f8cff; } .b-sk.shield { background: #12a8b8; } .b-sk.wall { background: #6b7bd6; } .b-sk.ask { background: #ff9f1c; } .b-sk.rev { background: #ff5a7a; grid-column: 1 / -1; }
+.b-sk:disabled { opacity: .45; cursor: default; }
+.b-res { width: 100%; font-size: 14px; border-collapse: collapse; margin: 8px 0; } .b-res th, .b-res td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; } .b-res td.n, .b-res th.n { text-align: right; } .b-res tr.me td { font-weight: 800; color: var(--accent); }
+@media (max-width: 520px) { .b-pad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); } .b-keys { display: none; } .b-ctl { gap: 8px; } .b-sk { font-size: 14px; } }
+.cfm { position: fixed; inset: 0; z-index: 200; background: rgba(8,12,24,.62); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.cfm-box { background: var(--card, #fff); color: var(--ink, #1b2333); border-radius: 18px; padding: 22px 20px 16px; width: min(420px, 100%); box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+.cfm-t { margin: 0 0 18px; font-size: 1.05rem; line-height: 1.45; font-weight: 600; }
+.cfm-row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.cfm-row button { border: 0; border-radius: 12px; padding: 11px 18px; font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; }
+.cfm-no { background: rgba(127,127,127,.18); color: inherit; }
+.cfm-ok { background: #e5484d; color: #fff; }
+.lh-tvnote { text-align: center; opacity: .75; font-size: 14px; margin: -4px 0 10px; }
+.lh-grid.tv { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.lh-grid.tv .lh-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; cursor: pointer; transition: box-shadow .2s; }
+.lh-grid.tv .lh-card:hover, .lh-grid.tv .lh-card:focus-visible { box-shadow: 0 0 0 3px #7cc4ff; outline: none; }
+.lh-card .scr, .lh-focus .scr { position: relative; aspect-ratio: 16 / 9; background: #0b0e26; overflow: hidden; }
+.scr video, .scr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; background: #0b0e26; }
+.scr[data-m="v"] video, .scr[data-m="i"] img { display: block; }
+.scr .ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #c9cdf0; font-size: 13px; }
+.scr[data-m="v"] .ph, .scr[data-m="i"] .ph { display: none; }
+.scr .ph .av { width: 54px; height: 54px; font-size: 22px; }
+.lh-grid.tv .lh-card .rk { position: absolute; top: 6px; left: 6px; width: auto; min-width: 1.7em; padding: 0 6px; border-radius: 10px; background: rgba(0,0,0,.6); font-size: 18px; line-height: 1.5; }
+.lh-grid.tv .lh-card .sc { position: absolute; top: 6px; right: 6px; padding: 2px 10px; border-radius: 10px; background: rgba(0,0,0,.6); font: 800 18px var(--f-display); }
+.scr .live { position: absolute; bottom: 6px; right: 6px; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 6px; border-radius: 6px; background: #e5484d; color: #fff; display: none; }
+.scr[data-m="v"] .live { display: block; }
+.lh-grid.tv .lh-card .inf { display: flex; align-items: center; gap: 10px; padding: 10px 12px 12px; min-width: 0; }
+.lh-grid.tv .lh-card .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; }
+.lh-grid.tv .lh-card .dl { top: 40px; right: 10px; }
+.lh-focus { position: fixed; inset: 0; z-index: 80; background: rgba(5,7,20,.86); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.lf-box { width: min(1100px, 100%, calc((100vh - 140px) * 16 / 9)); border-radius: 18px; overflow: hidden; background: #161a3d; border: 1px solid rgba(255,255,255,.15); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.lf-info { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: #fff; }
+.lf-info .rk { font: 800 26px var(--f-display); color: #ffd84a; }
+.lf-info .nm { flex: 1; min-width: 0; } .lf-info .nm b { display: block; font-size: 20px; } .lf-info .nm small { opacity: .8; }
+.lf-info .sc { font: 800 26px var(--f-display); }
+.lf-info .av { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-weight: 800; color: #fff; }
 </style>
 
 <div class="wrap">
@@ -929,8 +1007,9 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <button class="gcard" type="button" data-game="moba" aria-pressed="false"><canvas id="thumbMoba" aria-hidden="true"></canvas><div class="gc-body"><h3>Đại chiến phá trụ <span class="chip">3D</span></h3><span class="hint">Đấu trường đường giữa: dẫn tướng cùng lính phá 2 trụ và nhà chính phe đỏ. Trả lời đúng để tung chiêu, 3 câu đúng liên tiếp mở chiêu cuối. Trả lời sai, tướng địch phản công trụ của bạn.</span></div></button>
           <button class="gcard" type="button" data-game="climb" aria-pressed="false"><canvas id="thumbClimb" aria-hidden="true"></canvas><div class="gc-body"><h3>Leo thang năng lượng</h3><span class="hint">Leo cầu thang lên đỉnh tháp. Mỗi bước đi tốn 1 năng lượng, mỗi cú nhảy tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng.</span></div></button>
           <button class="gcard" type="button" data-game="fish" aria-pressed="false"><canvas id="thumbFish" aria-hidden="true"></canvas><div class="gc-body"><h3>Câu cá năng lượng</h3><span class="hint">Chèo thuyền tới chỗ có cá và thả câu. Mỗi lần chèo tốn 1 năng lượng, mỗi lần thả câu tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng. Cá vàng quý được nhiều điểm.</span></div></button>
+          <button class="gcard" type="button" data-game="bomb" aria-pressed="false"><canvas id="thumbBomb" aria-hidden="true"></canvas><div class="gc-body"><h3>Đấu bom nước <span class="chip">Mới · 4 người</span></h3><span class="hint">Đặt bom nước, mở khiên, dựng chướng ngại trên bản đồ 10×10. Chơi với máy hoặc tạo phòng tối đa 4 người, đấu đơn hoặc đấu đôi. Trả lời câu hỏi để có thêm bom.</span></div></button>
         </div>
-        <div class="label section-gap" style="margin-bottom:8px">Vòng thi</div>
+        <div class="label section-gap" style="margin-bottom:8px" id="gRoundsLabel">Vòng thi</div>
         <div class="rounds" id="gRounds">
           <button class="rcard" type="button" data-round="luyen" aria-pressed="true"><span class="rstep">Bước 1</span><b>Tự luyện</b><span class="hint">Không giới hạn mạng và thời gian, xem lời giải sau mỗi câu. Đúng từ 50% để mở vòng loại.</span><span class="rstate"></span></button>
           <button class="rcard" type="button" data-round="loai" aria-pressed="false"><span class="rstep">Bước 2</span><b>Vòng loại</b><span class="hint">3 mạng, 45 giây mỗi câu. Đúng từ 60% và về đích để vào bán kết.</span><span class="rstate"></span></button>
@@ -958,7 +1037,35 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <div class="field"><label class="label" for="gHeistTeams">Số đội</label><select id="gHeistTeams"><option value="1">Chơi một mình</option><option value="2" selected>2 đội</option><option value="3">3 đội</option><option value="4">4 đội</option></select></div>
           <div class="field" id="gHeistNames" style="grid-column:span 2;min-width:0"><span class="label">Tên các đội</span><div class="row heist-names"><input id="gH0" type="text" maxlength="24" value="Đội Đỏ" aria-label="Tên đội 1"><input id="gH1" type="text" maxlength="24" value="Đội Xanh" aria-label="Tên đội 2"><input id="gH2" type="text" maxlength="24" value="Đội Lá" aria-label="Tên đội 3"><input id="gH3" type="text" maxlength="24" value="Đội Tím" aria-label="Tên đội 4"></div><span class="hint">Các đội chơi lần lượt trên cùng một máy. Đội đang có lượt chọn két rồi trả lời.</span></div>
         </div>
-        <div class="row section-gap"><button class="btn primary" id="gStart">Vào trận</button><span class="stat" id="gInfo"></span></div>
+        <div id="bLobby" class="b-lobby section-gap" hidden>
+          <div class="label" style="margin-bottom:8px">Kiểu đấu</div>
+          <div class="rounds" id="bModes">
+            <button class="rcard" type="button" data-mode="solo" aria-pressed="true"><span class="rstep">2–4 người</span><b>Đấu đơn</b><span class="hint">Mỗi người một phe. Người cuối cùng còn trụ lại thắng.</span></button>
+            <button class="rcard" type="button" data-mode="duo" aria-pressed="false"><span class="rstep">2 đấu 2</span><b>Đấu đôi</b><span class="hint">Hai đội, mỗi đội 2 người. Chạm vào đồng đội đang trọng thương để cứu.</span></button>
+          </div>
+          <div class="b-actions section-gap">
+            <button class="btn primary" id="bBots">Chơi với máy</button>
+            <button class="btn" id="bRandom">Ghép phòng ngẫu nhiên</button>
+            <button class="btn" id="bCreate">Tạo phòng</button>
+            <span class="b-joinrow"><input id="bCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng đấu bom" autocomplete="off"><button class="btn" id="bJoinBtn">Vào phòng</button></span>
+          </div>
+          <div class="notice warn section-gap" id="bOnlineNote" hidden>Đăng nhập để tạo phòng và chơi cùng bạn bè. Không cần mạng vẫn chơi được với máy.</div>
+          <details class="b-rules section-gap"><summary>Luật chơi và phím bấm</summary>
+            <ul>
+              <li>Di chuyển bằng <b>phím mũi tên</b> (điện thoại: nút điều hướng). <b>Dấu cách</b>: đặt bom · <b>X</b>: mở khiên · <b>V</b>: đặt chướng ngại phía trước · <b>Q</b>: trả lời câu hỏi · <b>R</b>: trả lời câu hỏi để hồi sinh khi bị trọng thương.</li>
+              <li>Bom nước nổ sau 3 giây theo hình dấu cộng (1 ô mỗi hướng, vật phẩm tăng thêm 1 ô mỗi hướng). Dính nổ thì bị <b>trọng thương</b>.</li>
+              <li>Khiên tồn tại 3 giây (hồi chiêu 8 giây). Bom nổ chạm khiên chỉ làm mất 10% máu tối đa; hết máu thì trọng thương.</li>
+              <li>Chướng ngại chặn đường đi của mọi người và chặn trọn một lần nổ rồi vỡ (10% rơi vật phẩm). Thùng gỗ có sẵn vỡ ra 40% rơi vật phẩm.</li>
+              <li>Bị trọng thương: có <b>20 giây</b> để trả lời câu hỏi, chỉ cần <b>đúng 1 câu</b> là hồi sinh ngay (đấu đôi: đồng đội chạm vào cũng cứu được). Hết 20 giây chưa đúng câu nào thì bị loại.</li>
+              <li>Bắt đầu với 3 bom, 3 chướng ngại. Trả lời đúng câu hỏi được thêm 2 bom và 1 chướng ngại. Trong lúc trả lời, trận vẫn tiếp diễn.</li>
+              <li>Vật phẩm: tăng phạm vi nổ, tăng tốc chạy, thêm số bom đặt cùng lúc, thuốc hồi máu.</li>
+              <li>Hết đối thủ thì thắng. Các đội cuối cùng bị loại cùng lúc thì hoà.</li>
+              <li>Cứ mỗi 1 phút, một đợt <b>mưa bom nước</b> (8 giây) tự động rơi xuống, nhắm gần người chơi; đợt sau dày hơn đợt trước. Hết 6 phút mà còn nhiều đội: hoà.</li>
+            </ul>
+          </details>
+          <div class="hint section-gap" id="bQNote"></div>
+        </div>
+        <div class="row section-gap" id="gStartRow"><button class="btn primary" id="gStart">Vào trận</button><span class="stat" id="gInfo"></span></div>
         <div id="gEmpty" class="notice warn section-gap" hidden>Chưa có câu hỏi phù hợp. Đổi chủ đề, lớp, hoặc thêm câu hỏi trong mục Thêm bằng Claude và Nhập từ tệp.</div>
         <div id="liveBox" class="live-box section-gap" hidden>
           <div class="live-join" id="liveJoinWrap">
@@ -976,6 +1083,24 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         </div>
       </div>
       <div id="liveWait" class="live-wait" hidden></div>
+      <div id="bRoom" class="b-room" hidden></div>
+      <div id="bWrap" class="b-wrap" hidden>
+        <div class="b-top"><div class="b-players" id="bPlayers"></div><div class="b-topr"><span class="b-time" id="bTime"></span><button class="pill" id="bFull">Toàn màn hình</button><button class="pill" id="bQuit">Thoát</button></div></div>
+        <div class="b-board"><canvas id="bCanvas" aria-label="Bản đồ đấu bom nước"></canvas><div class="b-msg" id="bMsg"></div><div class="b-q" id="bQ" hidden></div><div class="overlay" id="bOver" hidden></div></div>
+        <div class="b-down" id="bDownNote" hidden></div>
+        <div class="b-inv" id="bInv"></div>
+        <div class="b-ctl">
+          <div class="b-pad" id="bPad"><button type="button" data-d="up" aria-label="Lên">▲</button><button type="button" data-d="left" aria-label="Trái">◀</button><button type="button" data-d="right" aria-label="Phải">▶</button><button type="button" data-d="down" aria-label="Xuống">▼</button></div>
+          <div class="b-skills">
+            <button type="button" class="b-sk bomb" id="bBomb">Đặt bom<small></small></button>
+            <button type="button" class="b-sk shield" id="bShield">Mở khiên<small></small></button>
+            <button type="button" class="b-sk wall" id="bWall">Chướng ngại<small></small></button>
+            <button type="button" class="b-sk ask" id="bAsk">Câu hỏi<small></small></button>
+            <button type="button" class="b-sk rev" id="bRevive" hidden>Trả lời để hồi sinh<small></small></button>
+          </div>
+        </div>
+        <div class="hint b-keys">Phím: mũi tên di chuyển · Dấu cách đặt bom · X khiên · V chướng ngại · Q câu hỏi · R trả lời để hồi sinh</div>
+      </div>
       <div id="gStage" hidden>
         <div class="live-bar" id="liveBar" hidden></div>
         <div class="stage"><canvas id="gCanvas" aria-label="Màn chơi"></canvas><canvas id="g3d" aria-label="Màn chơi 3D" hidden></canvas><div class="g3d-labels" id="g3dLabels"></div><div class="hud" id="gHud"></div><div class="overlay" id="gOverlay" hidden></div></div>
@@ -4605,6 +4730,7 @@ function thumb(canvas, kind) {
   if (kind === "hunt") { const s = HuntScene("loai", 3); s.hero.x = 380; s.cam = 0; s.obs[0].x = 640; s.t = 1; s.draw(c, 1); drawChest(c, 870, 0.6, 1); }
   else if (kind === "heist") { const s = HeistScene([{ name: "Đội Đỏ", color: HEIST_COLORS[0], money: 1500 }, { name: "Đội Xanh", color: HEIST_COLORS[1], money: 900 }, { name: "Đội Lá", color: HEIST_COLORS[2], money: 600 }], false); s.teams.forEach((t) => t.shown = t.money); s.t = 1; s.draw(c, 1); }
   else if (kind === "climb") { const s = ClimbScene("loai", climbLevel(30, 77)); let i = 0; while (i < 6) { const tg = climbTarget(s.tiles, i, "step"); i = tg.to ?? climbTarget(s.tiles, i, "jump").to; } const p = s.posOf(i); s.hero.i = i; s.hero.x = p.x; s.hero.y = p.y; s.camX = Math.max(0, p.x - 380); s.camY = Math.min(0, p.y - 340); s.energy = s.eDisp = 13; s.t = 1; s.draw(c, 1); }
+  else if (kind === "bomb") bThumb(c);
   else if (kind === "fish") { const s = FishScene("luyen"); s.boat.x = s.boat.tx = s.laneX(3); s.fish[0].x = s.laneX(3) + 10; s.fish[0].y = 330; s.energy = s.eDisp = 11; s.t = 1; s.draw(c, 1); }
   else { const s = TugScene(5, ["Đội Đỏ", "Đội Xanh"]); s.pos = s.vis = -1; s.t = 1; s.draw(c, 1); }
   parts = [];
@@ -5746,7 +5872,7 @@ document.querySelectorAll("#gRounds .rcard").forEach((b) => b.addEventListener("
 ["gName", "gTugMode", "gTopic", "gGrade", "gHeistTeams"].forEach((id) => $(id).addEventListener("input", updateLobby));
 function gamePool() { const t = $("gTopic").value, g = $("gGrade").value, sg = studentGrade(); return playVis().filter((b) => (!t || b.topic === t) && (sg ? gradeOk(b, sg) : (!g || b.grade === g))); }
 function updateLobby() {
-  scBoard("lobby", selGame, selRound);
+  if (selGame !== "bomb") scBoard("lobby", selGame, selRound);
   const sg = studentGrade();
   fillSelect($("gTopic"), topicsFor(sg), sg ? "Tất cả chủ đề lớp " + sg : "Tất cả chủ đề");
   if (sg) lockGrade($("gGrade"), sg); else { lockGrade($("gGrade"), ""); fillSelect($("gGrade"), playGrades(), "Tất cả các lớp", (g) => "Lớp " + g); }
@@ -5781,8 +5907,9 @@ function updateLobby() {
   const n = uniqPool(gamePool()).length, need = roundNeed(selGame, selRound);
   const fresh = RANKED.includes(selRound) ? (() => { const o = otherRoundKeys(selRound); return uniqPool(gamePool()).filter((q) => !o.has(qKey(q))).length; })() : n;
   $("gInfo").textContent = `${n} câu hỏi phù hợp` + (usingCommon() ? " trong ngân hàng chung" : "") + (n && need && fresh < need ? (RANKED.includes(selRound) && fresh < n ? ` · còn ${fresh} câu chưa gặp ở vòng khác, vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ` : ` · vòng này cần khoảng ${need} câu nên có thể gặp lại câu cũ`) : "");
-  $("gEmpty").hidden = n > 0; $("gStart").disabled = n === 0;
+  $("gEmpty").hidden = n > 0 || selGame === "bomb"; $("gStart").disabled = n === 0;
   if (typeof liveUpdateBox === "function") liveUpdateBox();
+  if (typeof bLobbyUi === "function") bLobbyUi();
 }
 
 /* ---- question queue ---- */
@@ -5818,6 +5945,7 @@ let G = null, qTimer = null;
 
 /* ---- background music: a small procedural chiptune band, one song per game ---- */
 const MUSIC_STYLES = {
+  bomb: { bpm: 138, root: 64, scale: "major", prog: [0, 3, 4, 5], lead: "square", bass: "triangle", style: "drive" },
   hunt: { bpm: 116, root: 60, scale: "major", prog: [0, 5, 3, 4], lead: "triangle", bass: "triangle", style: "adventure" },
   tug: { bpm: 132, root: 62, scale: "major", prog: [0, 3, 4, 0], lead: "square", bass: "square", style: "march" },
   heist: { bpm: 104, root: 57, scale: "minor", prog: [0, 0, 5, 4], lead: "triangle", bass: "triangle", style: "sneak" },
@@ -6695,6 +6823,902 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("visibilitychange", () => { lastT = 0; });
 
 
+/* ================= HỘP XÁC NHẬN TRONG TRANG (thay confirm() — bị chặn trong khung nhúng) */
+function askConfirm(text, okLabel, cancelLabel) {
+  return new Promise((resolve) => {
+    const host = document.fullscreenElement || document.body;
+    const wrap = document.createElement("div");
+    wrap.className = "cfm"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true");
+    wrap.innerHTML = '<div class="cfm-box"><p class="cfm-t"></p><div class="cfm-row"><button type="button" class="cfm-no"></button><button type="button" class="cfm-ok"></button></div></div>';
+    wrap.querySelector(".cfm-t").textContent = text;
+    wrap.querySelector(".cfm-ok").textContent = okLabel || "Đồng ý";
+    wrap.querySelector(".cfm-no").textContent = cancelLabel || "Hủy";
+    let done = false;
+    const fin = (v) => { if (done) return; done = true; document.removeEventListener("keydown", onKey, true); wrap.remove(); resolve(v); };
+    const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fin(false); } else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); fin(true); } else e.stopPropagation(); };
+    wrap.addEventListener("click", (e) => { if (e.target === wrap) fin(false); });
+    wrap.querySelector(".cfm-ok").onclick = () => fin(true);
+    wrap.querySelector(".cfm-no").onclick = () => fin(false);
+    document.addEventListener("keydown", onKey, true);
+    host.appendChild(wrap);
+    setTimeout(() => wrap.querySelector(".cfm-ok").focus(), 30);
+  });
+}
+
+/* ================= ĐẤU BOM NƯỚC: nhiều người chơi, bản đồ 10×10 =================
+   Máy chủ phòng chạy toàn bộ trận (người tạo phòng), các máy khác gửi thao tác và nhận hình ảnh trận.
+   Kết nối: WebRTC trực tiếp giữa các máy (báo hiệu qua cơ sở dữ liệu); không được thì chuyển tiếp qua cơ sở dữ liệu.
+   bomb/{mã}: phòng · bombp/{mã}__{uid}: người xin vào phòng (+ thao tác khi chuyển tiếp) · bombsig/{mã}__{uid}: báo hiệu WebRTC */
+const BB = { N: 10, FUSE: 3000, SHIELD: 3000, SHIELD_CD: 8000, DOWN: 20000, MAXHP: 100, LIMIT: 360000, RAIN: 60000, WAVE: 8000, BOMBS: 3, WALLS: 3, CAP: 2, RANGE: 1, SPEED: 3.2, CELL: 60 };
+const B_ITEMS = {
+  r: { name: "Tăng phạm vi nổ", short: "Phạm vi", col: "#3aa8ff" },
+  s: { name: "Tăng tốc chạy", short: "Tốc độ", col: "#ffb020" },
+  c: { name: "Thêm bom đặt cùng lúc", short: "Số bom", col: "#7b5cff" },
+  h: { name: "Thuốc hồi máu", short: "Hồi máu", col: "#22c37a" },
+};
+const B_TEAMCOL = ["#ff5a5f", "#3a8dff", "#22b573", "#a05cff"], B_DUOCOL = ["#ff6a3d", "#2f8cff"];
+const B_TEAMNAME = ["Đội Đỏ", "Đội Xanh"];
+const B_DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const B_SPAWN = [[0, 0], [9, 9], [9, 0], [0, 9]];
+function bRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const bIdx = (x, y) => y * BB.N + x, bIn = (x, y) => x >= 0 && y >= 0 && x < BB.N && y < BB.N;
+
+/* ---------- Mô phỏng trận (chỉ chạy trên máy chủ phòng) ---------- */
+function bNewSim(slots, mode, seed) {
+  const rnd = bRng(seed), grid = Array(BB.N * BB.N).fill(".");
+  // vị trí xuất phát: đấu đôi thì đồng đội cùng phía trên / dưới
+  const order = mode === "duo" ? [[0, 0], [9, 0], [0, 9], [9, 9]] : B_SPAWN;
+  const used = [0, 0];
+  const players = slots.map((s, i) => {
+    let sp;
+    if (mode === "duo") { const t = s.team || 0; sp = order[t * 2 + used[t]++] || order[i]; }
+    else sp = order[i];
+    return { id: s.id, name: String(s.name || "Người chơi").slice(0, 24), bot: !!s.bot, team: mode === "duo" ? (s.team || 0) : i, slot: i,
+      x: sp[0], y: sp[1], cx: sp[0], cy: sp[1], tx: null, ty: null, dir: "down", moving: false, in: null,
+      hp: BB.MAXHP, st: "ok", downAt: 0, shieldUntil: 0, shieldCd: 0, invuln: 0,
+      inv: { bomb: BB.BOMBS, wall: BB.WALLS, rev: 0 }, cap: BB.CAP, range: BB.RANGE, speed: BB.SPEED,
+      stats: { bombs: 0, downs: 0, walls: 0, items: 0, rescues: 0 }, ai: s.bot ? { next: 0, path: null, lvl: s.lvl || 1, gift: 0 } : null };
+  });
+  const safe = new Set();
+  for (const p of players) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) { const x = p.x + dx, y = p.y + dy; if (bIn(x, y)) safe.add(bIdx(x, y)); }
+  for (let i = 0; i < grid.length; i++) if (!safe.has(i) && rnd() < 0.5) grid[i] = "#";
+  return { grid, players, bombs: [], flames: [], ev: [], t: 0, seed, rnd, mode, over: false, result: null, bid: 0, evId: 0 };
+}
+function bWaveLen(w) { return Math.min(BB.RAIN, BB.WAVE + (w - 1) * 7000); } // đợt 1: 8 giây, mỗi đợt sau dài thêm 7 giây
+function bEv(S, type, x, y, extra) { S.ev.push({ id: ++S.evId, type, x, y, ...extra }); if (S.ev.length > 30) S.ev.shift(); }
+function bBombAt(S, x, y) { return S.bombs.find((b) => b.x === x && b.y === y); }
+function bPassable(S, p, x, y) {
+  if (!bIn(x, y)) return false;
+  const g = S.grid[bIdx(x, y)];
+  if (g === "#" || g === "w") return false;
+  const b = bBombAt(S, x, y);
+  if (b && !(b.x === p.cx && b.y === p.cy)) return false;
+  return true;
+}
+function bAct(S, p, a) {
+  if (!p || S.over) return;
+  const now = S.t;
+  // trọng thương: trả lời đúng 1 câu trong 20 giây thì hồi sinh ngay
+  if (a === "reward" && p.st === "down") { p.stats.selfRev = (p.stats.selfRev || 0) + 1; bRevive(S, p, null); return; }
+  if (a === "reward" && p.st === "dead") return;
+  if (a === "reward") { p.inv.bomb = Math.min(30, p.inv.bomb + 2); p.inv.wall = Math.min(20, p.inv.wall + 1); bEv(S, "reward", p.cx, p.cy, { p: p.id }); return; }
+  if (p.st !== "ok") return;
+  const cx = Math.round(p.x), cy = Math.round(p.y);
+  if (a === "bomb") {
+    if (p.inv.bomb <= 0 || S.bombs.filter((b) => b.owner === p.id).length >= p.cap || bBombAt(S, cx, cy)) return;
+    const g = S.grid[bIdx(cx, cy)]; if (g === "#" || g === "w") return;
+    p.inv.bomb--; p.stats.bombs++;
+    S.bombs.push({ id: ++S.bid, x: cx, y: cy, owner: p.id, t: BB.FUSE, r: p.range });
+    if (p.cx !== cx || p.cy !== cy) { p.cx = cx; p.cy = cy; }
+    bEv(S, "place", cx, cy);
+  } else if (a === "shield") {
+    if (now < p.shieldCd) return;
+    p.shieldUntil = now + BB.SHIELD; p.shieldCd = now + BB.SHIELD_CD; bEv(S, "shield", cx, cy, { p: p.id });
+  } else if (a === "wall") {
+    if (p.inv.wall <= 0) return;
+    const [dx, dy] = B_DIRS[p.dir], x = cx + dx, y = cy + dy;
+    if (!bIn(x, y) || S.grid[bIdx(x, y)] !== "." || bBombAt(S, x, y)) return;
+    if (S.players.some((o) => o.st !== "dead" && Math.round(o.x) === x && Math.round(o.y) === y)) return;
+    if (S.players.some((o) => o.st !== "dead" && o.tx === x && o.ty === y)) return;
+    p.inv.wall--; p.stats.walls++; S.grid[bIdx(x, y)] = "w"; bEv(S, "wall", x, y);
+  }
+}
+function bRevive(S, p, by) {
+  p.st = "ok"; p.hp = Math.round(BB.MAXHP * 0.5); p.invuln = S.t + 2000; p.downAt = 0;
+  if (by) by.stats.rescues++;
+  bEv(S, "revive", p.cx, p.cy, { p: p.id });
+}
+function bDown(S, p, owner) {
+  p.st = "down"; p.hp = 0; p.downAt = S.t; p.tx = p.ty = null; p.moving = false; p.x = p.cx = Math.round(p.x); p.y = p.cy = Math.round(p.y);
+  const o = S.players.find((q) => q.id === owner); if (o && o.team !== p.team) o.stats.downs++;
+  bEv(S, "down", p.cx, p.cy, { p: p.id });
+}
+function bExplode(S, b) {
+  S.bombs = S.bombs.filter((x) => x !== b);
+  const cells = [[b.x, b.y]], broke = [];
+  for (const [dx, dy] of Object.values(B_DIRS)) {
+    for (let k = 1; k <= b.r; k++) {
+      const x = b.x + dx * k, y = b.y + dy * k;
+      if (!bIn(x, y)) break;
+      const i = bIdx(x, y), g = S.grid[i];
+      if (g === "#" || g === "w") {
+        // chướng ngại chặn trọn vụ nổ rồi vỡ; 40% (đặt sẵn) hoặc 10% (người chơi đặt) rơi ra vật phẩm
+        const chance = g === "#" ? 0.4 : 0.1;
+        S.grid[i] = S.rnd() < chance ? "rsch"[Math.floor(S.rnd() * 4)] : ".";
+        broke.push([x, y]); break;
+      }
+      cells.push([x, y]);
+      const other = bBombAt(S, x, y); if (other) other.t = Math.min(other.t, 60);
+    }
+  }
+  S.flames.push({ cells, broke, t: 600, max: 600 });
+  bEv(S, "boom", b.x, b.y);
+  const hit = new Set(cells.map(([x, y]) => bIdx(x, y)));
+  for (const p of S.players) {
+    if (p.st !== "ok" || S.t < p.invuln) continue;
+    if (!hit.has(bIdx(Math.round(p.x), Math.round(p.y)))) continue;
+    if (S.t < p.shieldUntil) {
+      p.hp = Math.max(0, p.hp - Math.round(BB.MAXHP * 0.1)); bEv(S, "block", p.cx, p.cy, { p: p.id });
+      if (p.hp <= 0) bDown(S, p, b.owner);
+    } else bDown(S, p, b.owner);
+  }
+}
+function bStep(S, dt) {
+  if (S.over) return;
+  S.t += dt;
+  for (const b of S.bombs.slice()) { b.t -= dt; }
+  // cứ mỗi 1 phút: một đợt mưa bom nước (8 giây), đợt sau dày hơn đợt trước
+  const wave = Math.floor(S.t / BB.RAIN), inWave = wave >= 1 && S.t - wave * BB.RAIN < bWaveLen(wave);
+  if (inWave && S.t >= (S.rainNext || 0)) {
+    S.rainNext = S.t + Math.max(260, 1300 - wave * 210);
+    const alive = S.players.filter((p) => p.st === "ok"), aim = alive.length && S.rnd() < Math.min(0.9, 0.55 + wave * 0.07) ? alive[Math.floor(S.rnd() * alive.length)] : null;
+    const free = []; for (let i = 0; i < S.grid.length; i++) { const x = i % BB.N, y = Math.floor(i / BB.N); if (S.grid[i] === "." && !bBombAt(S, x, y) && (!aim || Math.abs(x - aim.cx) + Math.abs(y - aim.cy) <= 2)) free.push(i); }
+    if (free.length) { const i = free[Math.floor(S.rnd() * free.length)]; S.bombs.push({ id: ++S.bid, x: i % BB.N, y: Math.floor(i / BB.N), owner: "rain", t: BB.FUSE, r: 2 }); bEv(S, "rain", i % BB.N, Math.floor(i / BB.N), { w: wave }); }
+  }
+  let guard = 0;
+  while (guard++ < 40) { const b = S.bombs.find((x) => x.t <= 0); if (!b) break; bExplode(S, b); }
+  S.flames.forEach((f) => { f.t -= dt; }); S.flames = S.flames.filter((f) => f.t > 0);
+  for (const p of S.players) {
+    if (p.ai) bBot(S, p);
+    if (p.st === "down") {
+      if (S.t - p.downAt >= BB.DOWN) { p.st = "dead"; bEv(S, "dead", p.cx, p.cy, { p: p.id }); continue; }
+      const mate = S.players.find((o) => o !== p && o.team === p.team && o.st === "ok" && Math.abs(o.x - p.x) + Math.abs(o.y - p.y) < 0.75);
+      if (mate) bRevive(S, p, mate);
+      continue;
+    }
+    if (p.st !== "ok") continue;
+    // di chuyển theo ô
+    if (p.tx === null && p.in) {
+      p.dir = p.in;
+      const [dx, dy] = B_DIRS[p.in], nx = p.cx + dx, ny = p.cy + dy;
+      if (bPassable(S, p, nx, ny)) { p.tx = nx; p.ty = ny; }
+    }
+    if (p.tx !== null) {
+      const step = p.speed * dt / 1000, ddx = p.tx - p.x, ddy = p.ty - p.y, d = Math.abs(ddx) + Math.abs(ddy);
+      if (d <= step) {
+        p.x = p.tx; p.y = p.ty; p.cx = p.tx; p.cy = p.ty; p.tx = p.ty = null;
+        if (p.ai) { p.in = null; p.ai.next = Math.min(p.ai.next, S.t); }   // máy: tới ô mới thì tính lại đường đi
+        const left = step - d;
+        if (p.in && left > 0) { const [dx, dy] = B_DIRS[p.in]; p.dir = p.in; if (bPassable(S, p, p.cx + dx, p.cy + dy)) { p.tx = p.cx + dx; p.ty = p.cy + dy; p.x += dx * Math.min(left, 1); p.y += dy * Math.min(left, 1); } }
+      } else { p.x += Math.sign(ddx) * step; p.y += Math.sign(ddy) * step; }
+      // ô phía trước bị chặn giữa chừng (vừa có chướng ngại): quay lại
+      if (p.tx !== null && (S.grid[bIdx(p.tx, p.ty)] === "#" || S.grid[bIdx(p.tx, p.ty)] === "w")) { p.tx = p.cx; p.ty = p.cy; }
+    }
+    p.moving = p.tx !== null;
+    // nhặt vật phẩm
+    const i = bIdx(Math.round(p.x), Math.round(p.y)), g = S.grid[i];
+    if (B_ITEMS[g]) {
+      S.grid[i] = "."; p.stats.items++;
+      if (g === "r") p.range = Math.min(6, p.range + 1);
+      else if (g === "s") p.speed = Math.min(5.6, +(p.speed + 0.6).toFixed(1));
+      else if (g === "c") p.cap = Math.min(6, p.cap + 1);
+      else if (g === "h") p.hp = Math.min(BB.MAXHP, p.hp + 30);
+      bEv(S, "item", Math.round(p.x), Math.round(p.y), { p: p.id, k: g });
+    }
+  }
+  // kết thúc: còn một đội có người chưa chết. Các đội cuối cùng chết cùng lúc: hoà
+  const alive = new Set(S.players.filter((p) => p.st !== "dead").map((p) => p.team));
+  const humans = S.players.filter((p) => !p.bot), humansOut = humans.length && humans.every((p) => p.st === "dead");
+  if (alive.size <= 1 || S.t >= BB.LIMIT || humansOut) {
+    S.over = true;
+    // mọi người chơi thật đã bị loại: trận dừng, máy thắng
+    S.result = humansOut && alive.size >= 1 ? { team: alive.size === 1 ? [...alive][0] : null, bots: true } : alive.size === 1 ? { team: [...alive][0] } : { team: null, timeUp: S.t >= BB.LIMIT && alive.size > 1 };
+    bEv(S, "end", 0, 0);
+  }
+}
+/* ---------- Máy chơi thay người ---------- */
+function bDanger(S, extra) {
+  // thời gian còn lại trước khi mỗi ô bị nổ (Infinity = an toàn)
+  const T = new Array(BB.N * BB.N).fill(Infinity), list = S.bombs.map((b) => ({ x: b.x, y: b.y, r: b.r, t: b.t }));
+  if (extra) list.push(extra);
+  // bom nằm trong vùng nổ của bom khác sẽ nổ dây chuyền sớm hơn
+  const reach = (a, x, y) => { if (a.x === x && a.y === y) return true; if (a.x !== x && a.y !== y) return false; const dx = Math.sign(x - a.x), dy = Math.sign(y - a.y), n = Math.abs(x - a.x) + Math.abs(y - a.y); if (n > a.r) return false; for (let k = 1; k < n; k++) { const g = S.grid[bIdx(a.x + dx * k, a.y + dy * k)]; if (g === "#" || g === "w") return false; } return true; };
+  for (let it = 0, ch = true; ch && it < 8; it++) { ch = false; for (const a of list) for (const b of list) if (a !== b && a.t < b.t && reach(a, b.x, b.y)) { b.t = a.t; ch = true; } }
+  for (const f of S.flames) for (const [x, y] of f.cells) T[bIdx(x, y)] = 0;
+  for (const b of list) {
+    const mark = (x, y) => { const i = bIdx(x, y); T[i] = Math.min(T[i], b.t); };
+    mark(b.x, b.y);
+    for (const [dx, dy] of Object.values(B_DIRS)) for (let k = 1; k <= b.r; k++) { const x = b.x + dx * k, y = b.y + dy * k; if (!bIn(x, y)) break; const g = S.grid[bIdx(x, y)]; if (g === "#" || g === "w") break; mark(x, y); }
+  }
+  return T;
+}
+function bBfs(S, p, sx, sy, goal, T, maxD = 30, strict = false) {
+  const prev = new Map(), q = [[sx, sy, 0]], seen = new Set([bIdx(sx, sy)]);
+  while (q.length) {
+    const [x, y, d] = q.shift();
+    if (goal(x, y, d)) { const path = []; let k = bIdx(x, y); while (prev.has(k)) { path.unshift([k % BB.N, Math.floor(k / BB.N)]); k = prev.get(k); } return path; }
+    if (d >= maxD) continue;
+    for (const [dx, dy] of Object.values(B_DIRS)) {
+      const nx = x + dx, ny = y + dy, k = bIdx(nx, ny);
+      if (!bIn(nx, ny) || seen.has(k) || !bPassable(S, { cx: sx, cy: sy }, nx, ny)) continue;
+      // không bước vào ô sắp nổ khi tới nơi
+      const arrive = ((d + 1) / p.speed) * 1000;
+      if (T && T[k] !== Infinity && T[k] < arrive + 450 && T[k] > arrive - 700) continue;
+      if (T && T[k] === 0) continue;
+      if (strict && T && T[k] !== Infinity) continue;   // đi lại bình thường: tránh hẳn vùng sắp nổ
+      seen.add(k); prev.set(k, bIdx(x, y)); q.push([nx, ny, d + 1]);
+    }
+  }
+  return null;
+}
+function bBot(S, p) {
+  const ai = p.ai, now = S.t;
+  if (now >= ai.gift) { ai.gift = now + 12000; if (ai.next) { p.inv.bomb = Math.min(30, p.inv.bomb + 2); if (Math.random() < 0.5) p.inv.wall = Math.min(20, p.inv.wall + 1); } }
+  if (p.st === "down") { // máy "trả lời câu hỏi": đúng khoảng 50% số lần, mất 3–17 giây
+    if (ai.revFor !== p.downAt) { ai.revFor = p.downAt; ai.revAt = Math.random() < 0.5 ? p.downAt + 3000 + Math.random() * 14000 : Infinity; }
+    if (now >= ai.revAt) { ai.revAt = Infinity; bRevive(S, p, null); }
+    return;
+  }
+  if (p.st !== "ok" || p.tx !== null || now < ai.next) return;
+  ai.next = now + (ai.lvl >= 2 ? 90 : 160) + Math.random() * 120;
+  const T = bDanger(S), here = bIdx(p.cx, p.cy);
+  const go = (path) => { if (!path || !path.length) { p.in = null; return false; } const [nx, ny] = path[0]; p.in = nx > p.cx ? "right" : nx < p.cx ? "left" : ny > p.cy ? "down" : "up"; return true; };
+  // 1. đang đứng trong vùng nổ: chạy ra chỗ an toàn, không kịp thì mở khiên
+  if (T[here] !== Infinity) {
+    // phản xạ như người: chậm một nhịp mới chạy
+    if (!ai.seen) ai.seen = now + (ai.lvl >= 2 ? 150 : 250) + Math.random() * (ai.lvl >= 2 ? 450 : 900);
+    if (now < ai.seen) { p.in = null; return; }
+    // đôi khi hoảng, chạy nhầm hướng (chỉ với bom của người khác)
+    if (ai.seen > 1 && !ai.panicked) { ai.panicked = true; if (Math.random() < (ai.lvl >= 2 ? 0.1 : 0.22)) { const ds = Object.keys(B_DIRS).filter((d) => bPassable(S, p, p.cx + B_DIRS[d][0], p.cy + B_DIRS[d][1])); if (ds.length) { p.in = ds[Math.floor(Math.random() * ds.length)]; return; } } }
+    const path = bBfs(S, p, p.cx, p.cy, (x, y) => T[bIdx(x, y)] === Infinity, T, 12);
+    if (path && path.length) { go(path); return; }
+    if (T[here] < 900) bAct(S, p, "shield");
+    p.in = null; return;
+  }
+  ai.seen = 0; ai.panicked = false;
+  const TT = T;
+  const enemies = S.players.filter((o) => o.team !== p.team && o.st === "ok");
+  // 2. cứu đồng đội đang trọng thương
+  const mate = S.players.find((o) => o.team === p.team && o !== p && o.st === "down");
+  if (mate) { const path = bBfs(S, p, p.cx, p.cy, (x, y) => x === mate.cx && y === mate.cy, T, 20, true); if (path && go(path)) return; }
+  // 3. đặt bom khi cạnh thùng hoặc đối thủ trong tầm, và còn đường thoát
+  const myBombs = S.bombs.filter((b) => b.owner === p.id).length;
+  if (p.inv.bomb > 0 && myBombs < p.cap && !bBombAt(S, p.cx, p.cy)) {
+    let want = false;
+    for (const [dx, dy] of Object.values(B_DIRS)) {
+      for (let k = 1; k <= p.range; k++) {
+        const x = p.cx + dx * k, y = p.cy + dy * k; if (!bIn(x, y)) break;
+        const g = S.grid[bIdx(x, y)];
+        if (g === "#" || g === "w") { if (k === 1 || g === "w") want = want || Math.random() < 0.85; break; }
+        if (enemies.some((o) => Math.round(o.x) === x && Math.round(o.y) === y)) want = true;
+      }
+    }
+    if (enemies.some((o) => Math.round(o.x) === p.cx && Math.round(o.y) === p.cy)) want = true;
+    if (!want && enemies.some((o) => Math.abs(Math.round(o.x) - p.cx) + Math.abs(Math.round(o.y) - p.cy) <= 2) && Math.random() < 0.5) want = true;
+    if (want) {
+      const T2 = bDanger(S, { x: p.cx, y: p.cy, r: p.range, t: BB.FUSE });
+      const esc = bBfs(S, p, p.cx, p.cy, (x, y) => T2[bIdx(x, y)] === Infinity, T2, 8);
+      if (esc && esc.length && esc.length <= 6) { bAct(S, p, "bomb"); ai.seen = 1; go(esc); return; }
+    }
+  }
+  // 4. nhặt vật phẩm gần
+  const item = bBfs(S, p, p.cx, p.cy, (x, y, d) => d > 0 && !!B_ITEMS[S.grid[bIdx(x, y)]], TT, 7, true);
+  if (item && go(item)) return;
+  // 5. tiến về phía đối thủ, hoặc tới cạnh một thùng
+  const near = (x, y) => enemies.some((o) => Math.abs(Math.round(o.x) - x) + Math.abs(Math.round(o.y) - y) <= 1);
+  let path = enemies.length ? bBfs(S, p, p.cx, p.cy, (x, y, d) => d > 0 && near(x, y), TT, 25, true) : null;
+  if (!path) path = bBfs(S, p, p.cx, p.cy, (x, y, d) => d > 0 && Object.values(B_DIRS).some(([dx, dy]) => bIn(x + dx, y + dy) && S.grid[bIdx(x + dx, y + dy)] === "#"), TT, 25, true);
+  if (path && Math.random() < 0.92) { go(path); return; }
+  const dirs = Object.keys(B_DIRS).filter((d) => { const [dx, dy] = B_DIRS[d], k = bIdx(p.cx + dx, p.cy + dy); return bPassable(S, p, p.cx + dx, p.cy + dy) && T[k] === Infinity; });
+  p.in = dirs.length && Math.random() < 0.6 ? dirs[Math.floor(Math.random() * dirs.length)] : null;
+}
+/* Ảnh trận gửi cho các máy (gọn) */
+function bSnap(S) {
+  return { g: S.grid.join(""), t: Math.round(S.t), o: S.over ? 1 : 0, res: S.result,
+    p: S.players.map((p) => [p.id, Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100, p.dir, p.hp, p.st, p.st === "down" ? Math.max(0, BB.DOWN - (S.t - p.downAt)) : 0, Math.max(0, p.shieldUntil - S.t), Math.max(0, p.shieldCd - S.t), p.inv.bomb, p.inv.wall, p.inv.rev, p.cap, p.range, p.speed, p.moving ? 1 : 0, p.invuln > S.t ? 1 : 0, S.bombs.filter((b) => b.owner === p.id).length]),
+    b: S.bombs.map((b) => [b.id, b.x, b.y, Math.round(b.t), b.r]),
+    f: S.flames.map((f) => [f.cells, f.broke, Math.round(f.t), f.max]),
+    e: S.ev.slice(-12) };
+}
+function bMeta(S) { return S.players.map((p) => ({ id: p.id, name: p.name, team: p.team, bot: p.bot, slot: p.slot, stats: p.stats })); }
+
+/* ---------- Trạng thái máy này ---------- */
+var BM = null;   // trận đang xem/chơi
+var BR = null;   // phòng đang ở
+var bSelMode = "solo";
+function bMe() { return (auth && auth.id) || "local-me"; }
+function bMyName() { return String((auth && auth.id && auth.role !== "guest" ? auth.name : $("gName").value) || "Bạn").trim().slice(0, 24) || "Bạn"; }
+const bOnline = () => !!db && !localMode && !!auth.id && auth.role !== "guest";
+
+/* ---------- Giao diện sảnh trò chơi ---------- */
+function bLobbyUi() {
+  const on = selGame === "bomb";
+  $("bLobby").hidden = !on;
+  ["gRounds", "gStartRow"].forEach((id) => { const el = $(id); if (el) el.hidden = on; });
+  const lab = $("gRoundsLabel"); if (lab) lab.hidden = on;
+  if (!on) return;
+  const online = bOnline();
+  ["bRandom", "bCreate", "bJoinBtn", "bCode"].forEach((id) => { $(id).disabled = !online; });
+  $("bOnlineNote").hidden = online;
+  document.querySelectorAll("#bModes .rcard").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === bSelMode)));
+  const n = uniqPool(gamePool()).length;
+  $("bQNote").textContent = n ? `${n} câu hỏi để kiếm thêm bom và chướng ngại.` : "Chưa có câu hỏi phù hợp: vẫn chơi được nhưng không kiếm thêm bom bằng câu hỏi.";
+}
+document.querySelectorAll("#bModes .rcard").forEach((b) => b.addEventListener("click", () => { bSelMode = b.dataset.mode; bLobbyUi(); }));
+
+/* ---------- Màn chơi ---------- */
+function bShowStage(on) {
+  $("bWrap").hidden = !on; $("gLobby").hidden = on; $("bRoom").hidden = true;
+  if (on) $("bWrap").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function bQueue() { const pool = uniqPool(gamePool()); return pool.length ? makeQueue(pool, "luyen") : null; }
+function bStartView(opts) {
+  // opts: { host: bool, sim, meta, send(msg), code, mode }
+  bStopView();
+  BM = { ...opts, snaps: [], last: null, ev: 0, inDir: null, keys: [], q: null, qLock: 0, next: bQueue(), qCorrect: 0, qTotal: 0, raf: 0, timer: null, shown: false, over: false, lastBcast: 0, lastRelay: 0, pops: [] };
+  bShowStage(true); $("bOver").hidden = true; $("bQ").hidden = true;
+  bFit();
+  if (BM.host) BM.timer = setInterval(bHostTick, 33);
+  const loop = (t) => { if (!BM) return; bRender(t); BM.raf = requestAnimationFrame(loop); };
+  BM.raf = requestAnimationFrame(loop);
+  music.play("bomb");
+  bUpdQBtn();
+}
+function bStopView() {
+  if (!BM) return;
+  cancelAnimationFrame(BM.raf); clearInterval(BM.timer); clearInterval(BM.qTimer);
+  BM = null; music.stop();
+}
+function bHostTick() {
+  if (!BM || !BM.sim) return;
+  const now = performance.now(), dt = Math.min(100, now - (BM.lastT || now)); BM.lastT = now;
+  if (!BM.sim.over) bStep(BM.sim, dt || 33);
+  const snap = bSnap(BM.sim);
+  bOnSnap(snap);
+  if (BM.bcast && now - BM.lastBcast > 66) { BM.lastBcast = now; BM.bcast(snap, now); }
+  if (BM.sim.over && !BM.endSent) { BM.endSent = true; BM.onEnd && BM.onEnd(snap); }
+}
+function bOnSnap(s) {
+  if (!BM) return;
+  BM.snaps.push({ s, at: performance.now() }); if (BM.snaps.length > 6) BM.snaps.shift();
+  BM.last = s;
+  for (const e of s.e || []) if (e.id > BM.ev) { BM.ev = e.id; bOnEvent(e, s); }
+  bHud(s);
+  if (s.o && !BM.over) { BM.over = true; setTimeout(() => bShowEnd(s), 1600); }
+}
+function bOnEvent(e, s) {
+  const me = bMe();
+  if (e.type === "boom") { sfx("pull"); bPop(e.x, e.y, "", "#3aa8ff"); }
+  else if (e.type === "place") sfx("step");
+  else if (e.type === "down") { sfx(e.p === me ? "lose" : "bad"); bPop(e.x, e.y, "Trọng thương!", "#ff5a7a"); }
+  else if (e.type === "dead") bPop(e.x, e.y, "Bị loại", "#999");
+  else if (e.type === "revive") { sfx("ok"); bPop(e.x, e.y, "Hồi sinh!", "#22c37a"); }
+  else if (e.type === "block") { sfx("coin"); bPop(e.x, e.y, "-10% máu", "#ffb020"); }
+  else if (e.type === "item") { if (e.p === me) { sfx("coin"); bToastMini("+ " + B_ITEMS[e.k].name); } bPop(e.x, e.y, B_ITEMS[e.k].short, B_ITEMS[e.k].col); }
+  else if (e.type === "reward" && e.p === me) { bToastMini("+2 bom, +1 chướng ngại"); }
+  else if (e.type === "wall") sfx("step");
+  else if (e.type === "rain" && BM.rainSaid !== (e.w || 1)) { BM.rainSaid = e.w || 1; bToastMini(`Mưa bom nước! (đợt ${e.w || 1})`); sfx("bad"); }
+}
+function bPop(x, y, text, col) { if (BM) BM.pops.push({ x, y, text, col, t: performance.now() }); }
+function bToastMini(t) { const el = $("bMsg"); el.textContent = t; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); }
+/* trạng thái hiển thị: nội suy vị trí giữa hai ảnh trận */
+function bView() {
+  const sn = BM.snaps; if (!sn.length) return null;
+  const last = sn[sn.length - 1];
+  if (BM.host || sn.length < 2) return last.s;
+  const delay = BM.relay ? 300 : 90, t = performance.now() - delay;
+  let a = sn[0], b = last;
+  for (let i = 0; i < sn.length - 1; i++) if (sn[i].at <= t && sn[i + 1].at >= t) { a = sn[i]; b = sn[i + 1]; break; }
+  if (t >= last.at) return last.s;
+  const k = b.at === a.at ? 1 : Math.max(0, Math.min(1, (t - a.at) / (b.at - a.at)));
+  const pa = new Map(a.s.p.map((p) => [p[0], p]));
+  return { ...b.s, p: b.s.p.map((p) => { const q = pa.get(p[0]); if (!q || Math.abs(q[1] - p[1]) + Math.abs(q[2] - p[2]) > 1.6) return p; const r = p.slice(); r[1] = q[1] + (p[1] - q[1]) * k; r[2] = q[2] + (p[2] - q[2]) * k; return r; }) };
+}
+function bFit() {
+  const c = $("bCanvas"), w = Math.min(c.parentElement.clientWidth || 600, 640), px = Math.round(w * Math.min(2, window.devicePixelRatio || 1));
+  if (c.width !== px) { c.width = c.height = px; }
+}
+window.addEventListener("resize", () => { if (BM) bFit(); });
+function bColor(meta, p) { return BM.mode === "duo" ? B_DUOCOL[meta.team] : B_TEAMCOL[meta.slot % 4]; }
+function bRender(t) {
+  const s = bView(); if (!s) return;
+  const c = $("bCanvas"), g = c.getContext("2d"), sc = c.width / (BB.N * BB.CELL), C = BB.CELL, ts = t / 1000;
+  g.setTransform(sc, 0, 0, sc, 0, 0);
+  // nền cỏ
+  for (let y = 0; y < BB.N; y++) for (let x = 0; x < BB.N; x++) { g.fillStyle = (x + y) % 2 ? "#9edc7a" : "#b2e68f"; g.fillRect(x * C, y * C, C, C); }
+  // vật cản và vật phẩm
+  for (let i = 0; i < s.g.length; i++) {
+    const ch = s.g[i], x = (i % BB.N) * C, y = Math.floor(i / BB.N) * C;
+    if (ch === "#") bDrawCrate(g, x, y, C);
+    else if (ch === "w") bDrawWall(g, x, y, C, ts);
+    else if (B_ITEMS[ch]) bDrawItem(g, x + C / 2, y + C / 2, ch, ts);
+  }
+  // nước nổ
+  for (const [cells, broke, ft, fm] of s.f) {
+    const a = Math.max(0, ft / fm);
+    for (const [x, y] of cells) { g.globalAlpha = 0.25 + 0.65 * a; g.fillStyle = "#5ec8ff"; rr(g, x * C + 4, y * C + 4, C - 8, C - 8, 14); g.fill(); g.fillStyle = "rgba(255,255,255,.75)"; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x * C + C / 2 + Math.sin(ts * 9 + k * 2 + x) * 12, y * C + C / 2 + Math.cos(ts * 7 + k + y) * 12, 5 + 4 * a, 0, 7); g.fill(); } }
+    for (const [x, y] of broke) { g.globalAlpha = a; g.fillStyle = "#c98b4a"; for (let k = 0; k < 6; k++) { const ang = k * 1.05 + x, d = (1 - a) * 26; g.fillRect(x * C + C / 2 + Math.cos(ang) * d - 4, y * C + C / 2 + Math.sin(ang) * d - 4, 8, 8); } }
+    g.globalAlpha = 1;
+  }
+  // bom nước
+  for (const [id, x, y, bt, r] of s.b) {
+    const cx = x * C + C / 2, cy = y * C + C / 2 + 2, k = 1 + Math.sin(ts * (bt < 1000 ? 20 : 8)) * 0.07, R = C * 0.32 * k;
+    g.fillStyle = "rgba(0,0,0,.15)"; g.beginPath(); g.ellipse(cx, cy + R * 0.9, R * 0.9, R * 0.3, 0, 0, 7); g.fill();
+    const gr = g.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R); gr.addColorStop(0, "#d6f3ff"); gr.addColorStop(0.5, "#46b2ff"); gr.addColorStop(1, "#1a5fd6");
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+    g.fillStyle = "#1a5fd6"; g.beginPath(); g.moveTo(cx - 5, cy - R - 4); g.lineTo(cx + 5, cy - R - 4); g.lineTo(cx, cy - R + 3); g.fill();
+    g.strokeStyle = bt < 1000 ? "#ff5a5f" : "#ffffff"; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, R + 7, -Math.PI / 2, -Math.PI / 2 + (bt / BB.FUSE) * Math.PI * 2); g.stroke();
+  }
+  // người chơi
+  const metaBy = new Map((BM.meta || []).map((m) => [m.id, m]));
+  const me = bMe();
+  const list = s.p.slice().sort((a, b) => a[2] - b[2]);
+  for (const p of list) {
+    const [id, x, y, dir, hp, st, downLeft, shield, , , , , , , , moving, inv] = p, m = metaBy.get(id) || { name: "?", team: 0, slot: 0 };
+    const px = x * C + C / 2, py = y * C + C * 0.86, col = bColor(m, p);
+    if (st === "dead") { g.globalAlpha = 0.55; g.fillStyle = "#8a8fa3"; rr(g, px - 13, py - 34, 26, 32, 10); g.fill(); g.fillStyle = "#fff"; g.font = "800 16px Nunito, sans-serif"; g.textAlign = "center"; g.fillText("✕", px, py - 12); g.globalAlpha = 1; continue; }
+    if (inv && Math.floor(ts * 10) % 2) g.globalAlpha = 0.5;
+    drawKid(g, px, py, { s: 0.42, face: dir === "left" ? -1 : 1, shirt: col, pants: "#2d2a55", skin: "#f3c9a0", hair: "#2b1d14", pose: st === "down" ? "hit" : moving ? "walk" : "idle", phase: ts * 12, t: ts, hat: id === me ? "band" : undefined, band: "#ffd84a", mouth: st === "down" ? "o" : "smile" });
+    g.globalAlpha = 1;
+    if (shield > 0) { g.strokeStyle = `rgba(120,230,255,${0.6 + 0.3 * Math.sin(ts * 10)})`; g.lineWidth = 4; g.fillStyle = "rgba(120,230,255,.18)"; g.beginPath(); g.arc(px, py - 22, 30, 0, 7); g.fill(); g.stroke(); }
+    if (st === "down") {
+      const gr = g.createRadialGradient(px - 8, py - 34, 4, px, py - 22, 32); gr.addColorStop(0, "rgba(255,255,255,.75)"); gr.addColorStop(1, "rgba(94,200,255,.45)");
+      g.fillStyle = gr; g.beginPath(); g.arc(px, py - 22, 30, 0, 7); g.fill();
+      g.strokeStyle = "#ff5a7a"; g.lineWidth = 4; g.beginPath(); g.arc(px, py - 22, 32, -Math.PI / 2, -Math.PI / 2 + (downLeft / BB.DOWN) * Math.PI * 2); g.stroke();
+      g.fillStyle = "#fff"; g.strokeStyle = "#7a0d26"; g.lineWidth = 3; g.font = "800 18px Nunito, sans-serif"; g.textAlign = "center"; g.strokeText(Math.ceil(downLeft / 1000), px, py - 16); g.fillText(Math.ceil(downLeft / 1000), px, py - 16);
+    }
+    // tên + máu
+    g.fillStyle = "rgba(20,16,50,.65)"; rr(g, px - 26, py - 66, 52, 9, 4); g.fill();
+    g.fillStyle = hp > 50 ? "#3ed17a" : hp > 20 ? "#ffb020" : "#ff5a5f"; rr(g, px - 25, py - 65, 50 * Math.max(0, hp) / BB.MAXHP, 7, 3); g.fill();
+    g.font = "800 11px Nunito, sans-serif"; g.textAlign = "center"; g.fillStyle = id === me ? "#ffe066" : "#fff"; g.strokeStyle = "rgba(20,16,50,.8)"; g.lineWidth = 3;
+    const nm = (id === me ? "▼ " : "") + m.name.slice(0, 10); g.strokeText(nm, px, py - 70); g.fillText(nm, px, py - 70);
+  }
+  // chữ nổi
+  const nowP = performance.now();
+  BM.pops = BM.pops.filter((q) => nowP - q.t < 1200);
+  for (const q of BM.pops) { if (!q.text) continue; const k = (nowP - q.t) / 1200; g.globalAlpha = 1 - k; g.font = "800 15px Nunito, sans-serif"; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "rgba(20,16,50,.85)"; g.fillStyle = q.col; g.strokeText(q.text, q.x * C + C / 2, q.y * C - 6 - k * 26); g.fillText(q.text, q.x * C + C / 2, q.y * C - 6 - k * 26); g.globalAlpha = 1; }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+}
+function bDrawCrate(g, x, y, C) {
+  g.fillStyle = "rgba(0,0,0,.15)"; g.fillRect(x + 6, y + C - 8, C - 10, 6);
+  g.fillStyle = "#c98b4a"; rr(g, x + 4, y + 4, C - 8, C - 10, 6); g.fill();
+  g.fillStyle = "#a96b2e"; g.fillRect(x + 4, y + 14, C - 8, 4); g.fillRect(x + 4, y + C - 22, C - 8, 4);
+  g.strokeStyle = "#8a5320"; g.lineWidth = 3; rr(g, x + 4, y + 4, C - 8, C - 10, 6); g.stroke();
+  g.beginPath(); g.moveTo(x + 10, y + 10); g.lineTo(x + C - 10, y + C - 14); g.stroke();
+}
+function bDrawWall(g, x, y, C, ts) {
+  g.fillStyle = "rgba(0,0,0,.15)"; g.fillRect(x + 6, y + C - 8, C - 10, 6);
+  const gr = g.createLinearGradient(x, y, x + C, y + C); gr.addColorStop(0, "#d8f1ff"); gr.addColorStop(1, "#7cc3f0");
+  g.fillStyle = gr; rr(g, x + 4, y + 3, C - 8, C - 9, 8); g.fill(); g.strokeStyle = "#3d8fd0"; g.lineWidth = 3; rr(g, x + 4, y + 3, C - 8, C - 9, 8); g.stroke();
+  g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 12, y + 14); g.lineTo(x + 24, y + 10); g.stroke();
+  g.fillStyle = `rgba(255,255,255,${0.5 + 0.5 * Math.sin(ts * 3 + x)})`; g.beginPath(); g.arc(x + C - 16, y + 16, 2.5, 0, 7); g.fill();
+}
+function bDrawItem(g, cx, cy, k, ts) {
+  const it = B_ITEMS[k], b = Math.sin(ts * 4 + cx) * 3;
+  cy += b;
+  g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath(); g.arc(cx, cy, 20, 0, 7); g.fill();
+  g.strokeStyle = it.col; g.lineWidth = 3; g.stroke();
+  g.fillStyle = it.col; g.strokeStyle = "#fff"; g.lineWidth = 2;
+  if (k === "v" || k === "h") { // lọ thuốc
+    rr(g, cx - 8, cy - 4, 16, 15, 5); g.fill(); g.fillRect(cx - 4, cy - 11, 8, 7);
+    g.fillStyle = "#fff"; if (k === "v") { g.fillRect(cx - 1.5, cy - 1, 3, 10); g.fillRect(cx - 5, cy + 2.5, 10, 3); } else { g.beginPath(); g.arc(cx - 2.5, cy + 3, 3, 0, 7); g.arc(cx + 2.5, cy + 3, 3, 0, 7); g.fill(); g.beginPath(); g.moveTo(cx - 5.5, cy + 4); g.lineTo(cx, cy + 9); g.lineTo(cx + 5.5, cy + 4); g.fill(); }
+  } else if (k === "r") { // mũi tên bốn hướng
+    g.lineWidth = 3; g.strokeStyle = it.col; g.beginPath(); g.moveTo(cx - 11, cy); g.lineTo(cx + 11, cy); g.moveTo(cx, cy - 11); g.lineTo(cx, cy + 11); g.stroke();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.beginPath(); g.moveTo(cx + dx * 13, cy + dy * 13); g.lineTo(cx + dx * 8 + dy * 4, cy + dy * 8 + dx * 4); g.lineTo(cx + dx * 8 - dy * 4, cy + dy * 8 - dx * 4); g.fill(); }
+  } else if (k === "s") { // tia chớp
+    g.beginPath(); g.moveTo(cx + 3, cy - 12); g.lineTo(cx - 7, cy + 2); g.lineTo(cx, cy + 2); g.lineTo(cx - 3, cy + 12); g.lineTo(cx + 7, cy - 2); g.lineTo(cx, cy - 2); g.closePath(); g.fill();
+  } else if (k === "c") { // thêm bom
+    g.beginPath(); g.arc(cx - 2, cy + 2, 9, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = "900 12px Nunito, sans-serif"; g.textAlign = "center"; g.fillText("+1", cx + 7, cy - 4);
+  }
+}
+/* thanh trên: thẻ người chơi; thanh dưới: túi đồ của mình */
+function bHud(s) {
+  const metaBy = new Map((BM.meta || []).map((m) => [m.id, m])), me = bMe();
+  const box = $("bPlayers");
+  if (box.childElementCount !== s.p.length) box.innerHTML = s.p.map(() => `<div class="bp"><i></i><div><b></b><span class="bp-hp"><span></span></span></div><small></small></div>`).join("");
+  s.p.forEach((p, i) => {
+    const m = metaBy.get(p[0]) || { name: "?", team: 0, slot: i }, el = box.children[i];
+    el.className = "bp" + (p[0] === me ? " me" : "") + (p[5] !== "ok" ? " " + p[5] : "");
+    el.querySelector("i").style.background = bColor(m, p);
+    el.querySelector("b").textContent = m.name + (BM.mode === "duo" ? " · " + B_TEAMNAME[m.team] : "") + (m.bot ? " (máy)" : "");
+    el.querySelector(".bp-hp span").style.width = Math.max(0, p[4]) + "%";
+    el.querySelector("small").textContent = p[5] === "down" ? `Trọng thương ${Math.ceil(p[6] / 1000)}s` : p[5] === "dead" ? "Bị loại" : `${p[4]}%`;
+  });
+  const fmt = (ms) => Math.floor(ms / 60000) + ":" + String(Math.floor(ms / 1000) % 60).padStart(2, "0");
+  const tEl = $("bTime");
+  const wv = Math.floor(s.t / BB.RAIN), inWv = wv >= 1 && s.t - wv * BB.RAIN < bWaveLen(wv);
+  if (inWv) { tEl.textContent = `Mưa bom! (đợt ${wv}) · còn ${fmt(Math.max(0, BB.LIMIT - s.t))}`; tEl.classList.add("rain"); }
+  else { tEl.textContent = `Mưa bom sau ${fmt((wv + 1) * BB.RAIN - s.t)} · còn ${fmt(Math.max(0, BB.LIMIT - s.t))}`; tEl.classList.remove("rain"); }
+  const mine = s.p.find((p) => p[0] === me);
+  if (!mine) { $("bInv").innerHTML = `<span class="b-inv-note">Bạn đang xem trận.</span>`; return; }
+  const [, , , , hp, st, downLeft, shield, shieldCd, bomb, wall, rev, cap, range, speed, , , active] = mine;
+  $("bInv").innerHTML = `<span title="Số bom còn">💧 Bom <b>${bomb}</b></span><span title="Chướng ngại còn">🧊 Chướng ngại <b>${wall}</b></span><span title="Bom đặt cùng lúc">Cùng lúc <b>${active}/${cap}</b></span><span title="Phạm vi nổ">Phạm vi <b>${range}</b></span><span title="Tốc độ">Tốc độ <b>${speed.toFixed(1)}</b></span>`;
+  const sb = $("bShield");
+  sb.disabled = st !== "ok" || shieldCd > 0; sb.querySelector("small").textContent = shield > 0 ? `${(shield / 1000).toFixed(1)}s` : shieldCd > 0 ? `chờ ${Math.ceil(shieldCd / 1000)}s` : "3 giây";
+  $("bBomb").disabled = st !== "ok" || bomb <= 0 || active >= cap; $("bBomb").querySelector("small").textContent = `còn ${bomb}`;
+  $("bWall").disabled = st !== "ok" || wall <= 0; $("bWall").querySelector("small").textContent = `còn ${wall}`;
+  const rb = $("bRevive"), secs = Math.ceil(downLeft / 1000); rb.hidden = st !== "down"; rb.disabled = !BM.next || Date.now() < BM.qLock; rb.querySelector("small").textContent = !BM.next ? "chưa có câu hỏi" : `đúng 1 câu · còn ${secs}s`;
+  // vừa bị trọng thương: mở ngay câu hỏi hồi sinh; hồi sinh xong hoặc bị loại thì thôi
+  if (st === "down" && BM.myDown !== "down") { BM.qLock = 0; BM.revQ = true; bAsk(); }
+  else if (st !== "down" && BM.myDown === "down") { BM.revQ = false; if (st === "dead") { $("bQ").hidden = true; BM.q = null; } }
+  BM.myDown = st;
+  if (st === "down") { const h = document.querySelector("#bQ .bq-head span"); if (h) h.textContent = `Hồi sinh: trả lời đúng 1 câu · còn ${secs} giây`; }
+  $("bDownNote").hidden = st !== "down";
+  if (st === "down") $("bDownNote").textContent = !BM.next ? (BM.mode === "duo" ? `Bạn bị trọng thương! Chờ đồng đội chạm vào cứu trong ${Math.ceil(downLeft / 1000)} giây.` : `Bạn bị trọng thương!`) : `Bạn bị trọng thương! Trả lời đúng 1 câu hỏi trong ${Math.ceil(downLeft / 1000)} giây để hồi sinh${BM.mode === "duo" ? " (hoặc chờ đồng đội cứu)" : ""}.`;
+}
+/* ---------- Điều khiển ---------- */
+function bSend(msg) {
+  if (!BM) return;
+  if (BM.host) { const p = BM.sim.players.find((x) => x.id === bMe()); if (!p) return; if (msg.t === "in") p.in = msg.d; else if (msg.t === "act") bAct(BM.sim, p, msg.a); return; }
+  BM.send && BM.send(msg);
+}
+function bSetDir(d) { if (!BM || BM.inDir === d) return; BM.inDir = d; bSend({ t: "in", d }); }
+function bKeyDir() { const k = BM.keys; return k.length ? k[k.length - 1] : null; }
+const B_KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+document.addEventListener("keydown", (e) => {
+  if (!BM || $("bWrap").hidden || BM.over) return;
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  const d = B_KEYMAP[e.key];
+  if (d) { e.preventDefault(); if (!BM.keys.includes(d)) BM.keys.push(d); bSetDir(bKeyDir()); return; }
+  if (typing) return;
+  if (BM.q && BM.q.ui && !BM.q.ui.done && BM.q.ui.key(e.key)) { e.preventDefault(); return; }
+  if (e.key === " " || e.code === "Space") { e.preventDefault(); bSend({ t: "act", a: "bomb" }); }
+  else if (e.key === "x" || e.key === "X") bSend({ t: "act", a: "shield" });
+  else if (e.key === "v" || e.key === "V") bSend({ t: "act", a: "wall" });
+  else if (e.key === "q" || e.key === "Q") bAsk();
+  else if (e.key === "r" || e.key === "R") bAsk();
+});
+document.addEventListener("keyup", (e) => { const d = B_KEYMAP[e.key]; if (!d || !BM) return; BM.keys = BM.keys.filter((k) => k !== d); bSetDir(bKeyDir()); });
+window.addEventListener("blur", () => { if (BM) { BM.keys = []; bSetDir(null); } });
+document.querySelectorAll("#bPad [data-d]").forEach((b) => {
+  const d = b.dataset.d;
+  const down = (e) => { e.preventDefault(); if (!BM) return; b.setPointerCapture?.(e.pointerId); BM.keys = BM.keys.filter((k) => k !== d).concat(d); bSetDir(bKeyDir()); b.classList.add("on"); };
+  const up = (e) => { if (!BM) return; BM.keys = BM.keys.filter((k) => k !== d); bSetDir(bKeyDir()); b.classList.remove("on"); };
+  b.addEventListener("pointerdown", down); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("lostpointercapture", up);
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+});
+$("bBomb").addEventListener("click", () => bSend({ t: "act", a: "bomb" }));
+$("bShield").addEventListener("click", () => bSend({ t: "act", a: "shield" }));
+$("bWall").addEventListener("click", () => bSend({ t: "act", a: "wall" }));
+$("bRevive").addEventListener("click", () => bAsk());
+$("bAsk").addEventListener("click", () => bAsk());
+/* Câu hỏi: trả lời bất cứ lúc nào, trận vẫn tiếp diễn */
+function bUpdQBtn() {
+  if (!BM) return;
+  const b = $("bAsk"), left = Math.ceil((BM.qLock - Date.now()) / 1000);
+  b.disabled = !BM.next || left > 0;
+  b.querySelector("small").textContent = !BM.next ? "chưa có câu hỏi" : left > 0 ? `chờ ${left}s` : BM.myDown === "down" ? "để hồi sinh" : "+2 bom +1 chướng ngại";
+}
+function bAsk() {
+  if (!BM || BM.over || !BM.next || Date.now() < BM.qLock) return;
+  if (BM.q && !BM.q.ui.done) { $("bQ").hidden = false; return; }
+  const q = BM.next(); if (!q) return;
+  const order = qType(q) === "mc" ? choiceOrder(q) : null, box = $("bQ");
+  box.hidden = false; box.innerHTML = "";
+  const head = document.createElement("div"); head.className = "bq-head";
+  const rev = BM.myDown === "down";
+  head.innerHTML = `<span>${rev ? "Hồi sinh: trả lời đúng 1 câu trong 20 giây" : "Câu hỏi · đúng được +2 bom, +1 chướng ngại"}</span><button class="btn small" type="button">Thu gọn</button>`;
+  head.querySelector("button").onclick = () => { box.hidden = true; };
+  box.appendChild(head);
+  const qt = document.createElement("div"); qt.className = "gp-q"; rich(qt, q.q, q.qImg, "sm"); box.appendChild(qt);
+  BM.q = { q, order };
+  BM.q.ui = answerUI(box, q, { order, letterKeys: true, onAnswer: (ok) => {
+    if (!BM) return;
+    BM.qTotal++;
+    const m = document.createElement("div"); m.className = "gp-msg" + (ok ? " good" : "");
+    const down = BM.myDown === "down";
+    if (ok) { BM.qCorrect++; sfx("ok"); m.textContent = down ? "Chính xác! Bạn được hồi sinh!" : "Chính xác! +2 bom, +1 chướng ngại"; bSend({ t: "act", a: "reward" }); }
+    else if (down) { sfx("bad"); BM.qLock = Date.now() + 1200; m.textContent = "Chưa đúng, câu tiếp theo… Đáp án: "; const a = document.createElement("span"); rich(a, answerText(q)); m.appendChild(a); setTimeout(() => { if (BM && BM.myDown === "down" && BM.q && BM.q.q === q) { BM.qLock = 0; bAsk(); } }, 1300); }
+    else { sfx("bad"); BM.qLock = Date.now() + 3000; m.textContent = "Chưa đúng. Đáp án: "; const a = document.createElement("span"); rich(a, answerText(q)); m.appendChild(a); }
+    box.appendChild(m);
+    if (ok || !down) setTimeout(() => { if (BM && BM.q && BM.q.q === q) { box.hidden = true; } bUpdQBtn(); }, ok ? 900 : 2200);
+    bUpdQBtn();
+  } });
+  mathReady().then(() => flushMath && flushMath()).catch(() => {});
+}
+setInterval(() => { if (BM) bUpdQBtn(); }, 500);
+/* ---------- Kết thúc ---------- */
+function bShowEnd(s) {
+  if (!BM) return;
+  const me = bMe(), metaBy = new Map((BM.meta || []).map((m) => [m.id, m])), mine = metaBy.get(me);
+  const res = s.res || {}, win = mine && res.team !== null && res.team !== undefined && res.team === mine.team;
+  const title = res.bots ? "Máy đã thắng ván này!" : res.team === null || res.team === undefined ? (res.timeUp ? "Hết giờ: Hoà!" : "Hoà!") : !mine ? `${BM.mode === "duo" ? B_TEAMNAME[res.team] : (BM.meta.find((m) => m.team === res.team) || {}).name} chiến thắng!` : win ? (BM.mode === "duo" ? "Đội bạn chiến thắng!" : "Bạn chiến thắng!") : "Bạn đã thua!";
+  sfx(win ? "win" : res.team === null ? "ok" : "lose");
+  const ov = $("bOver"); ov.hidden = false;
+  const rows = (BM.finalMeta || BM.meta || []).map((m) => { const st = m.stats || {}; return `<tr${m.id === me ? ' class="me"' : ""}><td>${esc(m.name)}${m.bot ? " (máy)" : ""}</td><td>${BM.mode === "duo" ? B_TEAMNAME[m.team] : ""}</td><td class="n">${st.downs ?? "–"}</td><td class="n">${st.bombs ?? "–"}</td><td class="n">${st.items ?? "–"}</td><td class="n">${st.rescues ?? "–"}</td></tr>`; }).join("");
+  ov.innerHTML = `<div class="result-card"><div class="res-badge ${win ? "win" : "lose"}">${win ? "★" : res.team === null ? "=" : "!"}</div><h2></h2>
+    <div class="res-lines"><div>Bạn trả lời đúng ${BM.qCorrect}/${BM.qTotal} câu hỏi</div></div>
+    <div class="table-wrap"><table class="b-res"><thead><tr><th>Người chơi</th><th>${BM.mode === "duo" ? "Đội" : ""}</th><th class="n">Hạ gục</th><th class="n">Bom</th><th class="n">Vật phẩm</th><th class="n">Cứu</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="row res-btns" id="bEndBtns"></div></div>`;
+  ov.querySelector("h2").textContent = title;
+  const btns = $("bEndBtns");
+  const mk = (label, primary, fn) => { const b = document.createElement("button"); b.className = "btn" + (primary ? " primary" : ""); b.textContent = label; b.onclick = fn; btns.appendChild(b); };
+  if (BM.local) mk("Chơi lại", true, () => bPlayBots());
+  else if (BR && BR.host) mk("Về phòng chờ, chơi tiếp", true, () => bBackToRoom());
+  else if (BR) mk("Về phòng chờ", true, () => bBackToRoom());
+  mk("Về sảnh", false, () => bQuit(true));
+}
+function bQuit(force) {
+  if (BM && !BM.over && !force) { askConfirm(BM.local ? "Thoát trận này?" : BR && BR.host ? "Bạn là chủ phòng. Thoát sẽ kết thúc trận của mọi người. Thoát?" : "Thoát khỏi trận?", "Thoát").then((ok) => { if (ok) bQuit(true); }); return; }
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  bStopView(); $("bWrap").hidden = true;
+  if (BR) bLeaveRoom(true);
+  $("gLobby").hidden = false; bLobbyUi();
+}
+$("bQuit").addEventListener("click", () => bQuit(false));
+$("bFull").addEventListener("click", () => { const el = $("bWrap"); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.())?.catch?.(() => toast("Trình duyệt không cho toàn màn hình ở đây")); });
+
+/* ---------- Chơi với máy (không cần mạng) ---------- */
+function bPlayBots() {
+  const n = 4, me = { id: bMe(), name: bMyName(), team: 0 };
+  const slots = [me];
+  for (let i = 1; i < n; i++) slots.push({ id: "bot" + i, name: ["Máy Cam", "Máy Lam", "Máy Lục"][i - 1], bot: true, team: bSelMode === "duo" ? (i === 2 ? 0 : 1) : i, lvl: 1 });
+  if (bSelMode === "duo") { slots[1].team = 1; slots[2].team = 0; slots[3].team = 1; }
+  const sim = bNewSim(slots, bSelMode, (Math.random() * 1e9) | 0);
+  bStartView({ host: true, local: true, sim, meta: bMeta(sim), mode: bSelMode });
+}
+$("bBots").addEventListener("click", bPlayBots);
+
+/* ================= PHÒNG CHƠI ================= */
+const B_ICE = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
+const bPid = (code, uid) => code + "__" + String(uid).replace(/[^A-Za-z0-9_\-.~:@+]/g, "_").slice(0, 120);
+function bIceDone(pc, ms) { return new Promise((res) => { if (pc.iceGatheringState === "complete") return res(); const t = setTimeout(res, ms); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); res(); } }); }); }
+async function bCreateRoom(isPublic) {
+  if (!bOnline()) { toast("Hãy đăng nhập để tạo phòng"); return; }
+  let code = "";
+  for (let k = 0; k < 6; k++) { code = String(10000 + Math.floor(Math.random() * 90000)); const d = await withTimeout(db.doc("bomb/" + code).get(), 8000).catch(() => null); if (!d || !d.exists || ["closed", "end"].includes((d.data() || {}).status) && Date.now() - ((d.data() || {}).hb || 0) > 3600e3) break; }
+  const room = { code, host: auth.id, hostName: bMyName(), mode: bSelMode, public: !!isPublic, status: "lobby", slots: [{ id: auth.id, name: bMyName(), team: 0, bot: false }], createdAt: Date.now(), hb: Date.now(), v: 1 };
+  try { await db.doc("bomb/" + code).set(room); } catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền tạo phòng." : "Không tạo được phòng, kiểm tra mạng"); return; }
+  bEnterRoom(code, room, true);
+}
+async function bRandom() {
+  if (!bOnline()) { toast("Hãy đăng nhập để ghép phòng"); return; }
+  $("bRandom").disabled = true;
+  try {
+    const snap = await withTimeout(db.collection("bomb").where("status", "==", "lobby").where("public", "==", true).where("mode", "==", bSelMode).get(), 10000);
+    const now = Date.now();
+    const rooms = snap.docs.map((d) => d.data()).filter((r) => r && r.host !== auth.id && now - (r.hb || 0) < 45000 && (r.slots || []).filter((s) => !s.bot).length < 4).sort((a, b) => (b.slots || []).filter((s) => !s.bot).length - (a.slots || []).filter((s) => !s.bot).length || a.createdAt - b.createdAt);
+    if (rooms.length) { await bJoin(rooms[0].code); return; }
+    toast("Chưa có phòng đang chờ, đã tạo phòng mới cho bạn");
+    await bCreateRoom(true);
+  } catch (e) { toast("Không ghép được phòng, kiểm tra mạng"); }
+  finally { $("bRandom").disabled = false; }
+}
+async function bJoin(code) {
+  code = String(code || "").replace(/\D/g, "");
+  if (code.length !== 5) { toast("Mã phòng gồm 5 chữ số"); return; }
+  if (!bOnline()) { toast("Hãy đăng nhập để vào phòng"); return; }
+  let d; try { const s = await withTimeout(db.doc("bomb/" + code).get(), 10000); if (!s.exists) throw { code: "nf" }; d = s.data(); } catch (e) { toast(e?.code === "nf" ? "Không tìm thấy phòng " + code : "Chưa kết nối được phòng"); return; }
+  if (d.host === auth.id) { bEnterRoom(code, d, true); return; }
+  if (d.status !== "lobby") { toast(d.status === "play" ? "Phòng đang trong trận, chờ ván sau nhé" : "Phòng đã đóng"); return; }
+  if ((d.slots || []).filter((s) => !s.bot).length >= 4) { toast("Phòng đã đủ 4 người"); return; }
+  try { await db.doc("bombp/" + bPid(code, auth.id)).set({ code, uid: auth.id, name: bMyName(), at: Date.now() }); }
+  catch (e) { toast(permErr(e) ? "Tài khoản của bạn chỉ có quyền xem nên chưa vào được phòng." : "Không vào được phòng"); return; }
+  bEnterRoom(code, d, false);
+}
+function bEnterRoom(code, room, host) {
+  bLeaveRoom(true);
+  BR = { code, room, host, unsubs: [], peers: new Map(), members: new Map(), sigSeen: new Set(), relayIn: new Map(), hbTimer: null, joinT: Date.now() };
+  $("gLobby").hidden = true; $("bRoom").hidden = false; $("bWrap").hidden = true;
+  BR.unsubs.push(db.doc("bomb/" + code).onSnapshot((s) => { if (!BR || BR.code !== code) return; if (!s.exists) { bRoomGone("Phòng đã bị xoá"); return; } BR.room = s.data(); bOnRoom(); }, () => {}));
+  if (host) {
+    BR.unsubs.push(db.collection("bombp").where("code", "==", code).onSnapshot((snap) => { if (!BR) return; bHostMembers(snap.docs.map((d) => ({ id: d.id, ...d.data() }))); }, () => {}));
+    BR.unsubs.push(db.collection("bombsig").where("code", "==", code).onSnapshot((snap) => { if (!BR) return; snap.docs.forEach((d) => bHostSig(d.data())); }, () => {}));
+    BR.hbTimer = setInterval(() => { if (BR && BR.room.status === "lobby") db.doc("bomb/" + code).update({ hb: Date.now() }).catch(() => {}); }, 20000);
+  } else {
+    BR.unsubs.push(db.doc("bombsig/" + bPid(code, auth.id)).onSnapshot((s) => { if (!BR || !s.exists) return; bClientSig(s.data()); }, () => {}));
+  }
+  bRoomUi();
+}
+function bLeaveRoom(silent) {
+  if (!BR) return;
+  const br = BR; BR = null;
+  br.unsubs.forEach((u) => { try { u(); } catch (e) {} }); clearInterval(br.hbTimer);
+  for (const p of br.peers.values()) { try { p.pc && p.pc.close(); } catch (e) {} }
+  if (br.host) {
+    db.doc("bomb/" + br.code).update({ status: "closed", hb: Date.now() }).catch(() => {});
+    writeMany([...br.members.keys()].flatMap((uid) => [{ path: "bombp/" + bPid(br.code, uid), op: "delete" }, { path: "bombsig/" + bPid(br.code, uid), op: "delete" }])).catch(() => {});
+  } else {
+    db.doc("bombp/" + bPid(br.code, auth.id)).delete().catch(() => {});
+  }
+  $("bRoom").hidden = true;
+  if (!silent) { $("gLobby").hidden = false; bLobbyUi(); }
+}
+function bRoomGone(msg) { const playing = BM && !BM.local; bLeaveRoom(true); if (playing) { bStopView(); $("bWrap").hidden = true; } $("gLobby").hidden = false; bLobbyUi(); toast(msg); }
+/* ---- chủ phòng ---- */
+function bSaveSlots(slots) { BR.room.slots = slots; bRoomUi(); return db.doc("bomb/" + BR.code).update({ slots }).catch(() => {}); }
+function bHostMembers(list) {
+  const room = BR.room, slots = (room.slots || []).slice();
+  const ids = new Set(list.map((m) => m.uid));
+  BR.members = new Map(list.map((m) => [m.uid, m]));
+  let changed = false;
+  if (room.status === "lobby") {
+    // người rời phòng
+    for (let i = slots.length - 1; i >= 0; i--) if (!slots[i].bot && slots[i].id !== auth.id && !ids.has(slots[i].id)) { slots.splice(i, 1); changed = true; }
+    for (const m of list) {
+      if (slots.some((s) => s.id === m.uid)) continue;
+      if (slots.length >= 4) { const bi = slots.map((s) => s.bot).lastIndexOf(true); if (bi < 0) continue; slots.splice(bi, 1); }
+      const t0 = slots.filter((s) => s.team === 0).length, t1 = slots.filter((s) => s.team === 1).length;
+      slots.push({ id: m.uid, name: String(m.name || "Người chơi").slice(0, 24), team: room.mode === "duo" ? (t0 <= t1 ? 0 : 1) : slots.length, bot: false });
+      changed = true; sfx("ok");
+    }
+  }
+  for (const m of list) if (!BR.peers.has(m.uid)) bHostConnect(m.uid);
+  for (const [uid, p] of BR.peers) if (!ids.has(uid)) { try { p.pc && p.pc.close(); } catch (e) {} BR.peers.delete(uid); }
+  // thao tác gửi qua cơ sở dữ liệu (khi không kết nối trực tiếp được)
+  for (const m of list) if (Array.isArray(m.q)) {
+    const last = BR.relayIn.get(m.uid) || 0;
+    for (const [seq, msg] of m.q) if (seq > last) { BR.relayIn.set(m.uid, seq); bHostMsg(m.uid, msg); }
+  }
+  if (changed) bSaveSlots(slots); else bRoomUi();
+}
+async function bHostConnect(uid) {
+  const peer = { pc: null, ch: null, open: false, relay: false, t0: Date.now() };
+  BR.peers.set(uid, peer);
+  const code = BR.code;
+  if (typeof RTCPeerConnection === "undefined") { peer.relay = true; bRoomUi(); return; }
+  try {
+    const pc = new RTCPeerConnection({ iceServers: B_ICE }); peer.pc = pc;
+    const ch = pc.createDataChannel("g", { ordered: true }); peer.ch = ch;
+    ch.onopen = () => { peer.open = true; peer.relay = false; bRoomUi(); if (BR && BR.room.status === "play" && BM && BM.sim) ch.send(JSON.stringify({ t: "meta", meta: BM.meta, mode: BM.mode })); };
+    ch.onclose = () => { peer.open = false; };
+    ch.onmessage = (e) => { try { bHostMsg(uid, JSON.parse(e.data)); } catch (er) {} };
+    await pc.setLocalDescription(await pc.createOffer());
+    await bIceDone(pc, 2500);
+    if (!BR || BR.code !== code) return;
+    await db.doc("bombsig/" + bPid(code, uid)).set({ code, uid, host: auth.id, offer: pc.localDescription.sdp, at: Date.now() });
+  } catch (e) { peer.relay = true; }
+  setTimeout(() => { if (BR && BR.peers.get(uid) === peer && !peer.open) { peer.relay = true; bRoomUi(); } }, 12000);
+}
+function bHostSig(d) {
+  if (!d || !d.answer) return;
+  const peer = BR.peers.get(d.uid); if (!peer || !peer.pc || peer.pc.remoteDescription) return;
+  peer.pc.setRemoteDescription({ type: "answer", sdp: d.answer }).catch(() => { peer.relay = true; });
+}
+function bHostMsg(uid, msg) {
+  if (!msg) return;
+  if (msg.t === "hello") return;
+  if (BM && BM.sim && BM.host) { const p = BM.sim.players.find((x) => x.id === uid); if (!p) return; if (msg.t === "in") p.in = B_DIRS[msg.d] ? msg.d : null; else if (msg.t === "act") bAct(BM.sim, p, msg.a); }
+}
+async function bHostStart() {
+  const room = BR.room, slots = room.slots || [];
+  if (slots.length < 2) { toast("Cần ít nhất 2 người chơi (có thể thêm máy)"); return; }
+  if (room.mode === "duo" && (!slots.some((s) => s.team === 0) || !slots.some((s) => s.team === 1))) { toast("Mỗi đội cần ít nhất một người"); return; }
+  const seed = (Math.random() * 1e9) | 0, sim = bNewSim(slots, room.mode, seed), meta = bMeta(sim);
+  try { await db.doc("bomb/" + BR.code).update({ status: "play", seed, meta, startedAt: Date.now(), s: null, result: null }); } catch (e) { toast("Không bắt đầu được, thử lại"); return; }
+  BR.room.status = "play";
+  for (const p of BR.peers.values()) if (p.open) try { p.ch.send(JSON.stringify({ t: "meta", meta, mode: room.mode })); } catch (e) {}
+  bStartView({ host: true, sim, meta, mode: room.mode, code: BR.code,
+    bcast: (snap, now) => {
+      if (!BR) return;
+      const txt = JSON.stringify({ t: "s", s: snap });
+      let relay = false;
+      for (const p of BR.peers.values()) { if (p.open) { try { p.ch.send(txt); } catch (e) {} } else if (p.relay) relay = true; }
+      if (relay && now - BM.lastRelay > 250) { BM.lastRelay = now; db.doc("bomb/" + BR.code).update({ s: JSON.stringify(snap) }).catch(() => {}); }
+    },
+    onEnd: (snap) => { if (!BR) return; const fm = bMeta(BM.sim); BM.finalMeta = fm; const txt = JSON.stringify({ t: "s", s: snap }); for (const p of BR.peers.values()) if (p.open) try { p.ch.send(JSON.stringify({ t: "final", meta: fm })); p.ch.send(txt); } catch (e) {} db.doc("bomb/" + BR.code).update({ status: "end", result: snap.res || null, meta: fm, s: JSON.stringify(snap) }).catch(() => {}); } });
+}
+function bBackToRoom() {
+  bStopView(); $("bWrap").hidden = true;
+  if (!BR) { $("gLobby").hidden = false; return; }
+  if (BR.host) db.doc("bomb/" + BR.code).update({ status: "lobby", s: null, hb: Date.now() }).catch(() => {});
+  $("bRoom").hidden = false; bRoomUi();
+}
+/* ---- người vào phòng ---- */
+async function bClientSig(d) {
+  if (!d.offer || BR.sigSeen.has(d.at)) return;
+  BR.sigSeen.add(d.at);
+  const code = BR.code;
+  if (typeof RTCPeerConnection === "undefined") { BR.relay = true; bRoomUi(); return; }
+  try {
+    if (BR.pc) { try { BR.pc.close(); } catch (e) {} }
+    const pc = new RTCPeerConnection({ iceServers: B_ICE }); BR.pc = pc; BR.chOpen = false;
+    pc.ondatachannel = (e) => {
+      const ch = e.channel; BR.ch = ch;
+      ch.onopen = () => { if (!BR) return; BR.chOpen = true; BR.relay = false; bRoomUi(); };
+      ch.onclose = () => { if (BR) BR.chOpen = false; };
+      ch.onmessage = (ev) => { try { bClientMsg(JSON.parse(ev.data)); } catch (er) {} };
+    };
+    await pc.setRemoteDescription({ type: "offer", sdp: d.offer });
+    await pc.setLocalDescription(await pc.createAnswer());
+    await bIceDone(pc, 2500);
+    if (!BR || BR.code !== code) return;
+    await db.doc("bombsig/" + bPid(code, auth.id)).update({ answer: pc.localDescription.sdp, aat: Date.now() });
+  } catch (e) { BR.relay = true; }
+  setTimeout(() => { if (BR && BR.code === code && !BR.chOpen) { BR.relay = true; bRoomUi(); } }, 12000);
+}
+function bClientMsg(m) {
+  if (m.t === "s") { if (BM && !BM.host) bOnSnap(m.s); }
+  else if (m.t === "meta") { if (BR) BR.meta = m.meta; }
+  else if (m.t === "final") { if (BM) BM.finalMeta = m.meta; }
+}
+let bRelaySeq = 0, bRelayQ = [], bRelayTimer = null;
+function bClientSend(msg) {
+  if (!BR) return;
+  if (BR.chOpen && BR.ch) { try { BR.ch.send(JSON.stringify(msg)); return; } catch (e) {} }
+  // chuyển tiếp qua cơ sở dữ liệu: gộp thao tác, ghi tối đa ~4 lần/giây
+  bRelayQ.push([++bRelaySeq, msg]); if (bRelayQ.length > 12) bRelayQ = bRelayQ.slice(-12);
+  if (bRelayTimer) return;
+  bRelayTimer = setTimeout(() => { bRelayTimer = null; if (!BR) return; db.doc("bombp/" + bPid(BR.code, auth.id)).update({ q: bRelayQ.slice(), at: Date.now() }).catch(() => {}); }, 120);
+}
+function bOnRoom() {
+  const r = BR.room;
+  if (r.status === "closed") { if (!BR.host) bRoomGone("Chủ phòng đã đóng phòng"); return; }
+  if (!BR.host) {
+    const inSlots = (r.slots || []).some((s) => s.id === auth.id);
+    if (r.status === "lobby" && !inSlots && Date.now() - BR.joinT > 10000 && !BM) { bRoomGone("Phòng đã đủ người"); return; }
+    if (r.status === "play" && inSlots && (!BM || BM.over)) {
+      bStartView({ host: false, meta: r.meta || BR.meta || [], mode: r.mode, code: BR.code, send: bClientSend });
+      BM.relay = !BR.chOpen;
+    }
+    if (BM && !BM.host) {
+      if (r.meta) BM.meta = r.meta;
+      if (!BR.chOpen && r.s) { BM.relay = true; try { bOnSnap(JSON.parse(r.s)); } catch (e) {} }
+      if (r.status === "end" && r.meta) BM.finalMeta = r.meta;
+      if (r.status === "lobby" && BM.over) { /* chủ phòng mở ván mới: người chơi bấm Về phòng chờ */ }
+    }
+  }
+  if (!BM || BM.over) bRoomUi();
+}
+function bRoomUi() {
+  if (!BR) return;
+  const r = BR.room, slots = r.slots || [], box = $("bRoom");
+  const conn = (id) => {
+    if (id === r.host) return "Chủ phòng";
+    if (BR.host) { const p = BR.peers.get(id); return !p ? "Đang kết nối…" : p.open ? "Kết nối trực tiếp" : p.relay ? "Qua máy chủ dữ liệu (chậm hơn)" : "Đang kết nối…"; }
+    if (id === auth.id) return BR.chOpen ? "Kết nối trực tiếp" : BR.relay ? "Qua máy chủ dữ liệu (chậm hơn)" : "Đang kết nối…";
+    return "";
+  };
+  const slotHtml = [0, 1, 2, 3].map((i) => {
+    const s = slots[i];
+    if (!s) return `<div class="b-slot empty"><span class="b-dot"></span><div><b>Chỗ trống</b><small>${BR.host ? "Chờ người chơi hoặc thêm máy" : "Chờ người chơi"}</small></div>${BR.host && r.status === "lobby" ? `<button class="btn small" data-addbot="1">+ Máy</button>` : ""}</div>`;
+    const col = r.mode === "duo" ? B_DUOCOL[s.team || 0] : B_TEAMCOL[i];
+    return `<div class="b-slot${s.id === auth.id ? " me" : ""}"><span class="b-dot" style="background:${col}"></span><div><b>${esc(s.name)}${s.bot ? " (máy)" : ""}${s.id === auth.id ? " · bạn" : ""}</b><small>${r.mode === "duo" ? B_TEAMNAME[s.team || 0] + " · " : ""}${esc(s.bot ? "Máy chơi thay người" : conn(s.id))}</small></div>${BR.host && r.status === "lobby" ? `${r.mode === "duo" ? `<button class="btn small" data-team="${i}">Đổi đội</button>` : ""}${s.bot ? `<button class="btn small" data-rm="${i}">Bỏ</button>` : ""}` : ""}</div>`;
+  }).join("");
+  const waiting = r.status === "play" ? "Trận đang diễn ra…" : r.status === "end" ? "Trận vừa kết thúc." : BR.host ? "Đủ người thì bấm Bắt đầu. Phòng thiếu người có thể thêm máy chơi cùng." : (slots.some((s) => s.id === auth.id) ? "Đã vào phòng. Chờ chủ phòng bắt đầu…" : "Đang xin vào phòng…");
+  box.innerHTML = `<div class="b-room-head"><div><div class="label">Phòng đấu bom nước</div><div class="b-code">${esc(BR.code)}</div><div class="hint">${r.mode === "duo" ? "Đấu đôi 2 đấu 2" : "Đấu đơn, mỗi người một phe"} · tối đa 4 người · ${r.public ? "cho phép ghép ngẫu nhiên" : "chỉ vào bằng mã phòng"}</div></div>
+    ${BR.host ? `<label class="b-pub"><input type="checkbox" id="bPub"${r.public ? " checked" : ""}> Cho ghép ngẫu nhiên</label>` : ""}</div>
+    <div class="b-slots">${slotHtml}</div><div class="notice section-gap">${waiting}</div>
+    <div class="row section-gap">${BR.host ? `<button class="btn primary" id="bStartBtn"${r.status !== "lobby" ? " disabled" : ""}>Bắt đầu trận</button>` : ""}<button class="btn" id="bLeave">Rời phòng</button></div>`;
+  box.querySelectorAll("[data-addbot]").forEach((b) => b.onclick = () => { const sl = slots.slice(); const n = sl.filter((s) => s.bot).length + 1; const t0 = sl.filter((s) => s.team === 0).length, t1 = sl.filter((s) => s.team === 1).length; sl.push({ id: "bot" + Date.now().toString(36) + n, name: ["Máy Cam", "Máy Lam", "Máy Lục", "Máy Tím"][(n - 1) % 4], bot: true, team: r.mode === "duo" ? (t0 <= t1 ? 0 : 1) : sl.length, lvl: 1 }); bSaveSlots(sl); });
+  box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { const sl = slots.slice(); sl.splice(+b.dataset.rm, 1); if (r.mode !== "duo") sl.forEach((s, i) => { s.team = i; }); bSaveSlots(sl); });
+  box.querySelectorAll("[data-team]").forEach((b) => b.onclick = () => { const sl = slots.map((s) => ({ ...s })); const s = sl[+b.dataset.team]; s.team = s.team ? 0 : 1; bSaveSlots(sl); });
+  const pub = $("bPub"); if (pub) pub.onchange = () => { BR.room.public = pub.checked; db.doc("bomb/" + BR.code).update({ public: pub.checked, hb: Date.now() }).catch(() => {}); bRoomUi(); };
+  const st = $("bStartBtn"); if (st) st.onclick = bHostStart;
+  $("bLeave").onclick = () => { if (BR.host && r.status === "play") { askConfirm("Rời phòng sẽ kết thúc trận của mọi người. Rời phòng?", "Rời phòng").then((ok) => { if (ok && BR) bLeaveRoom(false); }); return; } bLeaveRoom(false); };
+}
+$("bCreate").addEventListener("click", () => bCreateRoom(false));
+$("bRandom").addEventListener("click", bRandom);
+$("bJoinBtn").addEventListener("click", () => bJoin($("bCode").value));
+$("bCode").addEventListener("keydown", (e) => { if (e.key === "Enter") bJoin($("bCode").value); });
+$("bCode").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 5); });
+try { thumb($("thumbBomb"), "bomb"); } catch (e) {}
+function bThumb(c) {
+  c.save(); c.scale(1.6, 1.6); const C = BB.CELL;
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) { c.fillStyle = (x + y) % 2 ? "#9edc7a" : "#b2e68f"; c.fillRect(x * C, y * C, C, C); }
+  for (const [x, y] of [[2, 0], [3, 0], [6, 1], [7, 1], [0, 3], [8, 4], [9, 4], [4, 5], [1, 5]]) bDrawCrate(c, x * C, y * C, C);
+  for (const [x, y] of [[5, 3], [5, 4]]) bDrawWall(c, x * C, y * C, C, 1);
+  bDrawItem(c, 8 * C + 30, 2 * C + 30, "r", 1); bDrawItem(c, 1 * C + 30, 1 * C + 30, "h", 2);
+  for (const [x, y] of [[3, 2], [2, 2], [4, 2], [3, 1], [3, 3]]) { c.globalAlpha = 0.75; c.fillStyle = "#5ec8ff"; rr(c, x * C + 4, y * C + 4, C - 8, C - 8, 14); c.fill(); c.globalAlpha = 1; c.fillStyle = "rgba(255,255,255,.8)"; c.beginPath(); c.arc(x * C + 24, y * C + 26, 7, 0, 7); c.arc(x * C + 40, y * C + 36, 5, 0, 7); c.fill(); }
+  const bx = 7 * C + 30, by = 3 * C + 32, R = 19; const gr = c.createRadialGradient(bx - 7, by - 8, 2, bx, by, R); gr.addColorStop(0, "#d6f3ff"); gr.addColorStop(0.5, "#46b2ff"); gr.addColorStop(1, "#1a5fd6"); c.fillStyle = gr; c.beginPath(); c.arc(bx, by, R, 0, 7); c.fill();
+  c.strokeStyle = "#fff"; c.lineWidth = 4; c.beginPath(); c.arc(bx, by, R + 7, -Math.PI / 2, Math.PI * 0.9); c.stroke();
+  drawKid(c, 6 * C + 30, 3 * C + 52, { s: 0.42, face: 1, shirt: "#ff5a5f", pants: "#2d2a55", skin: "#f3c9a0", hair: "#2b1d14", pose: "walk", phase: 1, t: 1 });
+  drawKid(c, 1 * C + 30, 4 * C + 52, { s: 0.42, face: 1, shirt: "#3a8dff", pants: "#2d2a55", skin: "#f3c9a0", hair: "#4a2c1a", pose: "idle", t: 2 });
+  c.strokeStyle = "rgba(120,230,255,.9)"; c.lineWidth = 4; c.fillStyle = "rgba(120,230,255,.2)"; c.beginPath(); c.arc(1 * C + 30, 4 * C + 30, 30, 0, 7); c.fill(); c.stroke();
+  c.restore();
+}
+
+
 /* ================= THI ĐẤU TRỰC TIẾP: nhiều người cùng chơi, giáo viên trình chiếu ================= */
 /* live/{mã}: phòng do giáo viên mở (trò chơi, câu hỏi, trạng thái, hạng)
    livep/{mã}__{người chơi}: điểm của từng người chơi, chính người chơi ghi */
@@ -6730,7 +7754,8 @@ function liveUpdateBox() {
   box.hidden = !ok || !!LP;
   $("liveHostWrap").hidden = !isTeacher();
   $("liveJoinWrap").hidden = isTeacher() && !auth.canJoinLive;
-  $("liveOpen").disabled = !uniqPool(gamePool()).length;
+  $("liveOpen").disabled = !uniqPool(gamePool()).length || selGame === "bomb";
+  $("liveOpen").title = selGame === "bomb" ? "Đấu bom nước có phòng chơi riêng, không dùng chế độ trình chiếu" : "";
   let last = null; try { last = localStorage.getItem("gquiz-live-host:" + auth.id); } catch (e) {}
   $("liveResume").hidden = !last;
   if (last) $("liveResume").textContent = "Mở lại phòng " + last;
@@ -6778,11 +7803,13 @@ function liveHostOpen(code, doc) {
     lhRender();
   }, () => {});
   LH.tick = setInterval(lhTick, 500);
+  lhSigOpen();
   lhRender();
 }
 function liveHostClose(silent) {
   if (!LH) return;
   LH.unsubD && LH.unsubD(); LH.unsubP && LH.unsubP(); clearInterval(LH.tick);
+  lhPcsClose();
   LH = null; $("liveHost").hidden = true; document.body.style.overflow = "";
   if (typeof music !== "undefined" && !G) music.stop();
   if (!silent) liveUpdateBox();
@@ -6822,7 +7849,8 @@ async function liveStart() {
   catch (e) { toast("Không bắt đầu được, kiểm tra mạng rồi thử lại"); }
 }
 async function liveEnd() {
-  if (!LH || LH.doc.status === "end" || LH.doc.status === "closed") return;
+  if (!LH || LH.ending || LH.doc.status === "end" || LH.doc.status === "closed") return;
+  LH.ending = true;
   const list = lhRanked();
   const results = list.slice(0, 200).map((p, i) => ({ r: i + 1, name: String(p.name || "").slice(0, 40), cls: String(p.cls || "").slice(0, 20), score: p.score || 0, correct: p.correct || 0, total: p.total || 0, state: p.state === "play" || p.state === "join" ? "done" : p.state || "" }));
   const rank = {}; list.forEach((p, i) => { rank[p.id] = i + 1; });
@@ -6833,12 +7861,15 @@ async function liveEnd() {
 async function liveClose() {
   if (!LH) return;
   const code = LH.code, ids = [...LH.players.keys()];
-  if (LH.doc.status === "play" && !confirm("Trận đang diễn ra. Đóng phòng sẽ dừng trận của tất cả học sinh. Đóng phòng?")) return;
+  if (LH.doc.status === "play" && !(await askConfirm("Trận đang diễn ra. Đóng phòng sẽ dừng trận của tất cả học sinh. Đóng phòng?", "Đóng phòng"))) return;
+  if (!LH || LH.code !== code) return;
   if (LH.doc.status === "play") await liveEnd();
   try {
     await db.doc("live/" + code).update({ status: "closed", closedAt: Date.now() });
     // kết quả đã lưu trong phòng: dọn bản ghi từng người để bộ dữ liệu luôn gọn
     await writeMany(ids.map((id) => ({ path: "livep/" + id, op: "delete" }))).catch(() => {});
+    const sig = await db.collection("livesig").where("code", "==", code).get().catch(() => null);
+    if (sig && sig.docs.length) await writeMany(sig.docs.map((d) => ({ path: "livesig/" + d.id, op: "delete" }))).catch(() => {});
   } catch (e) {}
   try { localStorage.removeItem("gquiz-live-host:" + auth.id); } catch (e) {}
   liveHostClose();
@@ -6855,6 +7886,7 @@ function lhRender() {
   const d = LH.doc, body = $("lhBody");
   const phase = d.status === "lobby" ? "lobby" : d.status === "play" ? "play" : "end";
   if (phase !== LH.phase) {
+    if (phase !== "play") lhPcsClose(); else if (!LH.unsubS) lhSigOpen();
     LH.phase = phase; LH.cards.clear(); body.innerHTML = "";
     if (phase === "lobby") {
       body.innerHTML = `<div class="lh-lobby"><div class="lh-qr"><canvas width="680" height="680" id="lhQr" aria-label="Mã QR vào phòng"></canvas><div>Mã phòng</div><div class="lh-code"></div><div class="lh-url"></div></div>
@@ -6867,10 +7899,10 @@ function lhRender() {
       $("lhStart").onclick = liveStart; $("lhCancel").onclick = liveClose;
     } else if (phase === "play") {
       body.innerHTML = `<div class="lh-stats"><span><b id="lhPlay">0</b> đang chơi</span><span><b id="lhDone">0</b> đã xong</span><span><b id="lhAcc">0%</b> câu đúng (cả lớp)</span><span class="lh-mini"><canvas width="128" height="128" id="lhQrMini"></canvas><div>Vào muộn: mã<br><span></span></div></span></div>
-        <div class="lh-grid" id="lhGrid"></div><div class="lh-actions"><button class="lh-btn stop" id="lhStop">Kết thúc trận ngay</button></div>`;
+        <div class="lh-tvnote">Màn hình trực tiếp của từng em · bấm vào một ô để xem lớn</div><div class="lh-grid tv" id="lhGrid"></div><div class="lh-actions"><button class="lh-btn stop" id="lhStop">Kết thúc trận ngay</button></div>`;
       body.querySelector(".lh-mini span").textContent = LH.code;
       liveQr($("lhQrMini"), LIVE_URL(LH.code)).catch(() => {});
-      $("lhStop").onclick = () => { if (confirm("Kết thúc trận cho tất cả học sinh?")) liveEnd(); };
+      $("lhStop").onclick = async () => { if (await askConfirm("Kết thúc trận ngay cho tất cả học sinh? Bảng xếp hạng sẽ được chốt theo điểm hiện tại.", "Kết thúc trận")) liveEnd(); };
     } else {
       body.innerHTML = `<div class="lh-side" style="text-align:center"><h2>Kết quả chung cuộc</h2></div><div class="lh-podium" id="lhPodium"></div><table class="lh-table"><thead><tr><th>Hạng</th><th>Họ tên</th><th>Lớp</th><th class="n">Điểm</th><th class="n">Đúng</th><th>Trạng thái</th></tr></thead><tbody id="lhRows"></tbody></table>
         <div class="lh-actions"><button class="lh-btn" id="lhCsv">Tải bảng kết quả (Excel/CSV)</button><button class="lh-btn" id="lhAgain">Mở phòng mới</button><button class="lh-btn stop" id="lhClose">Đóng phòng</button></div>`;
@@ -6911,8 +7943,10 @@ function lhGrid() {
     let el = LH.cards.get(p.id);
     if (!el) {
       el = document.createElement("div"); el.className = "lh-card";
-      el.innerHTML = `<span class="rk"></span><span class="av"></span><span class="nm"><b></b><small></small></span><span class="sc"></span><span class="bar"><i></i></span>`;
-      el.querySelector(".av").style.background = liveColor(p.name); el.querySelector(".av").textContent = liveInit(p.name);
+      el.innerHTML = `<div class="scr"><video muted autoplay playsinline></video><img alt=""><div class="ph"><span class="av"></span><em>Đang chờ hình ảnh…</em></div><span class="rk"></span><span class="sc"></span><span class="live">TRỰC TIẾP</span></div><div class="inf"><span class="av"></span><span class="nm"><b></b><small></small></span></div><span class="bar"><i></i></span>`;
+      el.querySelectorAll(".av").forEach((a) => { a.style.background = liveColor(p.name); a.textContent = liveInit(p.name); });
+      el.tabIndex = 0; el.setAttribute("role", "button");
+      const pid = p.id; el.onclick = () => lhFocus(pid); el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lhFocus(pid); } };
       el.querySelector("b").textContent = String(p.name || "Bạn").slice(0, 40);
       LH.cards.set(p.id, el);
     }
@@ -6926,9 +7960,12 @@ function lhGrid() {
     if (now > prev) { const dl = document.createElement("span"); dl.className = "dl"; dl.textContent = "+" + (now - prev).toLocaleString("vi-VN"); el.appendChild(dl); setTimeout(() => dl.remove(), 1500); }
     LH.prevScore.set(p.id, now);
     el.querySelector(".bar i").style.width = (p.total ? Math.round(((p.correct || 0) / p.total) * 100) : 0) + "%";
+    lhSetScreen(el.querySelector(".scr"), p.id, p.img);
+    const ph = el.querySelector(".ph em"); if (ph) ph.textContent = p.state === "join" ? "Đang vào trận…" : p.state === "play" ? "Đang chờ hình ảnh…" : LIVE_STATE[p.state] || "";
     if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null);
   });
   for (const [id, el] of LH.cards) if (!seen.has(id)) { el.remove(); LH.cards.delete(id); }
+  if (LH.focus) lhFocusUpd();
   if (!list.length) grid.innerHTML = `<div class="lh-empty">Chưa có người chơi.</div>`; else grid.querySelector(".lh-empty")?.remove();
   for (const [id, el] of LH.cards) {
     const a = first.get(id); if (!a) continue;
@@ -7018,10 +8055,11 @@ function liveNotice(msg) {
   w.querySelector(".lw-sub").textContent = msg;
   w.querySelector("button").onclick = () => { w.hidden = true; $("gLobby").hidden = false; };
 }
-function liveLeave(silent) {
+function liveLeave(silent, force) {
   if (!LP) return;
-  if (!silent && !LP.final && LP.doc.status !== "lobby" && !confirm("Rời phòng bây giờ sẽ kết thúc lượt thi của em. Rời phòng?")) return;
+  if (!silent && !force && !LP.final && LP.doc.status !== "lobby") { askConfirm("Rời phòng bây giờ sẽ kết thúc lượt thi của em. Rời phòng?", "Rời phòng").then((ok) => { if (ok) liveLeave(false, true); }); return; }
   const lp = LP;
+  lcStop(lp.cast);
   if (!lp.final && !silent) db.doc("livep/" + lp.pid)[lp.doc.status === "lobby" ? "delete" : "update"](lp.doc.status === "lobby" ? undefined : { state: "quit", at: Date.now() }).catch(() => {});
   lp.unsub && lp.unsub(); clearInterval(lp.timer);
   LP = null;
@@ -7098,6 +8136,7 @@ async function liveLaunch() {
   launch({ game: d.game, round: d.round, name, pool, topic: d.topic || "", live: LP.code, vsAI: d.game === "tug", ai: "tb", teamA: name, teamB: "Đội Xanh", teams: d.game === "heist" ? [name] : null });
   livePush(true);
   liveBar();
+  setTimeout(lcStart, 700);
 }
 function liveStats() {
   const b = LP.base || { score: 0, correct: 0, total: 0 };
@@ -7152,13 +8191,197 @@ function liveResultExtra(card) {
   const b = document.createElement("button"); b.className = "btn primary"; b.textContent = "Xem bảng xếp hạng trực tiếp"; b.onclick = () => { stopGame(); $("gOverlay").hidden = true; $("gStage").hidden = true; liveWaitRender(); };
   btns.appendChild(b);
 }
+/* ---------- Hình ảnh trực tiếp: máy học sinh phát màn chơi, máy giáo viên xem như truyền hình ----------
+   Đường chính: WebRTC (video nhẹ ~180 kbps), bắt tay qua livesig/<mã phòng>__<uid>.
+   Dự phòng khi mạng chặn WebRTC: ảnh nhỏ gửi kèm bản ghi điểm (livep.img) mỗi vài giây. */
+const LC_ICE = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
+function lcIce(pc, ms) { return new Promise((res) => { if (pc.iceGatheringState === "complete") return res(); const t = setTimeout(res, ms); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); res(); } }); }); }
+function lcSrc() { const g3 = $("g3d"); return g3 && !g3.hidden ? g3 : $("gCanvas"); }
+function lcDraw(c, cast) {
+  const x = c.getContext("2d"), W = c.width, H = c.height, src = lcSrc();
+  x.fillStyle = "#101433"; x.fillRect(0, 0, W, H);
+  if (src && src.width && src.height) {
+    const k = Math.min(W / src.width, H / src.height), w = src.width * k, h = src.height * k;
+    try { x.drawImage(src, (W - w) / 2, (H - h) / 2, w, h); } catch (e) {}
+  }
+  // câu hỏi đang trả lời (ở bảng dưới màn chơi) → dải chữ cuối khung
+  const now = Date.now();
+  if (cast && now - (cast.qAt || 0) > 900) {
+    cast.qAt = now; const pn = $("gPanel");
+    cast.q = pn && pn.offsetParent ? (pn.innerText || "").replace(/\s+/g, " ").trim().slice(0, 110) : "";
+  }
+  const q = cast && cast.q;
+  if (q) {
+    const fs = Math.max(10, Math.round(H / 15));
+    x.fillStyle = "rgba(10,12,30,.72)"; x.fillRect(0, H - fs * 1.9, W, fs * 1.9);
+    x.fillStyle = "#fff"; x.font = `600 ${fs}px system-ui, sans-serif`; x.textBaseline = "middle";
+    let t = q; while (t.length > 4 && x.measureText(t).width > W - 16) t = t.slice(0, -2);
+    x.fillText(t === q ? q : t + "…", 8, H - fs * 0.95);
+  }
+}
+function lcStart() {
+  if (!LP || LP.cast || LP.final || !G || !G.cfg.live) return;
+  const c = document.createElement("canvas"); c.width = 384; c.height = 216;
+  const th = document.createElement("canvas"); th.width = 240; th.height = 135;
+  const cast = LP.cast = { lp: LP, c, th, pc: null, v: 0, tries: 0, offAt: 0, imgAt: 0, connected: false, unsub: null, want: "" };
+  lcDraw(c, cast);
+  cast.timer = setInterval(() => lcTick(cast), 125);
+  if (window.RTCPeerConnection && c.captureStream) {
+    try { cast.stream = c.captureStream(8); } catch (e) { cast.stream = null; }
+    if (cast.stream) {
+      cast.unsub = db.doc("livesig/" + LP.pid).onSnapshot((s) => lcOnSig(cast, s.exists ? s.data() : null), () => {});
+      lcOffer(cast);
+    }
+  }
+}
+function lcStop(cast) {
+  if (!cast) return;
+  clearInterval(cast.timer); cast.unsub && cast.unsub();
+  try { cast.pc && cast.pc.close(); } catch (e) {}
+  try { cast.stream && cast.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+  cast.pc = null; cast.dead = true;
+  if (cast.lp && cast.lp.cast === cast) cast.lp.cast = null;
+}
+function lcTick(cast) {
+  if (cast.dead) return;
+  if (LP !== cast.lp || cast.lp.final || !G || !G.cfg.live) { lcStop(cast); return; }
+  lcDraw(cast.c, cast);
+  const now = Date.now();
+  // dự phòng: chưa có hình trực tiếp thì gửi ảnh nhỏ
+  if (!cast.connected && now - cast.imgAt > 6000) {
+    cast.imgAt = now;
+    try {
+      cast.th.getContext("2d").drawImage(cast.c, 0, 0, 240, 135);
+      const img = cast.th.toDataURL("image/jpeg", 0.5);
+      if (img.length < 60000) db.doc("livep/" + cast.lp.pid).update({ img }).catch(() => {});
+    } catch (e) {}
+  }
+  if (cast.stream && !cast.connected && cast.offAt && now - cast.offAt > (cast.tries < 4 ? 15000 : 60000)) lcOffer(cast);
+}
+async function lcOffer(cast) {
+  if (cast.dead || !cast.stream) return;
+  try { cast.pc && cast.pc.close(); } catch (e) {}
+  cast.connected = false; cast.offAt = Date.now(); cast.tries++;
+  const v = ++cast.v;
+  let pc;
+  try {
+    pc = cast.pc = new RTCPeerConnection({ iceServers: LC_ICE });
+    const snd = pc.addTrack(cast.stream.getVideoTracks()[0], cast.stream);
+    pc.onconnectionstatechange = () => {
+      if (cast.pc !== pc) return;
+      const s = pc.connectionState;
+      cast.connected = s === "connected";
+      if (s === "connected") cast.tries = 0;
+      if (s === "failed" || s === "closed") cast.offAt = 1; // thử lại ngay ở nhịp sau
+    };
+    const off = await pc.createOffer(); await pc.setLocalDescription(off);
+    try { const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].maxBitrate = 180000; p.encodings[0].maxFramerate = 8; await snd.setParameters(p); } catch (e) {}
+    await lcIce(pc, 2500);
+    if (cast.pc !== pc || cast.dead) return;
+    await db.doc("livesig/" + cast.lp.pid).set({ code: cast.lp.code, uid: auth.id, offer: pc.localDescription.sdp, v, av: 0, answer: "", hs: "", want: cast.want || "", at: Date.now() });
+  } catch (e) { /* để nhịp sau thử lại; ảnh dự phòng vẫn chạy */ }
+}
+function lcOnSig(cast, d) {
+  if (cast.dead || !d) return;
+  // giáo viên mở lại trang: xin bắt tay lại
+  if (d.want && d.want !== cast.want) { cast.want = d.want; if (d.av === d.v && d.hs !== d.want) { cast.offAt = 1; return; } }
+  const pc = cast.pc;
+  if (!pc || d.v !== cast.v || d.av !== cast.v || !d.answer || pc.signalingState !== "have-local-offer") return;
+  pc.setRemoteDescription({ type: "answer", sdp: d.answer }).catch(() => { cast.offAt = 1; });
+}
+/* Máy giáo viên: nhận hình */
+function lhSigOpen() {
+  LH.hs = Math.random().toString(36).slice(2, 10); LH.pcs = new Map();
+  if (!window.RTCPeerConnection) return;
+  const code = LH.code;
+  LH.unsubS = db.collection("livesig").where("code", "==", code).onSnapshot((snap) => {
+    if (!LH || LH.code !== code) return;
+    snap.docs.forEach((d) => lhSigDoc(d.id, d.data()));
+  }, () => {});
+}
+async function lhSigDoc(id, d) {
+  if (!LH || !d || !d.offer || LH.phase === "end") return;
+  const cur = LH.pcs.get(id);
+  if (cur && cur.v === d.v) return;
+  if (d.av === d.v && d.hs !== LH.hs) { // đã có máy giáo viên khác (phiên trước) trả lời → nhờ học sinh gửi lại
+    if (d.want !== LH.hs) db.doc("livesig/" + id).update({ want: LH.hs }).catch(() => {});
+    return;
+  }
+  if (d.av === d.v) return;
+  if (cur) { try { cur.pc.close(); } catch (e) {} }
+  const ent = { v: d.v, pc: null, stream: null, ok: false };
+  LH.pcs.set(id, ent);
+  try {
+    const pc = ent.pc = new RTCPeerConnection({ iceServers: LC_ICE });
+    pc.ontrack = (e) => { ent.stream = (e.streams && e.streams[0]) || new MediaStream([e.track]); lhAttach(id); };
+    pc.onconnectionstatechange = () => { ent.ok = pc.connectionState === "connected"; lhAttach(id); };
+    await pc.setRemoteDescription({ type: "offer", sdp: d.offer });
+    const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+    await lcIce(pc, 2500);
+    if (!LH || LH.pcs.get(id) !== ent) { pc.close(); return; }
+    await db.doc("livesig/" + id).update({ answer: pc.localDescription.sdp, av: d.v, hs: LH.hs });
+  } catch (e) { if (LH && LH.pcs.get(id) === ent) LH.pcs.delete(id); }
+}
+function lhPcsClose() {
+  if (!LH) return;
+  LH.unsubS && LH.unsubS(); LH.unsubS = null;
+  if (LH.pcs) for (const e of LH.pcs.values()) { try { e.pc && e.pc.close(); } catch (er) {} }
+  if (LH.pcs) LH.pcs.clear();
+  lhFocus(null);
+}
+function lhLive(id) { const e = LH && LH.pcs && LH.pcs.get(id); return e && e.ok && e.stream ? e.stream : null; }
+function lhSetScreen(scr, id, img) {
+  const v = scr.querySelector("video"), im = scr.querySelector("img"), st = lhLive(id);
+  if (st) {
+    if (v.srcObject !== st) { v.srcObject = st; v.play().catch(() => {}); }
+    else if (v.paused) v.play().catch(() => {});
+    scr.dataset.m = "v";
+  } else if (typeof img === "string" && img.startsWith("data:image/jpeg;base64,")) {
+    if (v.srcObject) v.srcObject = null;
+    if (im.getAttribute("src") !== img) im.src = img;
+    scr.dataset.m = "i";
+  } else { if (v.srcObject && !st) v.srcObject = null; scr.dataset.m = ""; }
+}
+function lhAttach(id) {
+  if (!LH) return;
+  const el = LH.cards.get(id), p = LH.players.get(id);
+  if (el && el.querySelector(".scr")) lhSetScreen(el.querySelector(".scr"), id, p && p.img);
+  if (LH.focus === id) lhFocusUpd();
+}
+function lhFocus(id) {
+  const old = $("lhFocus");
+  if (!id || !LH) { if (old) { const v = old.querySelector("video"); if (v) v.srcObject = null; old.remove(); } if (LH) LH.focus = null; return; }
+  LH.focus = id;
+  let f = old;
+  if (!f) {
+    f = document.createElement("div"); f.id = "lhFocus"; f.className = "lh-focus";
+    f.innerHTML = `<div class="lf-box"><div class="scr big"><video muted autoplay playsinline></video><img alt=""><div class="ph"><span class="av"></span><em>Đang chờ hình ảnh từ máy của em…</em></div></div><div class="lf-info"><span class="rk"></span><span class="av"></span><span class="nm"><b></b><small></small></span><span class="sc"></span><button class="lh-btn" type="button">Đóng</button></div></div>`;
+    f.addEventListener("click", (e) => { if (e.target === f || e.target.closest("button")) lhFocus(null); });
+    $("liveHost").appendChild(f);
+  }
+  lhFocusUpd();
+}
+function lhFocusUpd() {
+  const f = $("lhFocus"); if (!f || !LH || !LH.focus) return;
+  const id = LH.focus, p = LH.players.get(id);
+  if (!p) { lhFocus(null); return; }
+  const list = lhRanked(), r = list.findIndex((x) => x.id === id) + 1;
+  f.querySelectorAll(".av").forEach((a) => { a.style.background = liveColor(p.name); a.textContent = liveInit(p.name); });
+  f.querySelector(".rk").textContent = r ? "#" + r : "";
+  f.querySelector("b").textContent = String(p.name || "Bạn").slice(0, 40);
+  f.querySelector("small").textContent = `${p.cls ? p.cls + " · " : ""}Đúng ${p.correct || 0}/${p.total || 0}${p.state !== "play" ? " · " + (LIVE_STATE[p.state] || "") : ""}`;
+  f.querySelector(".sc").textContent = (p.score || 0).toLocaleString("vi-VN");
+  lhSetScreen(f.querySelector(".scr"), id, p.img);
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("lhFocus") && !document.querySelector(".cfm")) lhFocus(null); });
+
 // Thoát giữa trận: hỏi lại, ghi trạng thái "đã thoát"
 document.addEventListener("click", (e) => {
   if (!e.target || e.target.id !== "gQuit" || !LP || !G || !G.cfg.live) return;
   if (LP.final) { setTimeout(liveWaitRender, 0); return; }
-  if (!confirm("Thoát bây giờ sẽ kết thúc lượt thi của em trong phòng " + LP.code + ". Thoát?")) { e.stopImmediatePropagation(); e.preventDefault(); return; }
-  liveFinish(null, "quit");
   e.stopImmediatePropagation(); e.preventDefault();
+  const lp = LP;
+  askConfirm("Thoát bây giờ sẽ kết thúc lượt thi của em trong phòng " + LP.code + ". Thoát?", "Thoát").then((ok) => { if (ok && LP === lp && !lp.final) liveFinish(null, "quit"); });
 }, true);
 $("liveJoinBtn").addEventListener("click", () => liveJoin($("liveCode").value));
 $("liveCode").addEventListener("keydown", (e) => { if (e.key === "Enter") liveJoin($("liveCode").value); });
@@ -8592,7 +9815,7 @@ function maybeAskSubject() {
   if (!picked) openSubject(true);
 }
 
-window.__quiz = { mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
+window.__quiz = { bomb: () => ({ BM, BR, sim: BM && BM.sim }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
 initStore();
 })();
