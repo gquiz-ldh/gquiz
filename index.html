@@ -888,6 +888,16 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .lf-info .nm { flex: 1; min-width: 0; } .lf-info .nm b { display: block; font-size: 20px; } .lf-info .nm small { opacity: .8; }
 .lf-info .sc { font: 800 26px var(--f-display); }
 .lf-info .av { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-weight: 800; color: #fff; }
+.rtag { position: absolute; transform: translate(-50%, -100%); padding: 2px 8px; border-radius: 8px; background: rgba(20,22,48,.78); color: #fff; font: 800 12px Nunito, sans-serif; white-space: nowrap; pointer-events: none; border-bottom: 3px solid var(--c, #fff); }
+.r-mp { margin-top: 14px; padding: 14px; border-radius: 16px; border: 1px dashed var(--line); background: var(--paper); }
+.r-mp .label { display: block; margin-bottom: 8px; }
+.r-stand { display: grid; gap: 4px; margin-top: 10px; text-align: left; }
+.r-stand div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--paper); }
+.r-stand div.me { outline: 2px solid var(--accent); }
+.r-mini { position: absolute; left: 8px; bottom: 8px; display: grid; gap: 3px; pointer-events: none; z-index: 3; }
+.r-mini div { display: flex; align-items: center; gap: 6px; font: 800 12px Nunito, sans-serif; color: #fff; background: rgba(20,22,48,.62); border-radius: 8px; padding: 2px 8px; }
+.r-mini i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.r-mini div.me { background: rgba(60,40,140,.85); }
 </style>
 
 <div class="wrap">
@@ -1026,6 +1036,16 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <div id="gRaceOpts" class="section-gap" hidden>
           <span class="label">Chọn màu xe</span>
           <div id="gCarPick"></div>
+          <div class="r-mp" id="rMp">
+            <span class="label">Đua cùng bạn bè · 2–4 người trên cùng một đường đua</span>
+            <div class="b-actions">
+              <button class="btn" id="rRandom" type="button">Ghép phòng ngẫu nhiên</button>
+              <button class="btn" id="rCreate" type="button">Tạo phòng đua</button>
+              <span class="b-joinrow"><input id="rCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng đua xe" autocomplete="off"><button class="btn" id="rJoinBtn" type="button">Vào phòng</button></span>
+            </div>
+            <div class="hint" style="margin-top:8px">Cả phòng trả lời cùng một bộ câu hỏi theo vòng đang chọn. Trả lời đúng và nhanh thì xe chạy nhanh, sai thì xe đâm chướng ngại và chậm lại. Ai về đích trước thắng.</div>
+            <div class="notice warn" id="rOnlineNote" style="margin-top:8px" hidden>Đăng nhập để tạo phòng và đua cùng bạn bè.</div>
+          </div>
         </div>
         <div id="gMobaOpts" class="section-gap" hidden>
           <span class="label">Chọn tướng</span>
@@ -1086,6 +1106,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       </div>
       <div id="liveWait" class="live-wait" hidden></div>
       <div id="bRoom" class="b-room" hidden></div>
+      <div id="rRoom" class="b-room" hidden></div>
       <div id="bWrap" class="b-wrap" hidden>
         <div class="b-top"><div class="b-players" id="bPlayers"></div><div class="b-topr"><span class="b-time" id="bTime"></span><button class="pill" id="bFull">Toàn màn hình</button><button class="pill" id="bQuit">Thoát</button></div></div>
         <div class="b-board"><canvas id="bCanvas" aria-label="Bản đồ đấu bom nước"></canvas><div class="b-msg" id="bMsg"></div><div class="b-q" id="bQ" hidden></div><div class="overlay" id="bOver" hidden></div></div>
@@ -5240,7 +5261,7 @@ try { selCar = +(localStorage.getItem("gquiz-car") || 0) % 4; } catch (e) {}
 const OBSTACLES = ["cones", "barrel", "rock", "barrier", "puddle", "tires"];
 const OB_NAME = { cones: "Hàng cọc giao thông", barrel: "Thùng phuy lăn", rock: "Tảng đá rơi", barrier: "Rào chắn", puddle: "Vũng nước trơn", tires: "Chồng lốp xe" };
 
-function RaceScene(THREE, carColor, nObs) {
+function RaceScene(THREE, carColor, nObs, mp) {
   const B = mk3(THREE);
   const { mat, sph, at, face } = B;
   const box = (x, y, z, m) => new THREE.Mesh(new THREE.BoxGeometry(x, y, z), m);
@@ -5307,7 +5328,11 @@ function RaceScene(THREE, carColor, nObs) {
   const speedLines = [];
   for (let k = 0; k < 26; k++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 2.5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); l.userData.noShadow = true; const side = k % 2 ? 1 : -1; l.position.set(side * (4.8 + Math.random() * 3), 0.4 + Math.random() * 3, -Math.random() * 60); s3.add(l); speedLines.push(l); }
   const rivalCols = [0xff5a5f, 0x3aa8ff, 0xffc23d, 0xa05cff].filter((c) => c !== carColor).slice(0, 2);
-  const rivals = rivalCols.map((c, i) => { const r = car(c, [0xff8a3d, 0x2fbf71][i]); r.lane = i ? 2.8 : -2.8; r.off = 1.2 + i * 0.6; r.vis = r.off; s3.add(r.g); castAll(r.g); return r; });
+  // đua nhiều người: xe của các bạn cùng phòng thay cho xe máy
+  const rivals = mp ? mp.rivals.map((p, i) => { const r = car(p.col, [0xff8a3d, 0x2fbf71, 0xe8423f][i % 3]); r.lane = [-2.7, 2.7, 0][i % 3]; r.off = 0; r.vis = 0; r.id = p.id; s3.add(r.g); castAll(r.g);
+      if ($("g3dLabels")) { r.tag = document.createElement("div"); r.tag.className = "rtag"; r.tag.textContent = p.name; r.tag.style.setProperty("--c", "#" + p.col.toString(16).padStart(6, "0")); $("g3dLabels").appendChild(r.tag); }
+      return r; })
+    : rivalCols.map((c, i) => { const r = car(c, [0xff8a3d, 0x2fbf71][i]); r.lane = i ? 2.8 : -2.8; r.off = 1.2 + i * 0.6; r.vis = r.off; s3.add(r.g); castAll(r.g); return r; });
   const fx = [];
   const labelLayer = $("g3dLabels");
   const sc = {
@@ -5341,8 +5366,18 @@ function RaceScene(THREE, carColor, nObs) {
         this.obs.state = "hit"; this.obs.onPass = () => res();
       });
     },
-    shift(delta) { rivals.forEach((r, i) => { r.off = Math.max(-4, Math.min(6, r.off + delta * (1 - i * 0.15))); }); },
-    position() { return 1 + rivals.filter((r) => r.off > 0).length; },
+    shift(delta) { if (mp) return; rivals.forEach((r, i) => { r.off = Math.max(-4, Math.min(6, r.off + delta * (1 - i * 0.15))); }); },
+    position() { return mp && this.mpPos ? this.mpPos() : 1 + rivals.filter((r) => r.off > 0).length; },
+    // tiến độ của chính mình trên đường đua (đơn vị: chướng ngại; về đích = nObs + 0.5)
+    progress(idx) {
+      const ob = this.obs;
+      if (this.done) return nObs + 0.5;
+      if (this.finishArch) return nObs + Math.max(0, Math.min(0.5, (this.finishArch.position.z + 60) / 120));
+      if (!ob) return this.lastProg || idx;
+      const z = ob.g.position.z;
+      const f = ob.state === "coming" ? 0.8 * Math.max(0, Math.min(1, (z + 70) / 59)) : ob.state === "wait" ? 0.8 : 0.8 + 0.2 * Math.max(0, Math.min(1, (z + 11) / 17));
+      return (this.lastProg = Math.max(this.lastProg || 0, idx + f));
+    },
     finish() {
       const arch = new THREE.Group();
       for (const sx of [-1, 1]) arch.add(at(cyl(0.2, 0.2, 4.2, mat(0xffffff)), sx * 4.6, 2.1, 0));
@@ -5384,9 +5419,21 @@ function RaceScene(THREE, carColor, nObs) {
       if (this.speed > 3 && Math.random() < dt * this.speed * 0.9) { const m = sph(0.12 + Math.random() * 0.08, mat(0xe9ecf4, { transparent: true, opacity: 0.8 }), 8, 6); m.position.set(this.laneVis + (Math.random() < 0.5 ? -0.45 : 0.45), 0.35, 1.45); s3.add(m); fx.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 0.6, 0.9, this.speed * 0.35), life: 0, max: 0.6 }); }
       if (this.flame > 0) { this.flame -= dt; if (Math.random() < 0.7) { const m = sph(0.14, mat([0xffc23d, 0xff7a1a, 0xff4d4d][Math.floor(Math.random() * 3)], { emissive: 0xff7a1a, emissiveIntensity: 1 }), 8, 6); m.position.set(this.laneVis + (Math.random() - 0.5) * 0.6, 0.5, 1.5); s3.add(m); fx.push({ m, v: new THREE.Vector3((Math.random() - 0.5), 0.5, 6), life: 0, max: 0.35 }); } }
       // rivals: positive off = ahead of the player
+      if (mp && this.mpOff) rivals.forEach((r, i) => { r.off = this.mpOff(r.id); });
       rivals.forEach((r, i) => {
-        r.vis += (r.off - r.vis) * Math.min(1, dt * 1.5);
-        r.g.position.set(r.lane + Math.sin(t * 0.9 + i * 2) * 0.25, Math.abs(Math.sin(t * 18 + i)) * 0.02, -r.vis * 4.5);
+        r.vis += (r.off - r.vis) * Math.min(1, dt * (mp ? 4 : 1.5));
+        if (mp) {
+          const near = r.lane === 0 && Math.abs(r.vis) < 1.1; // xe đi giữa đường: tránh chồng lên xe mình
+          r.g.visible = r.vis > -1.7;
+          if (near) r.lane0 = (r.lane0 || 0) + ((-1.45) - (r.lane0 || 0)) * Math.min(1, dt * 4); else r.lane0 = (r.lane0 || 0) * Math.max(0, 1 - dt * 4);
+        }
+        r.g.position.set(r.lane + (r.lane0 || 0) + Math.sin(t * 0.9 + i * 2) * 0.25, Math.abs(Math.sin(t * 18 + i)) * 0.02, -r.vis * 4.5);
+        if (r.tag) {
+          const v = r.g.position.clone(); v.y += 2.3; v.project(cam);
+          const show = r.g.visible && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+          r.tag.style.display = show ? "" : "none";
+          if (show) { r.tag.style.left = ((v.x + 1) / 2 * 100) + "%"; r.tag.style.top = ((1 - v.y) / 2 * 100) + "%"; }
+        }
         r.g.rotation.y = Math.cos(t * 0.9 + i * 2) * -0.05;
         r.wheels.forEach((w) => w.rotation.x -= (this.speed + 2) * dt * 2.2);
       });
@@ -5406,15 +5453,16 @@ function updRaceHud() {
   const pos = scene && scene.position ? scene.position() : 1;
   hud(`<span class="pill">${hearts(G.hearts, G.R.hearts)}</span><span class="pill">Điểm ${G.score.toLocaleString("vi-VN")}</span>`,
     `<span class="pill">${ROUNDS[G.cfg.round].label} · Chướng ngại ${Math.min(G.idx + 1, G.R.n)}/${G.R.n}</span>`,
-    `<span class="pill race-pos">Hạng ${pos}/3</span>`);
+    `<span class="pill race-pos">Hạng ${pos}/${G.cfg.mp && scene && scene.rivals ? scene.rivals.length + 1 : 3}</span>`);
 }
 async function startRace(cfg) {
   const THREE = await three();
   renderer3(); fit3();
   const R = ROUNDS[cfg.round].race;
   const kinds = Array.from({ length: R.n }, (_, i) => OBSTACLES[(i + Math.floor(Math.random() * 6)) % OBSTACLES.length]);
-  scene = RaceScene(THREE, CAR_COLORS[selCar][1], R.n);
+  scene = RaceScene(THREE, CAR_COLORS[selCar][1], R.n, cfg.mp ? rMpScene() : null);
   G = { kind: "race", cfg, R, kinds, idx: 0, hearts: R.hearts, score: 0, streak: 0, correct: 0, total: 0, wrong: [], next: makeQueue(cfg.pool, cfg.round), busy: false };
+  if (cfg.mp) rMpBegin();
   updRaceHud();
   $("gPanel").innerHTML = `<div class="gp-msg">3… 2… 1… Xuất phát!</div>`;
   sfx("step");
@@ -5449,7 +5497,7 @@ async function answerRace(ok, info) {
   if (!G || G.busy || !G.cur) return;
   G.busy = true; clearInterval(qTimer);
   const { q, t0, ui } = G.cur; ui.reveal(); G.total++;
-  const practice = G.cfg.round === "luyen";
+  const practice = G.cfg.round === "luyen" && !G.cfg.mp;
   const box = document.createElement("div"); box.className = "gp-after";
   const msg = document.createElement("div"); msg.className = "gp-msg " + (ok ? "good" : ""); box.appendChild(msg);
   if (!ok) { const a = document.createElement("div"); a.className = "gp-msg"; rich(a, "Đáp án: " + answerText(q)); box.appendChild(a); }
@@ -5479,6 +5527,7 @@ async function answerRace(ok, info) {
 }
 function raceEnd(finished) {
   if (!G) return;
+  if (G.cfg.mp) return rMpEnd(finished);
   const pos = finished ? scene.position() : 3;
   const acc = G.total ? G.correct / G.total : 0;
   const posBonus = finished ? [500, 300, 100][pos - 1] : 0;
@@ -5899,6 +5948,7 @@ function updateLobby() {
   $("gHeistOpts").hidden = selGame !== "heist";
   $("gMonsterOpts").hidden = selGame !== "monster";
   $("gRaceOpts").hidden = selGame !== "race";
+  if (selGame === "race" && typeof rOnlineUi === "function") rOnlineUi();
   $("gMobaOpts").hidden = selGame !== "moba";
   if (selGame === "moba" && !$("gHeroPick").firstChild) $("gHeroPick").appendChild(heroPicker());
   if (selGame === "race" && !$("gCarPick").firstChild) $("gCarPick").appendChild(carPicker());
@@ -7719,6 +7769,309 @@ function bThumb(c) {
   c.restore();
 }
 
+
+/* ================= ĐUA XE NHIỀU NGƯỜI: phòng đua 2–4 người, cùng một đường đua =================
+   Mỗi máy tự chạy cuộc đua của mình (cùng bộ câu hỏi, cùng thứ tự) và gửi tiến độ lên phòng;
+   xe của các bạn khác hiện trên đường theo tiến độ thật của họ. */
+var RR = null;
+const rPid = (code, uid) => code + "__" + String(uid).replace(/[^A-Za-z0-9_\-.~:@+]/g, "_").slice(0, 120);
+const R_OFF = 8; // 1 đoạn chướng ngại = 8 đơn vị lệch trên màn hình
+function rOnlineUi() {
+  const on = bOnline();
+  ["rRandom", "rCreate", "rJoinBtn", "rCode"].forEach((id) => { const el = $(id); if (el) el.disabled = !on; });
+  const n = $("rOnlineNote"); if (n) n.hidden = on;
+}
+function rList() { return RR ? [...RR.players.values()].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)) : []; }
+function rCol(p) { return CAR_COLORS[(+p.car || 0) % CAR_COLORS.length][1]; }
+function rHex(c) { return "#" + c.toString(16).padStart(6, "0"); }
+function rPool() {
+  const by = new Map(bank.map((q) => [q.id, q]));
+  for (const [id, q] of qExtra) if (q && !by.has(id)) by.set(id, q);
+  const pool = (RR.room.qids || []).map((id) => by.get(id)).filter(Boolean);
+  pool.liveSeq = true;
+  return pool;
+}
+function rWrite(data) { if (!RR) return Promise.resolve(); return db.doc("racerp/" + rPid(RR.code, auth.id)).update({ ...data, at: Date.now() }).catch(() => {}); }
+// bảng xếp hạng của ván hiện tại: về đích sớm hơn đứng trước, rồi tới ai đi xa hơn, xe hỏng/thoát xếp cuối
+function rStandings(run, meLive) {
+  const list = rList().filter((p) => p.run === run).map((p) => (meLive && p.uid === auth.id ? { ...p, ...meLive } : p));
+  list.sort((a, b) => {
+    const fa = a.fin > 0, fb = b.fin > 0;
+    if (fa !== fb) return fa ? -1 : 1;
+    if (fa) return a.fin - b.fin;
+    if (!!a.out !== !!b.out) return a.out ? 1 : -1;
+    return (b.prog || 0) - (a.prog || 0);
+  });
+  return list;
+}
+function rStateText(p, n) {
+  if (p.fin > 0) return `Về đích · ${(p.fin / 1000).toFixed(1)} giây`;
+  if (p.out) return "Dừng đua";
+  return `Đang đua · ${Math.min(100, Math.round(((p.prog || 0) / (n + 0.5)) * 100))}%`;
+}
+/* ---------- tạo / vào / rời phòng ---------- */
+async function rCreate(isPublic) {
+  if (!bOnline()) { toast("Hãy đăng nhập để tạo phòng đua"); return; }
+  const pool = uniqPool(gamePool()).filter((q) => q.id && !String(q.id).startsWith("demo"));
+  if (!pool.length) { toast("Chưa có câu hỏi phù hợp để mở phòng đua"); return; }
+  $("rCreate").disabled = true;
+  try {
+    let code = "";
+    for (let k = 0; k < 6; k++) {
+      code = String(10000 + Math.floor(Math.random() * 90000));
+      const d = await withTimeout(db.doc("racer/" + code).get(), 8000).catch(() => null);
+      if (!d || !d.exists || ((d.data() || {}).status === "closed" && Date.now() - ((d.data() || {}).hb || 0) > 3600e3)) break;
+    }
+    const now = Date.now();
+    const room = { code, host: auth.id, hostName: bMyName(), public: !!isPublic, status: "lobby", round: selRound, subject: curSubject, topic: $("gTopic").value || "",
+      qids: shuffle(pool).slice(0, 150).map((q) => q.id), run: 0, startAt: 0, n: 1, createdAt: now, hb: now };
+    try { await db.doc("racer/" + code).set(room); } catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền tạo phòng." : "Không tạo được phòng, kiểm tra mạng"); return; }
+    await rEnter(code, room, true);
+  } finally { $("rCreate").disabled = false; rOnlineUi(); }
+}
+async function rRandom() {
+  if (!bOnline()) { toast("Hãy đăng nhập để ghép phòng"); return; }
+  $("rRandom").disabled = true;
+  try {
+    const snap = await withTimeout(db.collection("racer").where("status", "==", "lobby").where("public", "==", true).get(), 10000);
+    const now = Date.now();
+    const rooms = snap.docs.map((d) => d.data()).filter((r) => r && r.host !== auth.id && now - (r.hb || 0) < 45000 && (r.n || 1) < 4).sort((a, b) => (b.n || 1) - (a.n || 1));
+    for (const r of rooms) { if (await rJoin(r.code, true)) return; }
+    toast("Chưa có phòng đang chờ, đã tạo phòng mới cho bạn");
+    await rCreate(true);
+  } catch (e) { toast("Chưa ghép được phòng, thử lại"); }
+  finally { $("rRandom").disabled = false; rOnlineUi(); }
+}
+async function rJoin(code, quiet) {
+  code = String(code || "").replace(/\D/g, "");
+  if (code.length !== 5) { if (!quiet) toast("Mã phòng gồm 5 chữ số"); return false; }
+  if (!bOnline()) { toast("Hãy đăng nhập để vào phòng"); return false; }
+  let d;
+  try { const s = await withTimeout(db.doc("racer/" + code).get(), 10000); if (!s.exists) throw { code: "nf" }; d = s.data(); }
+  catch (e) { if (!quiet) toast(e?.code === "nf" ? "Không tìm thấy phòng đua " + code : "Chưa kết nối được phòng"); return false; }
+  if (d.host === auth.id && d.status !== "closed") { await rEnter(code, d, true); return true; }
+  if (d.status === "closed") { if (!quiet) toast("Phòng đã đóng"); return false; }
+  if (d.status === "play") { if (!quiet) toast("Phòng đang đua, chờ ván sau nhé"); return false; }
+  try {
+    const ps = await withTimeout(db.collection("racerp").where("code", "==", code).get(), 8000);
+    if (ps.docs.length >= 4 && !ps.docs.some((x) => (x.data() || {}).uid === auth.id)) { if (!quiet) toast("Phòng đã đủ 4 người"); return false; }
+  } catch (e) {}
+  await rEnter(code, d, false);
+  return true;
+}
+async function rEnter(code, room, host) {
+  rLeave(true, true);
+  const me = { code, uid: auth.id, name: bMyName(), car: selCar, run: room.run || 0, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, joinedAt: Date.now(), at: Date.now() };
+  try { await db.doc("racerp/" + rPid(code, auth.id)).set(me); }
+  catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền vào phòng đua." : "Không vào được phòng, kiểm tra mạng"); if (host) db.doc("racer/" + code).update({ status: "closed" }).catch(() => {}); return; }
+  RR = { code, host, room, players: new Map([[auth.id, me]]), unsubs: [], hb: null, ranRun: room.status === "play" ? room.run : (room.run || 0), sendT: null, last: "" };
+  if (G) stopGame();
+  $("gLobby").hidden = true; $("gStage").hidden = true; $("rRoom").hidden = false;
+  RR.unsubs.push(db.doc("racer/" + code).onSnapshot((s) => { if (!RR || RR.code !== code) return; if (!s.exists) { rGone("Phòng đã bị xoá"); return; } RR.room = s.data(); rOnRoom(); }, () => {}));
+  RR.unsubs.push(db.collection("racerp").where("code", "==", code).onSnapshot((snap) => { if (!RR || RR.code !== code) return; RR.players = new Map(snap.docs.map((d) => { const x = d.data(); return [x.uid, x]; })); rOnPlayers(); }, () => {}));
+  if (host) RR.hb = setInterval(() => { if (RR && RR.host && RR.room.status !== "closed") db.doc("racer/" + code).update({ hb: Date.now() }).catch(() => {}); }, 20000);
+  sfx("ok");
+  rRoomUi();
+}
+function rLeave(silent, quiet) {
+  if (!RR) return;
+  const rr = RR;
+  if (!silent && rr.host && rr.room.status === "play") { askConfirm("Bạn là chủ phòng. Rời phòng sẽ đóng phòng đua của mọi người. Rời phòng?", "Rời phòng").then((ok) => { if (ok && RR === rr) rLeave(true); }); return; }
+  RR = null;
+  rr.unsubs.forEach((u) => { try { u(); } catch (e) {} }); clearInterval(rr.hb); clearInterval(rr.sendT);
+  if (rr.host) {
+    db.doc("racer/" + rr.code).update({ status: "closed", hb: Date.now() }).catch(() => {});
+    writeMany([...rr.players.keys()].map((uid) => ({ path: "racerp/" + rPid(rr.code, uid), op: "delete" }))).catch(() => {});
+  } else db.doc("racerp/" + rPid(rr.code, auth.id)).delete().catch(() => {});
+  $("rRoom").hidden = true;
+  if (!quiet) { if (G && G.cfg.mp) { stopGame(); $("gOverlay").hidden = true; $("gStage").hidden = true; } $("gLobby").hidden = false; if (typeof updateLobby === "function") updateLobby(); }
+}
+function rGone(msg) {
+  if (!RR) return;
+  const racing = G && G.cfg.mp;
+  if (racing) { RR.closed = true; toast(msg + ". Bạn vẫn chạy nốt cuộc đua này."); return; }
+  rLeave(true); toast(msg);
+}
+/* ---------- phòng chờ ---------- */
+function rOnRoom() {
+  const r = RR.room;
+  if (r.status === "closed") { rGone("Chủ phòng đã đóng phòng"); return; }
+  if (r.status === "play" && r.run > RR.ranRun) { RR.ranRun = r.run; rCountdown(); return; }
+  if (!(G && G.cfg.mp) && !RR.counting) rRoomUi();
+}
+function rOnPlayers() {
+  const r = RR.room, list = rList();
+  if (RR.host) {
+    if ((r.n || 0) !== list.length && r.status !== "closed") { r.n = list.length; db.doc("racer/" + RR.code).update({ n: list.length }).catch(() => {}); }
+    if (r.status === "play") {
+      const cur = list.filter((p) => p.run === r.run);
+      const allDone = cur.length && cur.every((p) => p.fin > 0 || p.out);
+      if ((allDone || Date.now() - (r.startAt || 0) > 15 * 60000) && !RR.ending) {
+        RR.ending = true;
+        setTimeout(() => { if (RR && RR.host) db.doc("racer/" + RR.code).update({ status: "lobby", hb: Date.now() }).then(() => { if (RR) RR.ending = false; }, () => { if (RR) RR.ending = false; }); }, 1500);
+      }
+    }
+  }
+  if (G && G.cfg.mp) { rMini(); rStandRender(); }
+  else if (!$("rRoom").hidden && !RR.counting) rRoomUi();
+}
+function rRoomUi() {
+  if (!RR) return;
+  const r = RR.room, list = rList(), box = $("rRoom");
+  const n = (ROUNDS[r.round] && ROUNDS[r.round].race && ROUNDS[r.round].race.n) || 8;
+  const slot = (i) => {
+    const p = list[i];
+    if (!p) return `<div class="b-slot empty"><span class="b-dot"></span><div><b>Chỗ trống</b><small>Chờ người chơi</small></div></div>`;
+    const st = r.status === "play" && p.run === r.run ? rStateText(p, n) : p.uid === r.host ? "Chủ phòng" : "Sẵn sàng";
+    return `<div class="b-slot${p.uid === auth.id ? " me" : ""}"><span class="b-dot" style="background:${rHex(rCol(p))}"></span><div><b>${esc(p.name || "Bạn")}${p.uid === auth.id ? " · bạn" : ""}</b><small>${esc(st)}</small></div></div>`;
+  };
+  const last = r.run > 0 && r.status === "lobby" ? rStandings(r.run) : [];
+  const lastHtml = last.length ? `<div class="label section-gap">Kết quả ván vừa rồi</div><div class="r-stand">${last.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name || "Bạn")}</span><span>${esc(p.fin > 0 ? (p.fin / 1000).toFixed(1) + " giây" : p.out ? "Không về đích" : "—")}</span></div>`).join("")}</div>` : "";
+  const waiting = r.status === "play" ? "Cuộc đua đang diễn ra…" : RR.host ? (list.length < 2 ? "Cần ít nhất 2 người. Gửi mã phòng cho bạn bè hoặc bật ghép ngẫu nhiên." : "Đủ người rồi, bấm Bắt đầu đua!") : "Đã vào phòng. Chờ chủ phòng bắt đầu…";
+  box.innerHTML = `<div class="b-room-head"><div><div class="label">Phòng đua xe</div><div class="b-code">${esc(RR.code)}</div><div class="hint">${esc((ROUNDS[r.round] || {}).label || "")} · ${n} chướng ngại · ${esc(r.subject || "")}${r.topic ? " · " + esc(r.topic) : ""} · tối đa 4 người</div></div>
+    ${RR.host ? `<label class="b-pub"><input type="checkbox" id="rPub"${r.public ? " checked" : ""}> Cho ghép ngẫu nhiên</label>` : ""}</div>
+    <div class="b-slots">${[0, 1, 2, 3].map(slot).join("")}</div>${lastHtml}<div class="notice section-gap">${waiting}</div>
+    <div class="row section-gap">${RR.host ? `<button class="btn primary" id="rStartBtn"${r.status !== "lobby" || list.length < 2 ? " disabled" : ""}>${r.run ? "Đua ván mới" : "Bắt đầu đua"}</button>` : ""}<button class="btn" id="rLeaveBtn">Rời phòng</button></div>`;
+  const pub = $("rPub"); if (pub) pub.onchange = () => { RR.room.public = pub.checked; db.doc("racer/" + RR.code).update({ public: pub.checked, hb: Date.now() }).catch(() => {}); };
+  const st = $("rStartBtn"); if (st) st.onclick = rStart;
+  $("rLeaveBtn").onclick = () => rLeave(false);
+}
+async function rStart() {
+  if (!RR || !RR.host || RR.room.status !== "lobby") return;
+  if (rList().length < 2) { toast("Cần ít nhất 2 người để đua"); return; }
+  const run = (RR.room.run || 0) + 1;
+  $("rStartBtn").disabled = true;
+  try { await db.doc("racer/" + RR.code).update({ status: "play", run, startAt: Date.now() + 4500, qids: shuffle((RR.room.qids || []).slice()), hb: Date.now() }); }
+  catch (e) { toast("Không bắt đầu được, thử lại"); rRoomUi(); }
+}
+function rCountdown() {
+  const r = RR.room, rr = RR;
+  RR.counting = true;
+  rWrite({ run: r.run, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, car: selCar });
+  ensureQs(r.qids || []).catch(() => {});
+  if (G) { stopGame(); $("gOverlay").hidden = true; }
+  $("gStage").hidden = true; $("gLobby").hidden = true; $("rRoom").hidden = false;
+  $("rRoom").innerHTML = `<div style="text-align:center"><div class="label">Phòng đua ${esc(RR.code)} · ván ${r.run}</div><h2>Chuẩn bị xuất phát!</h2><div class="b-code" id="rCount" style="font-size:72px">3</div><div class="hint">Trả lời đúng và nhanh để xe bứt tốc.</div></div>`;
+  const step = () => {
+    if (RR !== rr) return;
+    const left = r.startAt - Date.now();
+    if (left <= 0) { RR.counting = false; rLaunch(); return; }
+    const el = $("rCount"); const n = Math.ceil(left / 1000);
+    if (el && el.textContent !== String(n)) { el.textContent = n; sfx("tick"); }
+    setTimeout(step, 200);
+  };
+  step();
+}
+async function rLaunch() {
+  if (!RR) return;
+  let pool = rPool();
+  if (pool.length < (RR.room.qids || []).length) { await ensureQs(RR.room.qids || []).catch(() => {}); if (!RR) return; pool = rPool(); }
+  if (!pool.length) { toast("Không tải được câu hỏi của phòng"); rRoomUi(); return; }
+  // xe của các bạn: màu xe riêng, trùng màu thì đổi màu khác
+  const used = new Set([CAR_COLORS[selCar][1]]), extra = [0x2fbf71, 0xff8a3d, 0x30c5d8, 0xf06bc4];
+  RR.rivals = rList().filter((p) => p.uid !== auth.id).slice(0, 3).map((p) => {
+    let col = rCol(p); if (used.has(col)) col = CAR_COLORS.map((c) => c[1]).concat(extra).find((c) => !used.has(c));
+    used.add(col); return { id: p.uid, name: String(p.name || "Bạn").slice(0, 16), col };
+  });
+  $("rRoom").hidden = true;
+  launch({ game: "race", round: RR.room.round, name: bMyName(), pool, topic: RR.room.topic || "", mp: RR.code });
+}
+/* ---------- trong cuộc đua ---------- */
+function rMpScene() { return { rivals: (RR && RR.rivals) || [] }; }
+function rMyLive() {
+  if (!G || !scene || !scene.progress) return null;
+  return { prog: scene.progress(G.idx), fin: G.mpFin || 0, out: !!G.mpOut };
+}
+function rMpBegin() {
+  if (!RR || !G) return;
+  G.mpT0 = performance.now(); RR.disp = new Map(); RR.last = "";
+  scene.mpOff = (id) => {
+    const p = RR && RR.players.get(id), target = p && p.run === RR.room.run ? (p.fin > 0 ? G.R.n + 0.5 : p.prog || 0) : 0;
+    let d = RR.disp.get(id); d = d === undefined ? target : d + (target - d) * 0.08;
+    RR.disp.set(id, d);
+    return Math.max(-3, Math.min(13, (d - scene.progress(G.idx)) * R_OFF));
+  };
+  scene.mpPos = () => {
+    const me = rMyLive(); if (!me || !RR) return 1;
+    return 1 + rList().filter((o) => o.uid !== auth.id && o.run === RR.room.run && (o.fin > 0 ? !me.fin || o.fin < me.fin : !o.out && !me.fin && (o.prog || 0) > me.prog)).length;
+  };
+  const stage = document.querySelector("#gStage .stage");
+  if (stage && !$("rMini")) { const m = document.createElement("div"); m.className = "r-mini"; m.id = "rMini"; stage.appendChild(m); }
+  clearInterval(RR.sendT); RR.sendT = setInterval(rMpSend, 450);
+  rMini();
+}
+function rMpSend() {
+  if (!RR || !G || !G.cfg.mp) { if (RR) clearInterval(RR.sendT); return; }
+  const me = rMyLive(); if (!me) return;
+  const data = { prog: Math.round(me.prog * 1000) / 1000, hearts: Number.isFinite(G.hearts) ? G.hearts : null, score: G.score, correct: G.correct, total: G.total };
+  const sig = JSON.stringify(data);
+  if (sig !== RR.last) { RR.last = sig; rWrite(data); }
+  rMini(); updRaceHud();
+}
+function rMini() {
+  const m = $("rMini"); if (!m || !RR || !G) return;
+  const list = rStandings(RR.room.run, rMyLive());
+  m.innerHTML = list.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}</span><i style="background:${rHex(p.uid === auth.id ? CAR_COLORS[selCar][1] : ((RR.rivals || []).find((x) => x.id === p.uid) || {}).col || rCol(p))}"></i>${esc(String(p.name || "Bạn").slice(0, 14))}${p.fin > 0 ? " 🏁" : p.out ? " ✖" : ""}</div>`).join("");
+}
+function rMpEnd(finished) {
+  const el = performance.now() - (G.mpT0 || performance.now());
+  if (RR) clearInterval(RR.sendT);
+  if (finished) G.mpFin = Math.max(1, Math.round(el)); else G.mpOut = true;
+  const run = RR ? RR.room.run : 0;
+  const others = RR ? rList().filter((p) => p.uid !== auth.id && p.run === run) : [];
+  const N = others.length + 1;
+  const pos = finished ? 1 + others.filter((o) => o.fin > 0 && o.fin < G.mpFin).length : N;
+  const bonus = finished ? [500, 300, 150, 50][pos - 1] || 0 : 0;
+  G.score += Math.round(bonus * ROUNDS[G.cfg.round].mult);
+  rWrite({ prog: finished ? G.R.n + 0.5 : Math.round(scene.progress(G.idx) * 1000) / 1000, fin: G.mpFin || 0, out: !finished, score: G.score, correct: G.correct, total: G.total, hearts: Number.isFinite(G.hearts) ? G.hearts : null });
+  if (finished && pos === 1) sfx("win"); else if (!finished) sfx("lose");
+  const acc = G.total ? G.correct / G.total : 0;
+  const title = finished ? (pos === 1 ? `Về đích đầu tiên! Hạng 1/${N}` : `Về đích hạng ${pos}/${N}`) : "Xe hỏng giữa đường!";
+  later(() => {
+    showResult({ title, win: finished && pos === 1, passed: false, wrong: G.wrong, rec: null,
+      lines: [finished ? `Thời gian: ${(G.mpFin / 1000).toFixed(1)} giây` : "Hết lượt sai, xe dừng đua", `Điểm: ${G.score.toLocaleString("vi-VN")}`, `Đúng ${G.correct}/${G.total} câu (${Math.round(acc * 100)}%)`, bonus ? `Thưởng hạng ${pos}: +${bonus}` : ""] });
+    rResultExtra();
+  }, finished ? 1200 : 300);
+}
+function rResultExtra() {
+  const card = document.querySelector("#gOverlay .result-card"); if (!card) return;
+  const rk = card.querySelector(".res-rank"); rk.innerHTML = `<div class="label">Bảng xếp hạng phòng đua</div><div class="r-stand" id="rStand"></div>`;
+  const btns = card.querySelector(".res-btns"); btns.innerHTML = "";
+  const b1 = document.createElement("button"); b1.className = "btn primary"; b1.textContent = RR && !RR.closed ? "Về phòng đua" : "Về sảnh"; b1.onclick = rBackToRoom; btns.appendChild(b1);
+  if (RR && !RR.closed) { const b2 = document.createElement("button"); b2.className = "btn"; b2.textContent = "Rời phòng"; b2.onclick = () => { rBackToRoom(); rLeave(false); }; btns.appendChild(b2); }
+  rStandRender();
+}
+function rStandRender() {
+  const box = $("rStand"); if (!box || !RR || !G) return;
+  const list = rStandings(RR.room.run, rMyLive()), n = G.R.n;
+  box.innerHTML = list.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name || "Bạn")}</span><span>${esc(rStateText(p, n))}</span></div>`).join("");
+  if (G.mpFin) { // cập nhật lại hạng của mình nếu có bạn về đích sát nút
+    const pos = list.findIndex((p) => p.uid === auth.id) + 1, h = document.querySelector("#gOverlay .result-card h2");
+    if (h && pos) h.textContent = pos === 1 ? `Về đích đầu tiên! Hạng 1/${list.length}` : `Về đích hạng ${pos}/${list.length}`;
+  }
+}
+function rBackToRoom() {
+  if (RR) clearInterval(RR.sendT);
+  stopGame(); $("gOverlay").hidden = true; $("gStage").hidden = true;
+  if (RR && RR.closed) { rLeave(true); }
+  if (RR) { $("rRoom").hidden = false; rRoomUi(); } else { $("gLobby").hidden = false; if (typeof updateLobby === "function") updateLobby(); }
+}
+// Nút Thoát khi đang đua nhiều người: hỏi lại, xe dừng đua, quay về phòng
+document.addEventListener("click", (e) => {
+  if (!e.target || e.target.id !== "gQuit" || !G || !G.cfg.mp) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (!$("gOverlay").hidden || G.mpFin || G.mpOut) { rBackToRoom(); return; }
+  askConfirm("Thoát cuộc đua? Xe của bạn sẽ dừng lại và xếp sau các bạn còn đang đua.", "Thoát").then((ok) => {
+    if (!ok || !G || !G.cfg.mp) return;
+    G.mpOut = true; rWrite({ out: true, prog: Math.round(scene.progress(G.idx) * 1000) / 1000 });
+    rBackToRoom();
+  });
+}, true);
+$("rCreate").addEventListener("click", () => rCreate(false));
+$("rRandom").addEventListener("click", rRandom);
+$("rJoinBtn").addEventListener("click", () => rJoin($("rCode").value));
+$("rCode").addEventListener("keydown", (e) => { if (e.key === "Enter") rJoin($("rCode").value); });
+$("rCode").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 5); });
 
 /* ================= THI ĐẤU TRỰC TIẾP: nhiều người cùng chơi, giáo viên trình chiếu ================= */
 /* live/{mã}: phòng do giáo viên mở (trò chơi, câu hỏi, trạng thái, hạng)
@@ -9816,7 +10169,7 @@ function maybeAskSubject() {
   if (!picked) openSubject(true);
 }
 
-window.__quiz = { bomb: () => ({ BM, BR, sim: BM && BM.sim }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
+window.__quiz = { bomb: () => ({ BM, BR, sim: BM && BM.sim }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
 initStore();
 })();
