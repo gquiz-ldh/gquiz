@@ -819,7 +819,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .b-pub { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; font-size: 14px; }
 .b-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 8px; }
 .b-slot { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper); }
-.b-slot > div { flex: 1; min-width: 0; } .b-slot b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .b-slot small { color: var(--muted); }
+.b-slot > div { flex: 1; min-width: 0; } .b-slot small { display: block; } .b-slot .b-who { font-size: 12px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .b-kick { color: #c0392b; } .b-slot b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .b-slot small { color: var(--muted); }
 .b-slot.empty { border-style: dashed; opacity: .8; } .b-slot.me { border-color: var(--accent); }
 .b-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--line); flex: none; }
 .b-wrap { display: grid; gap: 8px; justify-items: center; }
@@ -890,6 +890,16 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .lf-info .av { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-weight: 800; color: #fff; }
 .rtag { position: absolute; transform: translate(-50%, -100%); padding: 2px 8px; border-radius: 8px; background: rgba(20,22,48,.78); color: #fff; font: 800 12px Nunito, sans-serif; white-space: nowrap; pointer-events: none; border-bottom: 3px solid var(--c, #fff); }
 .r-mp { margin-top: 14px; padding: 14px; border-radius: 16px; border: 1px dashed var(--line); background: var(--paper); }
+.r-inv { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
+.r-inv-qr { width: 132px; height: 132px; border-radius: 10px; background: #fff; padding: 4px; flex: none; image-rendering: pixelated; }
+.r-inv-t { display: grid; gap: 4px; min-width: 0; justify-items: start; }
+.r-inv-url { overflow-wrap: anywhere; font-size: 12px; }
+@media (max-width: 480px) { .r-inv { flex-direction: column; text-align: center; } .r-inv-t { justify-items: center; } }
+.r-qrbig { position: fixed; inset: 0; z-index: 150; background: rgba(8,12,30,.8); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.r-qrbig-box { background: #fff; color: #1d1450; border-radius: 22px; padding: 22px; display: grid; gap: 10px; justify-items: center; text-align: center; width: min(560px, 100%); }
+.r-qrbig-box img { width: min(420px, 78vw, 62vh); height: auto; image-rendering: pixelated; }
+.r-qrbig-code { font: 800 clamp(40px, 8vw, 64px)/1 var(--f-mono); letter-spacing: .14em; color: #5b2ff0; }
+.r-qrbig-box .hint { overflow-wrap: anywhere; color: #6d6890; }
 .r-mp .label { display: block; margin-bottom: 8px; }
 .r-stand { display: grid; gap: 4px; margin-top: 10px; text-align: left; }
 .r-stand div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--paper); }
@@ -898,6 +908,14 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .r-mini div { display: flex; align-items: center; gap: 6px; font: 800 12px Nunito, sans-serif; color: #fff; background: rgba(20,22,48,.62); border-radius: 8px; padding: 2px 8px; }
 .r-mini i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .r-mini div.me { background: rgba(60,40,140,.85); }
+.b-wrap.spec .b-ctl, .b-wrap.spec .b-keys { display: none !important; }
+.r-spec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.r-spec-head h2 { margin: 4px 0 0; }
+.r-track { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+.r-track canvas { display: block; width: 100%; }
+.r-bar { display: inline-block; vertical-align: middle; width: 90px; height: 8px; border-radius: 4px; background: rgba(127,127,127,.25); overflow: hidden; }
+.r-bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c3a0, #ffd84a); }
+#rRoom:fullscreen { overflow: auto; padding: 24px; background: var(--card); }
 </style>
 
 <div class="wrap">
@@ -7188,6 +7206,9 @@ var BM = null;   // trận đang xem/chơi
 var BR = null;   // phòng đang ở
 var bSelMode = "solo";
 function bMe() { return (auth && auth.id) || "local-me"; }
+const bMyInfo = () => { const pr = (auth && auth.profile) || {}; return { cls: String(pr.cls || "").slice(0, 20), school: String(pr.school || "").slice(0, 60) }; };
+const roomWho = (m) => [m && m.cls ? "Lớp " + m.cls : "", m && m.school ? m.school : ""].filter(Boolean).join(" · ");
+const roomKicked = (room, uid) => Array.isArray(room && room.kicked) && room.kicked.includes(uid);
 function bMyName() { return String((auth && auth.id && auth.role !== "guest" ? auth.name : $("gName").value) || "Bạn").trim().slice(0, 24) || "Bạn"; }
 const bOnline = () => !!db && !localMode && !!auth.id && auth.role !== "guest";
 
@@ -7218,6 +7239,7 @@ function bStartView(opts) {
   bStopView();
   BM = { ...opts, snaps: [], last: null, ev: 0, inDir: null, keys: [], q: null, qLock: 0, next: bQueue(), qCorrect: 0, qTotal: 0, raf: 0, timer: null, shown: false, over: false, lastBcast: 0, lastRelay: 0, pops: [] };
   bShowStage(true); $("bOver").hidden = true; $("bQ").hidden = true;
+  $("bWrap").classList.toggle("spec", !!opts.spec);
   bFit();
   if (BM.host) BM.timer = setInterval(bHostTick, 33);
   const loop = (t) => { if (!BM) return; bRender(t); BM.raf = requestAnimationFrame(loop); };
@@ -7390,7 +7412,7 @@ function bHud(s) {
   if (inWv) { tEl.textContent = `Mưa bom! (đợt ${wv}) · còn ${fmt(Math.max(0, BB.LIMIT - s.t))}`; tEl.classList.add("rain"); }
   else { tEl.textContent = `Mưa bom sau ${fmt((wv + 1) * BB.RAIN - s.t)} · còn ${fmt(Math.max(0, BB.LIMIT - s.t))}`; tEl.classList.remove("rain"); }
   const mine = s.p.find((p) => p[0] === me);
-  if (!mine) { $("bInv").innerHTML = `<span class="b-inv-note">Bạn đang xem trận.</span>`; return; }
+  if (!mine) { $("bInv").innerHTML = `<span class="b-inv-note">${BM.spec ? "👁 Chế độ khán giả: thầy cô đang xem học sinh thi đấu trực tiếp." : "Bạn đang xem trận."}</span>`; ["bRevive", "bDownNote"].forEach((id) => { $(id).hidden = true; }); return; }
   const [, , , , hp, st, downLeft, shield, shieldCd, bomb, wall, wallCd, cap, range, speed, , , active] = mine;
   $("bInv").innerHTML = `<span title="Bom không giới hạn">💧 Bom <b>∞</b></span><span title="Chướng ngại không giới hạn">🧊 Chướng ngại <b>∞</b></span><span title="Bom đặt cùng lúc">Cùng lúc <b>${active}/${cap}</b></span><span title="Phạm vi nổ">Phạm vi <b>${range}</b></span><span title="Tốc độ">Tốc độ <b>${speed.toFixed(1)}</b></span>`;
   const sb = $("bShield");
@@ -7488,7 +7510,7 @@ function bShowEnd(s) {
   const ov = $("bOver"); ov.hidden = false;
   const rows = (BM.finalMeta || BM.meta || []).map((m) => { const st = m.stats || {}; return `<tr${m.id === me ? ' class="me"' : ""}><td>${esc(m.name)}${m.bot ? " (máy)" : ""}</td><td>${BM.mode === "duo" ? B_TEAMNAME[m.team] : ""}</td><td class="n">${st.downs ?? "–"}</td><td class="n">${st.bombs ?? "–"}</td><td class="n">${st.items ?? "–"}</td><td class="n">${st.rescues ?? "–"}</td></tr>`; }).join("");
   ov.innerHTML = `<div class="result-card"><div class="res-badge ${win ? "win" : "lose"}">${win ? "★" : res.team === null ? "=" : "!"}</div><h2></h2>
-    <div class="res-lines"><div>${BM.qTotal ? `Câu hỏi hồi sinh: đúng ${BM.qCorrect}/${BM.qTotal} câu` : "Bạn không bị trọng thương lần nào cần trả lời câu hỏi"}</div></div>
+    <div class="res-lines"><div>${BM.spec ? "Thầy cô xem trận với vai trò khán giả." : BM.qTotal ? `Câu hỏi hồi sinh: đúng ${BM.qCorrect}/${BM.qTotal} câu` : "Bạn không bị trọng thương lần nào cần trả lời câu hỏi"}</div></div>
     <div class="table-wrap"><table class="b-res"><thead><tr><th>Người chơi</th><th>${BM.mode === "duo" ? "Đội" : ""}</th><th class="n">Hạ gục</th><th class="n">Bom</th><th class="n">Vật phẩm</th><th class="n">Cứu</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="row res-btns" id="bEndBtns"></div></div>`;
   ov.querySelector("h2").textContent = title;
@@ -7528,7 +7550,9 @@ async function bCreateRoom(isPublic) {
   if (!bOnline()) { toast("Hãy đăng nhập để tạo phòng"); return; }
   let code = "";
   for (let k = 0; k < 6; k++) { code = String(10000 + Math.floor(Math.random() * 90000)); const d = await withTimeout(db.doc("bomb/" + code).get(), 8000).catch(() => null); if (!d || !d.exists || ["closed", "end"].includes((d.data() || {}).status) && Date.now() - ((d.data() || {}).hb || 0) > 3600e3) break; }
-  const room = { code, host: auth.id, hostName: bMyName(), mode: bSelMode, public: !!isPublic, status: "lobby", slots: [{ id: auth.id, name: bMyName(), team: 0, bot: false }], createdAt: Date.now(), hb: Date.now(), v: 1 };
+  // giáo viên tạo phòng: không chơi, chỉ xem (khán giả)
+  const spec = isTeacher();
+  const room = { code, host: auth.id, hostName: bMyName(), mode: bSelMode, public: !!isPublic, status: "lobby", spec, slots: spec ? [] : [{ id: auth.id, name: bMyName(), team: 0, bot: false }], createdAt: Date.now(), hb: Date.now(), v: 1 };
   try { await db.doc("bomb/" + code).set(room); } catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền tạo phòng." : "Không tạo được phòng, kiểm tra mạng"); return; }
   bEnterRoom(code, room, true);
 }
@@ -7551,9 +7575,10 @@ async function bJoin(code) {
   if (!bOnline()) { toast("Hãy đăng nhập để vào phòng"); return; }
   let d; try { const s = await withTimeout(db.doc("bomb/" + code).get(), 10000); if (!s.exists) throw { code: "nf" }; d = s.data(); } catch (e) { toast(e?.code === "nf" ? "Không tìm thấy phòng " + code : "Chưa kết nối được phòng"); return; }
   if (d.host === auth.id) { bEnterRoom(code, d, true); return; }
+  if (roomKicked(d, auth.id)) { toast("Chủ phòng đã mời bạn ra khỏi phòng này nên bạn không vào lại được"); return; }
   if (d.status !== "lobby") { toast(d.status === "play" ? "Phòng đang trong trận, chờ ván sau nhé" : "Phòng đã đóng"); return; }
   if ((d.slots || []).filter((s) => !s.bot).length >= 4) { toast("Phòng đã đủ 4 người"); return; }
-  try { await db.doc("bombp/" + bPid(code, auth.id)).set({ code, uid: auth.id, name: bMyName(), at: Date.now() }); }
+  try { await db.doc("bombp/" + bPid(code, auth.id)).set({ code, uid: auth.id, name: bMyName(), ...bMyInfo(), at: Date.now() }); }
   catch (e) { toast(permErr(e) ? "Tài khoản của bạn chỉ có quyền xem nên chưa vào được phòng." : "Không vào được phòng"); return; }
   bEnterRoom(code, d, false);
 }
@@ -7587,9 +7612,26 @@ function bLeaveRoom(silent) {
 }
 function bRoomGone(msg) { const playing = BM && !BM.local; bLeaveRoom(true); if (playing) { bStopView(); $("bWrap").hidden = true; } $("gLobby").hidden = false; bLobbyUi(); toast(msg); }
 /* ---- chủ phòng ---- */
+function roomKickAsk(name, go) { askConfirm(`Mời ${name || "bạn này"} ra khỏi phòng? Người này sẽ không vào lại được phòng này nữa.`, "Mời ra").then((ok) => { if (ok) go(); }); }
+function bKick(uid) {
+  if (!BR || !BR.host) return;
+  const code = BR.code, room = BR.room, kicked = [...new Set([...(room.kicked || []), uid])].slice(-50);
+  const slots = (room.slots || []).filter((s) => s.id !== uid);
+  if (room.mode !== "duo" && room.status === "lobby") slots.forEach((s, i) => { s.team = i; });
+  room.kicked = kicked; room.slots = slots;
+  // đang trong trận: nhân vật của người bị mời ra bị loại ngay
+  if (BM && BM.sim && BM.host) { const p = BM.sim.players.find((x) => x.id === uid); if (p && p.st !== "dead") { p.st = "dead"; bEv(BM.sim, "dead", p.cx, p.cy, { p: p.id }); } }
+  const peer = BR.peers.get(uid); if (peer) { try { peer.pc && peer.pc.close(); } catch (e) {} BR.peers.delete(uid); }
+  BR.members.delete(uid);
+  db.doc("bomb/" + code).update(room.status === "lobby" ? { kicked, slots, hb: Date.now() } : { kicked, hb: Date.now() }).catch(() => toast("Chưa mời ra được, thử lại"));
+  writeMany([{ path: "bombp/" + bPid(code, uid), op: "delete" }, { path: "bombsig/" + bPid(code, uid), op: "delete" }]).catch(() => {});
+  bRoomUi(); toast("Đã mời ra khỏi phòng");
+}
 function bSaveSlots(slots) { BR.room.slots = slots; bRoomUi(); return db.doc("bomb/" + BR.code).update({ slots }).catch(() => {}); }
 function bHostMembers(list) {
   const room = BR.room, slots = (room.slots || []).slice();
+  const out = list.filter((m) => roomKicked(room, m.uid));
+  if (out.length) { list = list.filter((m) => !roomKicked(room, m.uid)); writeMany(out.flatMap((m) => [{ path: "bombp/" + bPid(BR.code, m.uid), op: "delete" }, { path: "bombsig/" + bPid(BR.code, m.uid), op: "delete" }])).catch(() => {}); }
   const ids = new Set(list.map((m) => m.uid));
   BR.members = new Map(list.map((m) => [m.uid, m]));
   let changed = false;
@@ -7600,7 +7642,7 @@ function bHostMembers(list) {
       if (slots.some((s) => s.id === m.uid)) continue;
       if (slots.length >= 4) { const bi = slots.map((s) => s.bot).lastIndexOf(true); if (bi < 0) continue; slots.splice(bi, 1); }
       const t0 = slots.filter((s) => s.team === 0).length, t1 = slots.filter((s) => s.team === 1).length;
-      slots.push({ id: m.uid, name: String(m.name || "Người chơi").slice(0, 24), team: room.mode === "duo" ? (t0 <= t1 ? 0 : 1) : slots.length, bot: false });
+      slots.push({ id: m.uid, name: String(m.name || "Người chơi").slice(0, 24), who: roomWho(m).slice(0, 90), team: room.mode === "duo" ? (t0 <= t1 ? 0 : 1) : slots.length, bot: false });
       changed = true; sfx("ok");
     }
   }
@@ -7649,7 +7691,7 @@ async function bHostStart() {
   try { await db.doc("bomb/" + BR.code).update({ status: "play", seed, meta, startedAt: Date.now(), s: null, result: null }); } catch (e) { toast("Không bắt đầu được, thử lại"); return; }
   BR.room.status = "play";
   for (const p of BR.peers.values()) if (p.open) try { p.ch.send(JSON.stringify({ t: "meta", meta, mode: room.mode })); } catch (e) {}
-  bStartView({ host: true, sim, meta, mode: room.mode, code: BR.code,
+  bStartView({ host: true, spec: !!room.spec, sim, meta, mode: room.mode, code: BR.code,
     bcast: (snap, now) => {
       if (!BR) return;
       const txt = JSON.stringify({ t: "s", s: snap });
@@ -7705,6 +7747,7 @@ function bClientSend(msg) {
 function bOnRoom() {
   const r = BR.room;
   if (r.status === "closed") { if (!BR.host) bRoomGone("Chủ phòng đã đóng phòng"); return; }
+  if (!BR.host && roomKicked(r, auth.id)) { bRoomGone("Chủ phòng đã mời bạn ra khỏi phòng"); return; }
   if (!BR.host) {
     const inSlots = (r.slots || []).some((s) => s.id === auth.id);
     if (r.status === "lobby" && !inSlots && Date.now() - BR.joinT > 10000 && !BM) { bRoomGone("Phòng đã đủ người"); return; }
@@ -7734,18 +7777,21 @@ function bRoomUi() {
     const s = slots[i];
     if (!s) return `<div class="b-slot empty"><span class="b-dot"></span><div><b>Chỗ trống</b><small>${BR.host ? "Chờ người chơi hoặc thêm máy" : "Chờ người chơi"}</small></div>${BR.host && r.status === "lobby" ? `<button class="btn small" data-addbot="1">+ Máy</button>` : ""}</div>`;
     const col = r.mode === "duo" ? B_DUOCOL[s.team || 0] : B_TEAMCOL[i];
-    return `<div class="b-slot${s.id === auth.id ? " me" : ""}"><span class="b-dot" style="background:${col}"></span><div><b>${esc(s.name)}${s.bot ? " (máy)" : ""}${s.id === auth.id ? " · bạn" : ""}</b><small>${r.mode === "duo" ? B_TEAMNAME[s.team || 0] + " · " : ""}${esc(s.bot ? "Máy chơi thay người" : conn(s.id))}</small></div>${BR.host && r.status === "lobby" ? `${r.mode === "duo" ? `<button class="btn small" data-team="${i}">Đổi đội</button>` : ""}${s.bot ? `<button class="btn small" data-rm="${i}">Bỏ</button>` : ""}` : ""}</div>`;
+    return `<div class="b-slot${s.id === auth.id ? " me" : ""}"><span class="b-dot" style="background:${col}"></span><div><b>${esc(s.name)}${s.bot ? " (máy)" : ""}${s.id === auth.id ? " · bạn" : ""}</b><small>${r.mode === "duo" ? B_TEAMNAME[s.team || 0] + " · " : ""}${esc(s.bot ? "Máy chơi thay người" : conn(s.id))}</small>${s.who && !s.bot ? `<small class="b-who">${esc(s.who)}</small>` : ""}</div>${BR.host && r.status === "lobby" ? `${r.mode === "duo" ? `<button class="btn small" data-team="${i}">Đổi đội</button>` : ""}${s.bot ? `<button class="btn small" data-rm="${i}">Bỏ</button>` : ""}` : ""}${BR.host && !s.bot && s.id !== auth.id && r.status !== "closed" ? `<button class="btn small b-kick" data-kick="${esc(s.id)}" title="Mời ra khỏi phòng">Mời ra</button>` : ""}</div>`;
   }).join("");
   const waiting = r.status === "play" ? "Trận đang diễn ra…" : r.status === "end" ? "Trận vừa kết thúc." : BR.host ? "Đủ người thì bấm Bắt đầu. Phòng thiếu người có thể thêm máy chơi cùng." : (slots.some((s) => s.id === auth.id) ? "Đã vào phòng. Chờ chủ phòng bắt đầu…" : "Đang xin vào phòng…");
-  box.innerHTML = `<div class="b-room-head"><div><div class="label">Phòng đấu bom nước</div><div class="b-code">${esc(BR.code)}</div><div class="hint">${r.mode === "duo" ? "Đấu đôi 2 đấu 2" : "Đấu đơn, mỗi người một phe"} · tối đa 4 người · ${r.public ? "cho phép ghép ngẫu nhiên" : "chỉ vào bằng mã phòng"}</div></div>
+  box.innerHTML = `<div class="b-room-head"><div><div class="label">Phòng đấu bom nước</div><div class="b-code">${esc(BR.code)}</div>${r.spec ? `<div class="notice" style="margin:6px 0">👁 ${BR.host ? "Bạn là giáo viên: bạn không chơi mà xem trận trực tiếp với vai trò khán giả." : "Thầy cô " + esc(r.hostName || "") + " đang xem trận với vai trò khán giả."}</div>` : ""}<div class="hint">${r.mode === "duo" ? "Đấu đôi 2 đấu 2" : "Đấu đơn, mỗi người một phe"} · tối đa 4 người · ${r.public ? "cho phép ghép ngẫu nhiên" : "chỉ vào bằng mã phòng"}</div></div>
     ${BR.host ? `<label class="b-pub"><input type="checkbox" id="bPub"${r.public ? " checked" : ""}> Cho ghép ngẫu nhiên</label>` : ""}</div>
+    ${r.status === "lobby" ? roomInviteHtml() : ""}
     <div class="b-slots">${slotHtml}</div><div class="notice section-gap">${waiting}</div>
     <div class="row section-gap">${BR.host ? `<button class="btn primary" id="bStartBtn"${r.status !== "lobby" ? " disabled" : ""}>Bắt đầu trận</button>` : ""}<button class="btn" id="bLeave">Rời phòng</button></div>`;
   box.querySelectorAll("[data-addbot]").forEach((b) => b.onclick = () => { const sl = slots.slice(); const n = sl.filter((s) => s.bot).length + 1; const t0 = sl.filter((s) => s.team === 0).length, t1 = sl.filter((s) => s.team === 1).length; sl.push({ id: "bot" + Date.now().toString(36) + n, name: ["Máy Cam", "Máy Lam", "Máy Lục", "Máy Tím"][(n - 1) % 4], bot: true, team: r.mode === "duo" ? (t0 <= t1 ? 0 : 1) : sl.length, lvl: 1 }); bSaveSlots(sl); });
   box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { const sl = slots.slice(); sl.splice(+b.dataset.rm, 1); if (r.mode !== "duo") sl.forEach((s, i) => { s.team = i; }); bSaveSlots(sl); });
+  box.querySelectorAll("[data-kick]").forEach((b) => b.onclick = () => { const s = slots.find((x) => x.id === b.dataset.kick); if (s) roomKickAsk(s.name, () => bKick(s.id)); });
   box.querySelectorAll("[data-team]").forEach((b) => b.onclick = () => { const sl = slots.map((s) => ({ ...s })); const s = sl[+b.dataset.team]; s.team = s.team ? 0 : 1; bSaveSlots(sl); });
   const pub = $("bPub"); if (pub) pub.onchange = () => { BR.room.public = pub.checked; db.doc("bomb/" + BR.code).update({ public: pub.checked, hb: Date.now() }).catch(() => {}); bRoomUi(); };
   const st = $("bStartBtn"); if (st) st.onclick = bHostStart;
+  roomInviteWire(box, "bom", BR.code);
   $("bLeave").onclick = () => { if (BR.host && r.status === "play") { askConfirm("Rời phòng sẽ kết thúc trận của mọi người. Rời phòng?", "Rời phòng").then((ok) => { if (ok && BR) bLeaveRoom(false); }); return; } bLeaveRoom(false); };
 }
 $("bCreate").addEventListener("click", () => bCreateRoom(false));
@@ -7781,8 +7827,14 @@ function rOnlineUi() {
   ["rRandom", "rCreate", "rJoinBtn", "rCode"].forEach((id) => { const el = $(id); if (el) el.disabled = !on; });
   const n = $("rOnlineNote"); if (n) n.hidden = on;
 }
-function rList() { return RR ? [...RR.players.values()].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)) : []; }
+function rList() { return RR ? [...RR.players.values()].filter((p) => !roomKicked(RR.room, p.uid)).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)) : []; }
 function rCol(p) { return CAR_COLORS[(+p.car || 0) % CAR_COLORS.length][1]; }
+// màu riêng cho từng em (trùng màu xe thì đổi sang màu khác) để khán giả dễ phân biệt
+function rColMap(list) {
+  const used = new Set(), m = new Map(), all = CAR_COLORS.map((c) => c[1]).concat([0x2fbf71, 0xff8a3d, 0x30c5d8, 0xf06bc4]);
+  for (const p of list) { let c = rCol(p); if (used.has(c)) c = all.find((x) => !used.has(x)) || c; used.add(c); m.set(p.uid, c); }
+  return m;
+}
 function rHex(c) { return "#" + c.toString(16).padStart(6, "0"); }
 function rPool() {
   const by = new Map(bank.map((q) => [q.id, q]));
@@ -7823,7 +7875,7 @@ async function rCreate(isPublic) {
       if (!d || !d.exists || ((d.data() || {}).status === "closed" && Date.now() - ((d.data() || {}).hb || 0) > 3600e3)) break;
     }
     const now = Date.now();
-    const room = { code, host: auth.id, hostName: bMyName(), public: !!isPublic, status: "lobby", round: selRound, subject: curSubject, topic: $("gTopic").value || "",
+    const room = { code, host: auth.id, hostName: bMyName(), spec: isTeacher(), public: !!isPublic, status: "lobby", round: selRound, subject: curSubject, topic: $("gTopic").value || "",
       qids: shuffle(pool).slice(0, 150).map((q) => q.id), run: 0, startAt: 0, n: 1, createdAt: now, hb: now };
     try { await db.doc("racer/" + code).set(room); } catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền tạo phòng." : "Không tạo được phòng, kiểm tra mạng"); return; }
     await rEnter(code, room, true);
@@ -7851,6 +7903,7 @@ async function rJoin(code, quiet) {
   catch (e) { if (!quiet) toast(e?.code === "nf" ? "Không tìm thấy phòng đua " + code : "Chưa kết nối được phòng"); return false; }
   if (d.host === auth.id && d.status !== "closed") { await rEnter(code, d, true); return true; }
   if (d.status === "closed") { if (!quiet) toast("Phòng đã đóng"); return false; }
+  if (roomKicked(d, auth.id)) { if (!quiet) toast("Chủ phòng đã mời bạn ra khỏi phòng này nên bạn không vào lại được"); return false; }
   if (d.status === "play") { if (!quiet) toast("Phòng đang đua, chờ ván sau nhé"); return false; }
   try {
     const ps = await withTimeout(db.collection("racerp").where("code", "==", code).get(), 8000);
@@ -7861,10 +7914,11 @@ async function rJoin(code, quiet) {
 }
 async function rEnter(code, room, host) {
   rLeave(true, true);
-  const me = { code, uid: auth.id, name: bMyName(), car: selCar, run: room.run || 0, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, joinedAt: Date.now(), at: Date.now() };
-  try { await db.doc("racerp/" + rPid(code, auth.id)).set(me); }
+  const me = { code, uid: auth.id, name: bMyName(), ...bMyInfo(), car: selCar, run: room.run || 0, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, joinedAt: Date.now(), at: Date.now() };
+  const watch = host && room.spec; // giáo viên: khán giả, không có xe trên đường đua
+  try { if (!watch) await db.doc("racerp/" + rPid(code, auth.id)).set(me); }
   catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền vào phòng đua." : "Không vào được phòng, kiểm tra mạng"); if (host) db.doc("racer/" + code).update({ status: "closed" }).catch(() => {}); return; }
-  RR = { code, host, room, players: new Map([[auth.id, me]]), unsubs: [], hb: null, ranRun: room.status === "play" ? room.run : (room.run || 0), sendT: null, last: "" };
+  RR = { code, host, watch, room, players: watch ? new Map() : new Map([[auth.id, me]]), unsubs: [], hb: null, ranRun: room.status === "play" ? room.run : (room.run || 0), sendT: null, last: "" };
   if (G) stopGame();
   $("gLobby").hidden = true; $("gStage").hidden = true; $("rRoom").hidden = false;
   RR.unsubs.push(db.doc("racer/" + code).onSnapshot((s) => { if (!RR || RR.code !== code) return; if (!s.exists) { rGone("Phòng đã bị xoá"); return; } RR.room = s.data(); rOnRoom(); }, () => {}));
@@ -7878,7 +7932,7 @@ function rLeave(silent, quiet) {
   const rr = RR;
   if (!silent && rr.host && rr.room.status === "play") { askConfirm("Bạn là chủ phòng. Rời phòng sẽ đóng phòng đua của mọi người. Rời phòng?", "Rời phòng").then((ok) => { if (ok && RR === rr) rLeave(true); }); return; }
   RR = null;
-  rr.unsubs.forEach((u) => { try { u(); } catch (e) {} }); clearInterval(rr.hb); clearInterval(rr.sendT);
+  rr.unsubs.forEach((u) => { try { u(); } catch (e) {} }); clearInterval(rr.hb); clearInterval(rr.sendT); if (rr.spec) cancelAnimationFrame(rr.spec.raf);
   if (rr.host) {
     db.doc("racer/" + rr.code).update({ status: "closed", hb: Date.now() }).catch(() => {});
     writeMany([...rr.players.keys()].map((uid) => ({ path: "racerp/" + rPid(rr.code, uid), op: "delete" }))).catch(() => {});
@@ -7896,12 +7950,19 @@ function rGone(msg) {
 function rOnRoom() {
   const r = RR.room;
   if (r.status === "closed") { rGone("Chủ phòng đã đóng phòng"); return; }
-  if (r.status === "play" && r.run > RR.ranRun) { RR.ranRun = r.run; rCountdown(); return; }
+  if (!RR.host && roomKicked(r, auth.id)) { rLeave(true); toast("Chủ phòng đã mời bạn ra khỏi phòng"); return; }
+  if (r.status === "play" && r.run > RR.ranRun) { RR.ranRun = r.run; if (RR.watch) rSpecStart(); else rCountdown(); return; }
+  if (RR.watch && RR.spec && r.status !== "play") { rSpecStop(); rRoomUi(); return; }
+  // giáo viên dừng ván giữa chừng: em đang đua thì dừng và về phòng
+  if (r.status === "lobby" && G && G.cfg.mp && !G.mpFin && !G.mpOut) { G.mpOut = true; rWrite({ out: true, prog: Math.round(scene.progress(G.idx) * 1000) / 1000 }); rBackToRoom(); toast("Thầy cô đã dừng ván đua"); return; }
+  if (RR.spec) return;
   if (!(G && G.cfg.mp) && !RR.counting) rRoomUi();
 }
 function rOnPlayers() {
   const r = RR.room, list = rList();
   if (RR.host) {
+    const out = [...RR.players.values()].filter((p) => roomKicked(r, p.uid));
+    if (out.length) writeMany(out.map((p) => ({ path: "racerp/" + rPid(RR.code, p.uid), op: "delete" }))).catch(() => {});
     if ((r.n || 0) !== list.length && r.status !== "closed") { r.n = list.length; db.doc("racer/" + RR.code).update({ n: list.length }).catch(() => {}); }
     if (r.status === "play") {
       const cur = list.filter((p) => p.run === r.run);
@@ -7912,6 +7973,7 @@ function rOnPlayers() {
       }
     }
   }
+  if (RR.spec) return;
   if (G && G.cfg.mp) { rMini(); rStandRender(); }
   else if (!$("rRoom").hidden && !RR.counting) rRoomUi();
 }
@@ -7923,22 +7985,35 @@ function rRoomUi() {
     const p = list[i];
     if (!p) return `<div class="b-slot empty"><span class="b-dot"></span><div><b>Chỗ trống</b><small>Chờ người chơi</small></div></div>`;
     const st = r.status === "play" && p.run === r.run ? rStateText(p, n) : p.uid === r.host ? "Chủ phòng" : "Sẵn sàng";
-    return `<div class="b-slot${p.uid === auth.id ? " me" : ""}"><span class="b-dot" style="background:${rHex(rCol(p))}"></span><div><b>${esc(p.name || "Bạn")}${p.uid === auth.id ? " · bạn" : ""}</b><small>${esc(st)}</small></div></div>`;
+    return `<div class="b-slot${p.uid === auth.id ? " me" : ""}"><span class="b-dot" style="background:${rHex(rCol(p))}"></span><div><b>${esc(p.name || "Bạn")}${p.uid === auth.id ? " · bạn" : ""}</b><small>${esc(st)}</small>${roomWho(p) ? `<small class="b-who">${esc(roomWho(p))}</small>` : ""}</div>${RR.host && p.uid !== auth.id && r.status !== "closed" ? `<button class="btn small b-kick" data-kick="${esc(p.uid)}" title="Mời ra khỏi phòng">Mời ra</button>` : ""}</div>`;
   };
   const last = r.run > 0 && r.status === "lobby" ? rStandings(r.run) : [];
   const lastHtml = last.length ? `<div class="label section-gap">Kết quả ván vừa rồi</div><div class="r-stand">${last.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name || "Bạn")}</span><span>${esc(p.fin > 0 ? (p.fin / 1000).toFixed(1) + " giây" : p.out ? "Không về đích" : "—")}</span></div>`).join("")}</div>` : "";
-  const waiting = r.status === "play" ? "Cuộc đua đang diễn ra…" : RR.host ? (list.length < 2 ? "Cần ít nhất 2 người. Gửi mã phòng cho bạn bè hoặc bật ghép ngẫu nhiên." : "Đủ người rồi, bấm Bắt đầu đua!") : "Đã vào phòng. Chờ chủ phòng bắt đầu…";
-  box.innerHTML = `<div class="b-room-head"><div><div class="label">Phòng đua xe</div><div class="b-code">${esc(RR.code)}</div><div class="hint">${esc((ROUNDS[r.round] || {}).label || "")} · ${n} chướng ngại · ${esc(r.subject || "")}${r.topic ? " · " + esc(r.topic) : ""} · tối đa 4 người</div></div>
+  const need = r.spec ? 1 : 2;
+  const waiting = r.status === "play" ? "Cuộc đua đang diễn ra…" : RR.host ? (list.length < need ? (r.spec ? "Chờ học sinh vào phòng: đọc mã phòng cho các em nhập ở trò Đua xe, mục Đua cùng bạn bè." : "Cần ít nhất 2 người. Gửi mã phòng cho bạn bè hoặc bật ghép ngẫu nhiên.") : "Đủ người rồi, bấm Bắt đầu đua!") : "Đã vào phòng. Chờ chủ phòng bắt đầu…";
+  box.innerHTML = `<div class="b-room-head"><div><div class="label">Phòng đua xe</div><div class="b-code">${esc(RR.code)}</div>${r.spec ? `<div class="notice" style="margin:6px 0">👁 ${RR.watch ? "Bạn là giáo viên: bạn không đua mà xem trực tiếp cả đường đua với vai trò khán giả." : "Thầy cô " + esc(r.hostName || "") + " đang xem cuộc đua với vai trò khán giả."}</div>` : ""}<div class="hint">${esc((ROUNDS[r.round] || {}).label || "")} · ${n} chướng ngại · ${esc(r.subject || "")}${r.topic ? " · " + esc(r.topic) : ""} · tối đa 4 người</div></div>
     ${RR.host ? `<label class="b-pub"><input type="checkbox" id="rPub"${r.public ? " checked" : ""}> Cho ghép ngẫu nhiên</label>` : ""}</div>
+    ${r.status === "lobby" ? roomInviteHtml() : ""}
     <div class="b-slots">${[0, 1, 2, 3].map(slot).join("")}</div>${lastHtml}<div class="notice section-gap">${waiting}</div>
-    <div class="row section-gap">${RR.host ? `<button class="btn primary" id="rStartBtn"${r.status !== "lobby" || list.length < 2 ? " disabled" : ""}>${r.run ? "Đua ván mới" : "Bắt đầu đua"}</button>` : ""}<button class="btn" id="rLeaveBtn">Rời phòng</button></div>`;
+    <div class="row section-gap">${RR.host ? `<button class="btn primary" id="rStartBtn"${r.status !== "lobby" || list.length < need ? " disabled" : ""}>${r.run ? "Đua ván mới" : "Bắt đầu đua"}</button>` : ""}<button class="btn" id="rLeaveBtn">Rời phòng</button></div>`;
   const pub = $("rPub"); if (pub) pub.onchange = () => { RR.room.public = pub.checked; db.doc("racer/" + RR.code).update({ public: pub.checked, hb: Date.now() }).catch(() => {}); };
   const st = $("rStartBtn"); if (st) st.onclick = rStart;
+  box.querySelectorAll("[data-kick]").forEach((b) => b.onclick = () => { const p = list.find((x) => x.uid === b.dataset.kick); if (p) roomKickAsk(p.name, () => rKick(p.uid)); });
+  roomInviteWire(box, "dua", RR.code);
   $("rLeaveBtn").onclick = () => rLeave(false);
+}
+function rKick(uid) {
+  if (!RR || !RR.host) return;
+  const code = RR.code, kicked = [...new Set([...(RR.room.kicked || []), uid])].slice(-50);
+  RR.room.kicked = kicked; RR.players.delete(uid);
+  db.doc("racer/" + code).update({ kicked, n: rList().length, hb: Date.now() }).catch(() => toast("Chưa mời ra được, thử lại"));
+  db.doc("racerp/" + rPid(code, uid)).delete().catch(() => {});
+  if (!RR.spec) rRoomUi();
+  toast("Đã mời ra khỏi phòng");
 }
 async function rStart() {
   if (!RR || !RR.host || RR.room.status !== "lobby") return;
-  if (rList().length < 2) { toast("Cần ít nhất 2 người để đua"); return; }
+  if (rList().length < (RR.room.spec ? 1 : 2)) { toast(RR.room.spec ? "Chưa có học sinh trong phòng" : "Cần ít nhất 2 người để đua"); return; }
   const run = (RR.room.run || 0) + 1;
   $("rStartBtn").disabled = true;
   try { await db.doc("racer/" + RR.code).update({ status: "play", run, startAt: Date.now() + 4500, qids: shuffle((RR.room.qids || []).slice()), hb: Date.now() }); }
@@ -7975,6 +8050,76 @@ async function rLaunch() {
   });
   $("rRoom").hidden = true;
   launch({ game: "race", round: RR.room.round, name: bMyName(), pool, topic: RR.room.topic || "", mp: RR.code });
+}
+/* ---------- Giáo viên xem trực tiếp cuộc đua (khán giả) ---------- */
+function rSpecStart() {
+  const r = RR.room, rr = RR;
+  rSpecStop();
+  if (G) { stopGame(); $("gOverlay").hidden = true; }
+  $("gStage").hidden = true; $("gLobby").hidden = true; $("rRoom").hidden = false;
+  const n = (ROUNDS[r.round] && ROUNDS[r.round].race && ROUNDS[r.round].race.n) || 8;
+  RR.spec = { n, disp: new Map(), raf: 0, fx: [] };
+  $("rRoom").innerHTML = `<div class="r-spec-head"><div><div class="label">👁 Đang xem trực tiếp · phòng ${esc(RR.code)} · ván ${r.run}</div><h2 id="rSpecTitle">Chuẩn bị xuất phát…</h2></div><div class="row"><button class="btn" id="rSpecFull" type="button">Toàn màn hình</button><button class="btn" id="rSpecStop" type="button">Dừng ván</button></div></div>
+    <div class="r-track"><canvas id="rTrack" aria-label="Đường đua trực tiếp"></canvas></div>
+    <div class="table-wrap"><table class="b-res r-spec-table"><thead><tr><th>Hạng</th><th>Học sinh</th><th>Tiến độ</th><th class="n">Đúng</th><th class="n">Điểm</th><th>Trạng thái</th></tr></thead><tbody id="rSpecRows"></tbody></table></div>`;
+  $("rSpecStop").onclick = () => askConfirm("Dừng ván đua này? Các em đang đua sẽ dừng lại và quay về phòng.", "Dừng ván").then((ok) => { if (ok && RR === rr) db.doc("racer/" + RR.code).update({ status: "lobby", stopped: Date.now(), hb: Date.now() }).catch(() => {}); });
+  $("rSpecFull").onclick = () => { const el = $("rRoom"); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.())?.catch?.(() => toast("Trình duyệt không cho toàn màn hình ở đây")); };
+  const loop = (t) => { if (!RR || !RR.spec) return; rSpecDraw(t); RR.spec.raf = requestAnimationFrame(loop); };
+  RR.spec.raf = requestAnimationFrame(loop);
+  rSpecRows();
+}
+function rSpecStop() { if (RR && RR.spec) { cancelAnimationFrame(RR.spec.raf); RR.spec = null; } }
+function rSpecRows() {
+  const tb = $("rSpecRows"); if (!tb || !RR || !RR.spec) return;
+  const r = RR.room, n = RR.spec.n, list = rStandings(r.run), left = r.startAt - Date.now(), cm = rColMap(rList());
+  const tt = $("rSpecTitle");
+  if (tt) tt.textContent = left > 0 ? `Xuất phát sau ${Math.ceil(left / 1000)} giây…` : list.length && list.every((p) => p.fin > 0 || p.out) ? "Cuộc đua đã kết thúc!" : `Đang đua · ${list.filter((p) => p.fin > 0).length}/${list.length} em đã về đích`;
+  tb.innerHTML = list.map((p, i) => {
+    const pct = Math.min(100, Math.round(((p.fin > 0 ? n + 0.5 : p.prog || 0) / (n + 0.5)) * 100));
+    const ob = Math.min(n, Math.floor(p.prog || 0) + (p.fin > 0 ? 0 : 1));
+    const hearts = typeof p.hearts === "number" && p.hearts < 10 ? " · " + "♥".repeat(Math.max(0, p.hearts)) : "";
+    return `<tr><td>${i + 1}</td><td><span class="b-dot" style="background:${rHex(cm.get(p.uid) || rCol(p))};display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px"></span>${esc(p.name || "Bạn")}</td><td><span class="r-bar"><i style="width:${pct}%"></i></span> ${p.fin > 0 ? "Về đích" : `chướng ngại ${ob}/${n}`}</td><td class="n">${p.correct || 0}/${p.total || 0}</td><td class="n">${(p.score || 0).toLocaleString("vi-VN")}</td><td>${esc(p.fin > 0 ? (p.fin / 1000).toFixed(1) + " giây" : p.out ? "Dừng đua" : "Đang đua") + hearts}</td></tr>`;
+  }).join("") || `<tr><td colspan="6">Chưa có học sinh.</td></tr>`;
+}
+function rSpecDraw(t) {
+  const c = $("rTrack"); if (!c || !RR || !RR.spec) return;
+  const S = RR.spec, r = RR.room, n = S.n, list = rList(), lanes = Math.max(2, list.length), cm = rColMap(list);
+  const W = Math.max(300, c.clientWidth || 600), laneH = W < 520 ? 42 : 56, top = 26, H = top + lanes * laneH + 18, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.height = H + "px"; }
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const x0 = W < 520 ? 70 : 110, x1 = W - 34, total = n + 0.5, X = (p) => x0 + (x1 - x0) * Math.max(0, Math.min(1, p / total));
+  // nền: cỏ, đường, vạch kẻ
+  g.fillStyle = "#9fdc7a"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#5b6178"; g.fillRect(x0 - 26, top - 6, x1 - x0 + 52, lanes * laneH + 12);
+  g.strokeStyle = "rgba(255,246,208,.8)"; g.lineWidth = 2; g.setLineDash([14, 12]); g.lineDashOffset = -(t / 40) % 26;
+  for (let i = 1; i < lanes; i++) { g.beginPath(); g.moveTo(x0 - 26, top + i * laneH); g.lineTo(x1 + 26, top + i * laneH); g.stroke(); }
+  g.setLineDash([]);
+  // chướng ngại (vị trí k + 0.8) và vạch đích
+  g.font = "700 11px Nunito, sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  for (let k = 0; k < n; k++) {
+    const x = X(k + 0.8);
+    g.fillStyle = "rgba(255,122,26,.9)"; for (let i = 0; i < lanes; i++) { g.beginPath(); g.moveTo(x, top + i * laneH + laneH * 0.3); g.lineTo(x - 6, top + i * laneH + laneH * 0.72); g.lineTo(x + 6, top + i * laneH + laneH * 0.72); g.closePath(); g.fill(); }
+    g.fillStyle = "#2a2350"; g.fillText(String(k + 1), x, top - 10);
+  }
+  const fx = X(total);
+  for (let i = 0; i < Math.ceil((lanes * laneH + 12) / 8); i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? "#222230" : "#ffffff"; g.fillRect(fx + j * 8 - 8, top - 6 + i * 8, 8, 8); }
+  g.fillStyle = "#2a2350"; g.fillText("ĐÍCH", fx, top - 10);
+  // xe của từng em
+  list.forEach((p, i) => {
+    const cur = p.run === r.run ? (p.fin > 0 ? total : p.prog || 0) : 0;
+    let d = S.disp.get(p.uid); d = d === undefined ? cur : d + (cur - d) * 0.08; S.disp.set(p.uid, d);
+    const y = top + i * laneH + laneH / 2, x = X(d), col = rHex(cm.get(p.uid) || rCol(p)), bob = p.fin > 0 || p.out ? 0 : Math.sin(t / 60 + i) * 1.2;
+    g.globalAlpha = p.out ? 0.45 : 1;
+    g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x - 18, y + 8, 36, 5);
+    g.fillStyle = "#222230"; for (const wx of [-11, 9]) for (const wy of [-9, 9]) { g.beginPath(); g.arc(x + wx, y + wy + bob, 4.5, 0, 7); g.fill(); }
+    g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(x - 18, y - 9 + bob, 36, 18, 6) : g.rect(x - 18, y - 9 + bob, 36, 18); g.fill();
+    g.fillStyle = "#bfe9ff"; g.fillRect(x - 3, y - 6 + bob, 9, 12);
+    g.globalAlpha = 1;
+    g.textAlign = "right"; g.fillStyle = "#1d2344"; g.font = `800 ${W < 520 ? 11 : 13}px Nunito, sans-serif`;
+    g.fillText(String(p.name || "Bạn").slice(0, W < 520 ? 8 : 14), x0 - 32, y + 4);
+    if (p.fin > 0) { g.textAlign = "left"; g.fillText("🏁", x + 22, y + 5); } else if (p.out) { g.textAlign = "left"; g.fillText("✖", x + 22, y + 5); }
+  });
+  if (!S.rowsAt || t - S.rowsAt > 500) { S.rowsAt = t; rSpecRows(); }
 }
 /* ---------- trong cuộc đua ---------- */
 function rMpScene() { return { rivals: (RR && RR.rivals) || [] }; }
@@ -8741,6 +8886,56 @@ $("liveJoinBtn").addEventListener("click", () => liveJoin($("liveCode").value));
 $("liveCode").addEventListener("keydown", (e) => { if (e.key === "Enter") liveJoin($("liveCode").value); });
 $("liveCode").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); });
 liveGrabHash(); window.addEventListener("hashchange", liveGrabHash);
+/* ================= MỜI VÀO PHÒNG BẰNG MÃ QR (đua xe, bom nước) ================= */
+const ROOM_KIND = { bom: "bomb", dua: "race" };
+const ROOM_URL = (kind, code) => APP_URL + "#" + kind + "=" + code;
+const roomQrCache = new Map();
+function roomQrData(url) {
+  if (!roomQrCache.has(url)) roomQrCache.set(url, (async () => { const c = document.createElement("canvas"); c.width = c.height = 480; await liveQr(c, url); return c.toDataURL("image/png"); })().catch((e) => { roomQrCache.delete(url); throw e; }));
+  return roomQrCache.get(url);
+}
+function roomInviteHtml() {
+  return `<div class="r-inv"><img class="r-inv-qr" alt="Mã QR vào phòng" width="132" height="132"><div class="r-inv-t"><b>Mời bạn vào phòng bằng mã QR</b><span class="hint">Mở camera điện thoại quét mã, đăng nhập GQUIZ là vào thẳng phòng này. Hoặc nhập mã phòng ở trên.</span><span class="hint r-inv-url"></span><button class="btn small" type="button" data-qrbig>Phóng to mã QR để chiếu</button></div></div>`;
+}
+function roomInviteWire(box, kind, code) {
+  const el = box.querySelector(".r-inv"); if (!el) return;
+  const url = ROOM_URL(kind, code), img = el.querySelector("img");
+  el.querySelector(".r-inv-url").textContent = url;
+  roomQrData(url).then((d) => { if (img.isConnected) img.src = d; }, () => { img.hidden = true; });
+  el.querySelector("[data-qrbig]").onclick = () => roomQrBig(kind, code);
+}
+function roomQrBig(kind, code) {
+  const old = document.querySelector(".r-qrbig"); if (old) old.remove();
+  const url = ROOM_URL(kind, code), w = document.createElement("div"); w.className = "r-qrbig"; w.setAttribute("role", "dialog");
+  w.innerHTML = `<div class="r-qrbig-box"><div class="label">${kind === "bom" ? "Đấu bom nước" : "Đua xe"} · quét mã để vào phòng</div><img alt="Mã QR vào phòng"><div class="r-qrbig-code"></div><div class="hint"></div><button class="btn primary" type="button">Đóng</button></div>`;
+  w.querySelector(".r-qrbig-code").textContent = code; w.querySelector(".hint").textContent = url;
+  roomQrData(url).then((d) => { w.querySelector("img").src = d; }, () => {});
+  const close = () => { w.remove(); document.removeEventListener("keydown", onEsc, true); };
+  const onEsc = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+  w.addEventListener("click", (e) => { if (e.target === w || e.target.tagName === "BUTTON") close(); });
+  document.addEventListener("keydown", onEsc, true);
+  (document.fullscreenElement || document.body).appendChild(w);
+}
+// mở đường dẫn từ mã QR: nhớ phòng, đăng nhập xong thì vào thẳng phòng
+function roomGrabHash() {
+  const m = location.hash.match(/^#(bom|dua)=(\d{5})$/);
+  if (!m) return;
+  try { localStorage.setItem("gquiz-room-join", m[1] + ":" + m[2]); } catch (e) {}
+  history.replaceState(null, "", location.pathname + location.search + "#game");
+  if (auth.id && auth.role !== "guest" && db) setTimeout(roomPending, 0);
+}
+function roomPending() {
+  let v = null; try { v = localStorage.getItem("gquiz-room-join"); localStorage.removeItem("gquiz-room-join"); } catch (e) {}
+  const m = v && v.match(/^(bom|dua):(\d{5})$/); if (!m) return;
+  if (!bOnline()) { toast("Hãy đăng nhập để vào phòng"); return; }
+  location.hash = "game"; show("game");
+  const card = document.querySelector(`.gcard[data-game="${ROOM_KIND[m[1]]}"]`); if (card && selGame !== ROOM_KIND[m[1]]) card.click();
+  const join = () => m[1] === "bom" ? bJoin(m[2]) : rJoin(m[2]);
+  const inRoom = () => m[1] === "bom" ? !!(BR && BR.code === m[2]) : !!(RR && RR.code === m[2]);
+  // mạng chậm lúc vừa mở trang: thử lại một lần nếu chưa vào được
+  setTimeout(() => Promise.resolve(join()).then(() => setTimeout(() => { if (!inRoom()) join(); }, 2000)), 150);
+}
+roomGrabHash(); window.addEventListener("hashchange", roomGrabHash);
 
 
 /* ================= ACCOUNTS: claude.ai sign-in + GQUIZ profile with role ================= */
@@ -9902,7 +10097,7 @@ function enterApp() {
   auth.role = auth.canEdit && (!p || p.role !== "student") ? "teacher" : "student";
   auth.name = (p && p.name) || auth.acctName || "Bạn";
   applyRole(); authShow(null);
-  exSubscribe(); exRender(); refreshAll(); renderSrc(); codesSubscribe(); joinPending(); liveUpdateBox(); setTimeout(livePending, 300);
+  exSubscribe(); exRender(); refreshAll(); renderSrc(); codesSubscribe(); joinPending(); liveUpdateBox(); setTimeout(livePending, 300); setTimeout(roomPending, 450);
   if (isTeacher() && !$("rosterSchool").value) $("rosterSchool").value = mySchoolName();
   if (FB && p && p.schoolKey !== schKey(p.school)) { p.schoolKey = schKey(p.school); db.doc("profiles/" + auth.id).update({ schoolKey: p.schoolKey }).catch(() => {}); }
   if (isTeacher() && !profilesSub && db) {
