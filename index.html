@@ -255,7 +255,7 @@ pre.sample { background: var(--paper); border: 1px solid var(--line); border-rad
 .toast {
   position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
   background: var(--ink); color: var(--card); padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px;
-  z-index: 40; max-width: calc(100% - 32px); text-align: center;
+  z-index: 250; max-width: calc(100% - 32px); text-align: center;
 }
 .section-gap { margin-top: 22px; }
 
@@ -359,7 +359,7 @@ div.optbtn { cursor: default; }
 button.pill { cursor: pointer; font-family: var(--f-body); font-weight: 600; }
 .pill.team-a { background: #e0523f; color: #fff; } .pill.team-b { background: #2f6fd6; color: #fff; }
 .heart { color: #e23b3b; font-size: 16px; } .heart.lost { color: #c7ccd6; }
-@media (max-width: 620px) { .pill { font-size: 11px; padding: 3px 8px; } #gFull { display: none; } }
+@media (max-width: 620px) { .pill { font-size: 11px; padding: 3px 8px; } #gFull .fs-l, #bFull .fs-l { display: none; } }
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 14, 30, 0.55); padding: 12px; overflow: auto; }
 .result-card { background: var(--card); color: var(--ink); border-radius: 16px; padding: 18px 20px; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); max-height: 100%; overflow: auto; }
 .res-badge { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 8px; font: 700 28px var(--f-display); color: #fff; background: var(--bad); }
@@ -401,8 +401,11 @@ button.pill { cursor: pointer; font-family: var(--f-body); font-weight: 600; }
 .shake { animation: shake 0.4s; }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
-#gStage:fullscreen { background: var(--card); padding: 16px; overflow: auto; }
-#gStage:fullscreen .stage { max-width: calc(64vh * 16 / 9); margin: 0 auto; }
+#gStage:fullscreen, #gStage.pfull { background: var(--card); padding: 16px; overflow: auto; }
+#gStage:fullscreen .stage, #gStage.pfull .stage { max-width: calc(64vh * 16 / 9); margin: 0 auto; }
+.pfull { position: fixed !important; inset: 0 !important; z-index: 100 !important; width: auto !important; height: auto !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; overflow: auto !important; transform: none !important; }
+html.pfull-on, html.pfull-on body { overflow: hidden !important; }
+[data-full] .fs-l { white-space: nowrap; }
 .lb-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .lb-pos { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--f-mono); background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
 .lb-row.top1 .lb-pos { background: #f2b51b; color: #3a2a00; border-color: transparent; }
@@ -823,9 +826,27 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .b-slot.empty { border-style: dashed; opacity: .8; } .b-slot.me { border-color: var(--accent); }
 .b-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--line); flex: none; }
 .b-wrap { display: grid; gap: 8px; justify-items: center; }
+.b-wrap.pfull { background: var(--paper); padding: 12px; align-content: start; }
 .b-wrap:fullscreen { background: var(--paper); padding: 12px; overflow: auto; align-content: start; }
+@media (min-aspect-ratio: 1/1) {
+  .b-wrap.pfull { grid-template-columns: 300px auto; justify-content: center; align-items: start; justify-items: stretch; column-gap: 18px; height: 100%; box-sizing: border-box; }
+  .b-wrap.pfull > * { grid-column: 1; max-width: none; }
+  .b-wrap.pfull > .b-board { grid-column: 2; grid-row: 1 / span 8; width: min(calc(100vh - 24px), calc(100vw - 350px)); max-width: none; }
+  .b-wrap.pfull .b-top { flex-direction: column; align-items: stretch; } .b-wrap.pfull .b-players { grid-template-columns: 1fr; flex: none; } .b-wrap.pfull .b-topr { justify-content: flex-start; }
+  .b-wrap.pfull .b-ctl { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-aspect-ratio: 1/1) { .b-wrap.pfull > .b-board { max-width: min(100%, max(300px, calc(100vh - 300px))); } }
+@media (min-aspect-ratio: 1/1) {
+  .b-wrap:fullscreen { grid-template-columns: 300px auto; justify-content: center; align-items: start; justify-items: stretch; column-gap: 18px; height: 100%; box-sizing: border-box; }
+  .b-wrap:fullscreen > * { grid-column: 1; max-width: none; }
+  .b-wrap:fullscreen > .b-board { grid-column: 2; grid-row: 1 / span 8; width: min(calc(100vh - 24px), calc(100vw - 350px)); max-width: none; }
+  .b-wrap:fullscreen .b-top { flex-direction: column; align-items: stretch; } .b-wrap:fullscreen .b-players { grid-template-columns: 1fr; flex: none; } .b-wrap:fullscreen .b-topr { justify-content: flex-start; }
+  .b-wrap:fullscreen .b-ctl { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-aspect-ratio: 1/1) { .b-wrap:fullscreen > .b-board { max-width: min(100%, max(300px, calc(100vh - 300px))); } }
 .b-top { width: 100%; max-width: 640px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .b-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; flex: 1; min-width: 0; }
+@media (max-width: 560px) { .b-top { flex-direction: column; align-items: stretch; } .b-players { grid-template-columns: 1fr 1fr; flex: none; } .b-topr { justify-content: space-between; } }
 .bp { display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; align-items: center; padding: 4px 8px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 12px; min-width: 0; }
 .bp i { width: 12px; height: 12px; border-radius: 50%; grid-row: span 2; }
 .bp b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
@@ -915,6 +936,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .r-track canvas { display: block; width: 100%; }
 .r-bar { display: inline-block; vertical-align: middle; width: 90px; height: 8px; border-radius: 4px; background: rgba(127,127,127,.25); overflow: hidden; }
 .r-bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c3a0, #ffd84a); }
+#rRoom.pfull { padding: 24px; background: var(--card); }
 #rRoom:fullscreen { overflow: auto; padding: 24px; background: var(--card); }
 </style>
 
@@ -1126,7 +1148,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       <div id="bRoom" class="b-room" hidden></div>
       <div id="rRoom" class="b-room" hidden></div>
       <div id="bWrap" class="b-wrap" hidden>
-        <div class="b-top"><div class="b-players" id="bPlayers"></div><div class="b-topr"><span class="b-time" id="bTime"></span><button class="pill" id="bFull">Toàn màn hình</button><button class="pill" id="bQuit">Thoát</button></div></div>
+        <div class="b-top"><div class="b-players" id="bPlayers"></div><div class="b-topr"><span class="b-time" id="bTime"></span><button class="pill" id="bFull" data-full aria-label="Toàn màn hình">⛶<span class="fs-l"> Toàn màn hình</span></button><button class="pill" id="bQuit">Thoát</button></div></div>
         <div class="b-board"><canvas id="bCanvas" aria-label="Bản đồ đấu bom nước"></canvas><div class="b-msg" id="bMsg"></div><div class="b-q" id="bQ" hidden></div><div class="overlay" id="bOver" hidden></div></div>
         <div class="b-down" id="bDownNote" hidden></div>
         <div class="b-inv" id="bInv"></div>
@@ -1507,7 +1529,7 @@ Câu 4: Tính 2³ + √16.
 </div>
 <input type="file" id="imgInput" hidden accept="image/*">
 <div class="lh" id="liveHost" hidden role="dialog" aria-label="Màn hình trình chiếu thi đấu trực tiếp">
-  <div class="lh-top"><div class="lh-brand">GQUIZ <span>Thi đấu trực tiếp</span></div><div class="lh-game" id="lhGame"></div><div class="lh-timer" id="lhTimer"></div><div class="lh-btns"><button class="lh-btn" id="lhMusic">Nhạc: tắt</button><button class="lh-btn" id="lhFull">Toàn màn hình</button><button class="lh-btn" id="lhHide">Thu nhỏ</button></div></div>
+  <div class="lh-top"><div class="lh-brand">GQUIZ <span>Thi đấu trực tiếp</span></div><div class="lh-game" id="lhGame"></div><div class="lh-timer" id="lhTimer"></div><div class="lh-btns"><button class="lh-btn" id="lhMusic">Nhạc: tắt</button><button class="lh-btn" id="lhFull" data-full aria-label="Toàn màn hình">⛶<span class="fs-l"> Toàn màn hình</span></button><button class="lh-btn" id="lhHide">Thu nhỏ</button></div></div>
   <div class="lh-body" id="lhBody"></div>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -6120,11 +6142,11 @@ const music = (() => {
 document.addEventListener("visibilitychange", () => { if (!actx) return; if (document.hidden) actx.suspend().catch(() => {}); else actx.resume().catch(() => {}); });
 
 function hud(left, center, right) {
-  $("gHud").innerHTML = `<div class="hud-side">${left}</div><div class="hud-mid">${center}</div><div class="hud-side right">${right}<button class="pill" id="gMusic" aria-label="Bật/tắt nhạc nền">${musicOn ? "Nhạc: bật" : "Nhạc: tắt"}</button><button class="pill" id="gMute" aria-label="Bật/tắt hiệu ứng âm thanh">${muted ? "Âm: tắt" : "Âm: bật"}</button><button class="pill" id="gFull" aria-label="Toàn màn hình">Toàn màn hình</button><button class="pill" id="gQuit">Thoát</button></div>`;
+  $("gHud").innerHTML = `<div class="hud-side">${left}</div><div class="hud-mid">${center}</div><div class="hud-side right">${right}<button class="pill" id="gMusic" aria-label="Bật/tắt nhạc nền">${musicOn ? "Nhạc: bật" : "Nhạc: tắt"}</button><button class="pill" id="gMute" aria-label="Bật/tắt hiệu ứng âm thanh">${muted ? "Âm: tắt" : "Âm: bật"}</button><button class="pill" id="gFull" data-full aria-label="Toàn màn hình">⛶<span class="fs-l"> Toàn màn hình</span></button><button class="pill" id="gQuit">Thoát</button></div>`;
   $("gMute").onclick = () => { muted = !muted; try { localStorage.setItem("math-quiz-mute", muted ? "1" : "0"); } catch (e) {} $("gMute").textContent = muted ? "Âm: tắt" : "Âm: bật"; if (muted) music.stop(true); else if (musicOn && music.game) music.play(music.game); };
   $("gMusic").onclick = () => { music.toggle(); $("gMusic").textContent = musicOn ? "Nhạc: bật" : "Nhạc: tắt"; };
-  $("gFull").onclick = () => { const el = $("gStage"); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.())?.catch?.(() => toast("Trình duyệt không cho toàn màn hình ở đây")); };
-  $("gQuit").onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); stopGame(); $("gStage").hidden = true; $("gLobby").hidden = false; };
+  $("gFull").onclick = () => fullToggle($("gStage")); fullSync();
+  $("gQuit").onclick = () => { fullExit(); stopGame(); $("gStage").hidden = true; $("gLobby").hidden = false; };
 }
 function startTimer(sec, onTick, onEnd) {
   clearInterval(qTimer);
@@ -6894,6 +6916,36 @@ document.addEventListener("visibilitychange", () => { lastT = 0; });
 
 
 /* ================= HỘP XÁC NHẬN TRONG TRANG (thay confirm() — bị chặn trong khung nhúng) */
+/* ---- Toàn màn hình cho mọi trò chơi ----
+   Dùng chế độ toàn màn hình của trình duyệt; nơi không cho (iPhone, trang nhúng bị chặn)
+   thì phóng màn chơi phủ kín cửa sổ. Thoát bằng nút hoặc phím Esc. */
+let pFullEl = null;
+const fullOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement || pFullEl);
+function fullSync() {
+  const on = fullOn();
+  document.querySelectorAll("[data-full]").forEach((b) => { b.innerHTML = on ? '⛶<span class="fs-l"> Thoát toàn màn hình</span>' : '⛶<span class="fs-l"> Toàn màn hình</span>'; b.setAttribute("aria-label", on ? "Thoát toàn màn hình" : "Toàn màn hình"); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
+}
+function fullPseudo(el) {
+  if (pFullEl && pFullEl !== el) pFullEl.classList.remove("pfull");
+  pFullEl = el; el.classList.add("pfull"); document.documentElement.classList.add("pfull-on"); fullSync();
+}
+function fullExit() {
+  const fe = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fe) { try { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  if (pFullEl) { pFullEl.classList.remove("pfull"); pFullEl = null; document.documentElement.classList.remove("pfull-on"); }
+  fullSync();
+}
+function fullToggle(el) {
+  if (!el) return;
+  if (fullOn()) { fullExit(); return; }
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req || document.fullscreenEnabled === false) { fullPseudo(el); return; }
+  try { const p = req.call(el); if (p && p.catch) p.catch(() => fullPseudo(el)); } catch (e) { fullPseudo(el); }
+}
+document.addEventListener("fullscreenchange", fullSync);
+document.addEventListener("webkitfullscreenchange", fullSync);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pFullEl && !document.querySelector(".cfm, .r-qrbig, .lh-focus")) { e.preventDefault(); fullExit(); } }, true);
 function askConfirm(text, okLabel, cancelLabel) {
   return new Promise((resolve) => {
     const host = document.fullscreenElement || document.body;
@@ -6962,10 +7014,16 @@ function bPassable(S, p, x, y) {
   const g = S.grid[bIdx(x, y)];
   if (g === "#" || g === "w") return false;
   const b = bBombAt(S, x, y);
-  if (b && !(b.x === p.cx && b.y === p.cy)) return false;
+  if (b && !(b.x === p.cx && b.y === p.cy) && b.pass !== p.id) return false;
   return true;
 }
-function bAct(S, p, a) {
+// nhận lệnh đi: bắt đầu bước sang ô kế ngay, để một lần bấm nhanh cũng đi được một ô
+function bStartMove(S, p) {
+  if (!p || S.over || p.st !== "ok" || p.tx !== null || !p.in) return;
+  const [dx, dy] = B_DIRS[p.in]; p.dir = p.in;
+  if (bPassable(S, p, p.cx + dx, p.cy + dy)) { p.tx = p.cx + dx; p.ty = p.cy + dy; p.moving = true; }
+}
+function bAct(S, p, a, at) {
   if (!p || S.over) return;
   const now = S.t;
   // trọng thương: trả lời đúng 1 câu trong 20 giây thì hồi sinh ngay
@@ -6973,13 +7031,16 @@ function bAct(S, p, a) {
   if (a === "reward" && p.st === "dead") return;
   if (a === "reward") return; // bom và khiên không giới hạn: câu hỏi chỉ dùng để hồi sinh
   if (p.st !== "ok") return;
-  const cx = Math.round(p.x), cy = Math.round(p.y);
+  let cx = Math.round(p.x), cy = Math.round(p.y), ahead = false;
+  // máy học sinh gửi kèm chỗ đang đứng (đi trước máy chủ phòng một chút vì độ trễ mạng)
+  if (at && Number.isInteger(at.x) && Number.isInteger(at.y) && bIn(at.x, at.y) && Math.abs(at.x - cx) + Math.abs(at.y - cy) <= 3 && (at.x !== cx || at.y !== cy)) { cx = at.x; cy = at.y; ahead = true; }
+  if (at && B_DIRS[at.d]) p.dir = at.d;
   if (a === "bomb") {
     if (S.bombs.filter((b) => b.owner === p.id).length >= p.cap || bBombAt(S, cx, cy)) return;
     const g = S.grid[bIdx(cx, cy)]; if (g === "#" || g === "w") return;
     p.stats.bombs++; // bom không giới hạn, chỉ giới hạn số bom đặt cùng lúc
-    S.bombs.push({ id: ++S.bid, x: cx, y: cy, owner: p.id, t: BB.FUSE, r: p.range });
-    if (p.cx !== cx || p.cy !== cy) { p.cx = cx; p.cy = cy; }
+    S.bombs.push({ id: ++S.bid, x: cx, y: cy, owner: p.id, t: BB.FUSE, r: p.range, pass: ahead ? p.id : undefined });
+    if (!ahead && (p.cx !== cx || p.cy !== cy)) { p.cx = cx; p.cy = cy; }
     bEv(S, "place", cx, cy);
   } else if (a === "shield") {
     if (now < p.shieldCd) return;
@@ -7075,6 +7136,7 @@ function bStep(S, dt) {
       if (p.tx !== null && (S.grid[bIdx(p.tx, p.ty)] === "#" || S.grid[bIdx(p.tx, p.ty)] === "w")) { p.tx = p.cx; p.ty = p.cy; }
     }
     p.moving = p.tx !== null;
+    for (const b of S.bombs) if (b.pass === p.id && b.x === p.cx && b.y === p.cy) b.pass = undefined; // đã tới chỗ bom mình đặt trước
     // nhặt vật phẩm
     const i = bIdx(Math.round(p.x), Math.round(p.y)), g = S.grid[i];
     if (B_ITEMS[g]) {
@@ -7241,7 +7303,7 @@ function bStartView(opts) {
   bShowStage(true); $("bOver").hidden = true; $("bQ").hidden = true;
   $("bWrap").classList.toggle("spec", !!opts.spec);
   bFit();
-  if (BM.host) BM.timer = setInterval(bHostTick, 33);
+  if (BM.host) BM.ticker = bTicker(bHostTick, 33);
   const loop = (t) => { if (!BM) return; bRender(t); BM.raf = requestAnimationFrame(loop); };
   BM.raf = requestAnimationFrame(loop);
   music.play("bomb");
@@ -7249,20 +7311,32 @@ function bStartView(opts) {
 }
 function bStopView() {
   if (!BM) return;
-  cancelAnimationFrame(BM.raf); clearInterval(BM.timer); clearInterval(BM.qTimer);
+  cancelAnimationFrame(BM.raf); clearInterval(BM.timer); clearInterval(BM.qTimer); if (BM.ticker) BM.ticker.stop();
   BM = null; music.stop();
+}
+/* nhịp đều cho máy chủ phòng: chạy trong Worker để trình duyệt không làm chậm khi chuyển tab/cửa sổ */
+function bTicker(fn, ms) {
+  let iv = null, w = null;
+  const fallback = () => { if (w) { try { w.terminate(); } catch (e) {} w = null; } if (!iv) iv = setInterval(fn, ms); };
+  try {
+    const url = URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${ms});`], { type: "text/javascript" }));
+    w = new Worker(url); w.onmessage = () => fn(); w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); fallback(); };
+  } catch (e) { fallback(); }
+  return { stop: () => { if (w) w.terminate(); clearInterval(iv); w = null; iv = null; } };
 }
 function bHostTick() {
   if (!BM || !BM.sim) return;
-  const now = performance.now(), dt = Math.min(100, now - (BM.lastT || now)); BM.lastT = now;
-  if (!BM.sim.over) bStep(BM.sim, dt || 33);
+  // bù thời gian bị trễ (máy chậm, tab bị ẩn) bằng nhiều bước nhỏ để trận không bị chậm lại
+  const now = performance.now(); let dt = Math.min(1500, now - (BM.lastT || now - 33)); BM.lastT = now;
+  while (dt > 0 && !BM.sim.over) { const st = Math.min(50, dt); bStep(BM.sim, st); dt -= st; }
   const snap = bSnap(BM.sim);
   bOnSnap(snap);
-  if (BM.bcast && now - BM.lastBcast > 66) { BM.lastBcast = now; BM.bcast(snap, now); }
+  if (BM.bcast && now - BM.lastBcast > 48) { BM.lastBcast = now; BM.bcast(snap, now); }
   if (BM.sim.over && !BM.endSent) { BM.endSent = true; BM.onEnd && BM.onEnd(snap); }
 }
 function bOnSnap(s) {
   if (!BM) return;
+  if (!BM.host && BM.last && s.t < BM.last.t && !s.o) return; // ảnh trận cũ đến muộn: bỏ qua
   BM.snaps.push({ s, at: performance.now() }); if (BM.snaps.length > 6) BM.snaps.shift();
   BM.last = s;
   for (const e of s.e || []) if (e.id > BM.ev) { BM.ev = e.id; bOnEvent(e, s); }
@@ -7288,7 +7362,7 @@ function bView() {
   const sn = BM.snaps; if (!sn.length) return null;
   const last = sn[sn.length - 1];
   if (BM.host || sn.length < 2) return last.s;
-  const delay = BM.relay ? 300 : 90, t = performance.now() - delay;
+  const delay = BM.relay ? 400 : 100, t = performance.now() - delay;
   let a = sn[0], b = last;
   for (let i = 0; i < sn.length - 1; i++) if (sn[i].at <= t && sn[i + 1].at >= t) { a = sn[i]; b = sn[i + 1]; break; }
   if (t >= last.at) return last.s;
@@ -7296,23 +7370,66 @@ function bView() {
   const pa = new Map(a.s.p.map((p) => [p[0], p]));
   return { ...b.s, p: b.s.p.map((p) => { const q = pa.get(p[0]); if (!q || Math.abs(q[1] - p[1]) + Math.abs(q[2] - p[2]) > 1.6) return p; const r = p.slice(); r[1] = q[1] + (p[1] - q[1]) * k; r[2] = q[2] + (p[2] - q[2]) * k; return r; }) };
 }
+/* máy học sinh tự tính trước bước đi của chính mình: bấm là đi ngay, không chờ máy chủ phòng */
+function bPredGrid(s, P) {
+  const N = BB.N, solid = (x, y) => x < 0 || y < 0 || x >= N || y >= N || s.g[y * N + x] === "#" || s.g[y * N + x] === "w";
+  const free = (x, y) => !solid(x, y) && !s.b.some((b) => b[1] === x && b[2] === y && !(x === P.cx && y === P.cy) && !(BM.myBombs && BM.myBombs.has(x + "," + y)));
+  return { solid, free };
+}
+// bấm nhanh rồi thả: vẫn bước ngay một ô (giống máy chủ phòng)
+function bPredTap(d) {
+  const P = BM && BM.pred; if (!P || !d || P.tx !== null || !BM.last) return;
+  const [dx, dy] = B_DIRS[d]; P.dir = d;
+  if (bPredGrid(BM.last, P).free(P.cx + dx, P.cy + dy)) { P.tx = P.cx + dx; P.ty = P.cy + dy; }
+}
+function bPredict(view, t) {
+  if (!BM || BM.host || !BM.last || BM.spec) return view;
+  const s = BM.last, me = s.p.find((q) => q[0] === bMe());
+  const dtMs = Math.min(100, t - (BM.predT || t)); BM.predT = t;
+  if (!me || me[5] !== "ok" || s.o) { BM.pred = null; return view; }
+  const sx = me[1], sy = me[2];
+  let P = BM.pred;
+  if (!P) P = BM.pred = { x: sx, y: sy, cx: Math.round(sx), cy: Math.round(sy), tx: null, ty: null, dir: me[3] };
+  const { solid, free } = bPredGrid(s, P);
+  const inD = BM.inDir;
+  let left = (me[14] || 3) * dtMs / 1000;
+  for (let k = 0; k < 4 && left > 0; k++) {
+    if (P.tx === null) { if (!inD) break; P.dir = inD; const [dx, dy] = B_DIRS[inD]; if (!free(P.cx + dx, P.cy + dy)) break; P.tx = P.cx + dx; P.ty = P.cy + dy; }
+    if (solid(P.tx, P.ty)) { P.tx = P.cx; P.ty = P.cy; }
+    const d = Math.abs(P.tx - P.x) + Math.abs(P.ty - P.y);
+    if (d <= left) { P.x = P.tx; P.y = P.ty; P.cx = P.tx; P.cy = P.ty; P.tx = P.ty = null; left -= d; }
+    else { P.x += Math.sign(P.tx - P.x) * left; P.y += Math.sign(P.ty - P.y) * left; left = 0; }
+  }
+  // khớp lại với máy chủ phòng: lệch quá xa thì về đúng chỗ; đứng yên lâu mà còn lệch thì trượt nhẹ về
+  const err = Math.abs(P.x - sx) + Math.abs(P.y - sy), quiet = performance.now() - (BM.lastInput || 0) > (BM.relay ? 1600 : 450);
+  if (err > (BM.relay ? 4 : 2.2)) { P.x = sx; P.y = sy; P.cx = Math.round(sx); P.cy = Math.round(sy); P.tx = P.ty = null; }
+  else if (quiet && P.tx === null && !inD && !me[15] && err > 0.01) { const k = err < 0.05 ? 1 : Math.min(1, dtMs / 140); P.x += (sx - P.x) * k; P.y += (sy - P.y) * k; P.cx = Math.round(P.x); P.cy = Math.round(P.y); }
+  return { ...view, p: view.p.map((q) => { if (q[0] !== me[0]) return q; const r = q.slice(); r[1] = P.x; r[2] = P.y; r[3] = P.dir; r[15] = P.tx !== null ? 1 : 0; return r; }) };
+}
 function bFit() {
-  const c = $("bCanvas"), w = Math.min(c.parentElement.clientWidth || 600, 640), px = Math.round(w * Math.min(2, window.devicePixelRatio || 1));
+  const c = $("bCanvas"), w = Math.min(c.parentElement.clientWidth || 600, 1600), px = Math.min(1100, Math.round(w * Math.min(2, window.devicePixelRatio || 1)));
   if (c.width !== px) { c.width = c.height = px; }
 }
 window.addEventListener("resize", () => { if (BM) bFit(); });
 function bColor(meta, p) { return BM.mode === "duo" ? B_DUOCOL[meta.team] : B_TEAMCOL[meta.slot % 4]; }
 function bRender(t) {
-  const s = bView(); if (!s) return;
+  let s = bView(); if (!s) return;
+  s = bPredict(s, t);
   const c = $("bCanvas"), g = c.getContext("2d"), sc = c.width / (BB.N * BB.CELL), C = BB.CELL, ts = t / 1000;
+  // nền cỏ + thùng gỗ vẽ sẵn một lần, chỉ vẽ lại khi có thùng vỡ (đỡ nặng cho máy yếu)
+  const key = c.width + "|" + s.g.replace(/[^#]/g, ".");
+  if (!BM.bg || BM.bgKey !== key) {
+    const bc = BM.bg || document.createElement("canvas"); bc.width = bc.height = c.width; const bg = bc.getContext("2d"); bg.setTransform(sc, 0, 0, sc, 0, 0);
+    for (let y = 0; y < BB.N; y++) for (let x = 0; x < BB.N; x++) { bg.fillStyle = (x + y) % 2 ? "#9edc7a" : "#b2e68f"; bg.fillRect(x * C, y * C, C, C); }
+    for (let i = 0; i < s.g.length; i++) if (s.g[i] === "#") bDrawCrate(bg, (i % BB.N) * C, Math.floor(i / BB.N) * C, C);
+    BM.bg = bc; BM.bgKey = key;
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(BM.bg, 0, 0);
   g.setTransform(sc, 0, 0, sc, 0, 0);
-  // nền cỏ
-  for (let y = 0; y < BB.N; y++) for (let x = 0; x < BB.N; x++) { g.fillStyle = (x + y) % 2 ? "#9edc7a" : "#b2e68f"; g.fillRect(x * C, y * C, C, C); }
-  // vật cản và vật phẩm
+  // chướng ngại và vật phẩm
   for (let i = 0; i < s.g.length; i++) {
     const ch = s.g[i], x = (i % BB.N) * C, y = Math.floor(i / BB.N) * C;
-    if (ch === "#") bDrawCrate(g, x, y, C);
-    else if (ch === "w") bDrawWall(g, x, y, C, ts);
+    if (ch === "w") bDrawWall(g, x, y, C, ts);
     else if (B_ITEMS[ch]) bDrawItem(g, x + C / 2, y + C / 2, ch, ts);
   }
   // nước nổ
@@ -7432,9 +7549,11 @@ function bHud(s) {
 function bSend(msg) {
   if (!BM) return;
   if (BM.host) { const p = BM.sim.players.find((x) => x.id === bMe()); if (!p) return; if (msg.t === "in") p.in = msg.d; else if (msg.t === "act") bAct(BM.sim, p, msg.a); return; }
+  // đặt bom/chướng ngại ở đúng chỗ học sinh đang thấy mình đứng
+  if (msg.t === "act" && BM.pred) { const P = BM.pred, x = Math.round(P.x), y = Math.round(P.y); msg = { ...msg, x, y, d: P.dir }; BM.lastInput = performance.now(); if (msg.a === "bomb") { BM.myBombs = BM.myBombs || new Set(); BM.myBombs.add(x + "," + y); setTimeout(() => BM && BM.myBombs && BM.myBombs.delete(x + "," + y), BB.FUSE + 500); } }
   BM.send && BM.send(msg);
 }
-function bSetDir(d) { if (!BM || BM.inDir === d) return; BM.inDir = d; bSend({ t: "in", d }); }
+function bSetDir(d) { if (!BM || BM.inDir === d) return; BM.inDir = d; BM.lastInput = performance.now(); if (!BM.host) bPredTap(d); bSend({ t: "in", d }); }
 function bKeyDir() { const k = BM.keys; return k.length ? k[k.length - 1] : null; }
 const B_KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 document.addEventListener("keydown", (e) => {
@@ -7523,13 +7642,13 @@ function bShowEnd(s) {
 }
 function bQuit(force) {
   if (BM && !BM.over && !force) { askConfirm(BM.local ? "Thoát trận này?" : BR && BR.host ? "Bạn là chủ phòng. Thoát sẽ kết thúc trận của mọi người. Thoát?" : "Thoát khỏi trận?", "Thoát").then((ok) => { if (ok) bQuit(true); }); return; }
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  fullExit();
   bStopView(); $("bWrap").hidden = true;
   if (BR) bLeaveRoom(true);
   $("gLobby").hidden = false; bLobbyUi();
 }
 $("bQuit").addEventListener("click", () => bQuit(false));
-$("bFull").addEventListener("click", () => { const el = $("bWrap"); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.())?.catch?.(() => toast("Trình duyệt không cho toàn màn hình ở đây")); });
+$("bFull").addEventListener("click", () => fullToggle($("bWrap")));
 
 /* ---------- Chơi với máy (không cần mạng) ---------- */
 function bPlayBots() {
@@ -7663,6 +7782,8 @@ async function bHostConnect(uid) {
   try {
     const pc = new RTCPeerConnection({ iceServers: B_ICE }); peer.pc = pc;
     const ch = pc.createDataChannel("g", { ordered: true }); peer.ch = ch;
+    // kênh nhanh cho ảnh trận: không chờ gói bị mất, ảnh sau thay ảnh trước
+    try { const sch = pc.createDataChannel("s", { ordered: false, maxRetransmits: 0 }); peer.sch = sch; } catch (e) {}
     ch.onopen = () => { peer.open = true; peer.relay = false; bRoomUi(); if (BR && BR.room.status === "play" && BM && BM.sim) ch.send(JSON.stringify({ t: "meta", meta: BM.meta, mode: BM.mode })); };
     ch.onclose = () => { peer.open = false; };
     ch.onmessage = (e) => { try { bHostMsg(uid, JSON.parse(e.data)); } catch (er) {} };
@@ -7681,7 +7802,7 @@ function bHostSig(d) {
 function bHostMsg(uid, msg) {
   if (!msg) return;
   if (msg.t === "hello") return;
-  if (BM && BM.sim && BM.host) { const p = BM.sim.players.find((x) => x.id === uid); if (!p) return; if (msg.t === "in") p.in = B_DIRS[msg.d] ? msg.d : null; else if (msg.t === "act") bAct(BM.sim, p, msg.a); }
+  if (BM && BM.sim && BM.host) { const p = BM.sim.players.find((x) => x.id === uid); if (!p) return; if (msg.t === "in") { p.in = B_DIRS[msg.d] ? msg.d : null; bStartMove(BM.sim, p); } else if (msg.t === "act") bAct(BM.sim, p, msg.a, msg); }
 }
 async function bHostStart() {
   const room = BR.room, slots = room.slots || [];
@@ -7696,7 +7817,10 @@ async function bHostStart() {
       if (!BR) return;
       const txt = JSON.stringify({ t: "s", s: snap });
       let relay = false;
-      for (const p of BR.peers.values()) { if (p.open) { try { p.ch.send(txt); } catch (e) {} } else if (p.relay) relay = true; }
+      for (const p of BR.peers.values()) {
+        if (p.open) { const c = p.sch && p.sch.readyState === "open" ? p.sch : p.ch; if (c.bufferedAmount < 64000) { try { c.send(txt); } catch (e) {} } }
+        else if (p.relay) relay = true;
+      }
       if (relay && now - BM.lastRelay > 250) { BM.lastRelay = now; db.doc("bomb/" + BR.code).update({ s: JSON.stringify(snap) }).catch(() => {}); }
     },
     onEnd: (snap) => { if (!BR) return; const fm = bMeta(BM.sim); BM.finalMeta = fm; const txt = JSON.stringify({ t: "s", s: snap }); for (const p of BR.peers.values()) if (p.open) try { p.ch.send(JSON.stringify({ t: "final", meta: fm })); p.ch.send(txt); } catch (e) {} db.doc("bomb/" + BR.code).update({ status: "end", result: snap.res || null, meta: fm, s: JSON.stringify(snap) }).catch(() => {}); } });
@@ -7717,7 +7841,9 @@ async function bClientSig(d) {
     if (BR.pc) { try { BR.pc.close(); } catch (e) {} }
     const pc = new RTCPeerConnection({ iceServers: B_ICE }); BR.pc = pc; BR.chOpen = false;
     pc.ondatachannel = (e) => {
-      const ch = e.channel; BR.ch = ch;
+      const ch = e.channel;
+      if (ch.label === "s") { BR.sch = ch; ch.onmessage = (ev) => { try { bClientMsg(JSON.parse(ev.data)); } catch (er) {} }; return; }
+      BR.ch = ch;
       ch.onopen = () => { if (!BR) return; BR.chOpen = true; BR.relay = false; bRoomUi(); };
       ch.onclose = () => { if (BR) BR.chOpen = false; };
       ch.onmessage = (ev) => { try { bClientMsg(JSON.parse(ev.data)); } catch (er) {} };
@@ -7740,7 +7866,8 @@ function bClientSend(msg) {
   if (!BR) return;
   if (BR.chOpen && BR.ch) { try { BR.ch.send(JSON.stringify(msg)); return; } catch (e) {} }
   // chuyển tiếp qua cơ sở dữ liệu: gộp thao tác, ghi tối đa ~4 lần/giây
-  bRelayQ.push({ n: ++bRelaySeq, m: msg }); // đối tượng, không dùng mảng lồng (Firestore không lưu được) if (bRelayQ.length > 12) bRelayQ = bRelayQ.slice(-12);
+  // mỗi thao tác là một đối tượng, không dùng mảng lồng (Firestore không lưu được); chỉ giữ 12 thao tác gần nhất
+  bRelayQ.push({ n: ++bRelaySeq, m: msg }); if (bRelayQ.length > 12) bRelayQ = bRelayQ.slice(-12);
   if (bRelayTimer) return;
   bRelayTimer = setTimeout(() => { bRelayTimer = null; if (!BR) return; db.doc("bombp/" + bPid(BR.code, auth.id)).update({ q: bRelayQ.slice(), at: Date.now() }).catch(() => {}); }, 120);
 }
@@ -8059,11 +8186,11 @@ function rSpecStart() {
   $("gStage").hidden = true; $("gLobby").hidden = true; $("rRoom").hidden = false;
   const n = (ROUNDS[r.round] && ROUNDS[r.round].race && ROUNDS[r.round].race.n) || 8;
   RR.spec = { n, disp: new Map(), raf: 0, fx: [] };
-  $("rRoom").innerHTML = `<div class="r-spec-head"><div><div class="label">👁 Đang xem trực tiếp · phòng ${esc(RR.code)} · ván ${r.run}</div><h2 id="rSpecTitle">Chuẩn bị xuất phát…</h2></div><div class="row"><button class="btn" id="rSpecFull" type="button">Toàn màn hình</button><button class="btn" id="rSpecStop" type="button">Dừng ván</button></div></div>
+  $("rRoom").innerHTML = `<div class="r-spec-head"><div><div class="label">👁 Đang xem trực tiếp · phòng ${esc(RR.code)} · ván ${r.run}</div><h2 id="rSpecTitle">Chuẩn bị xuất phát…</h2></div><div class="row"><button class="btn" id="rSpecFull" data-full type="button" aria-label="Toàn màn hình">⛶<span class="fs-l"> Toàn màn hình</span></button><button class="btn" id="rSpecStop" type="button">Dừng ván</button></div></div>
     <div class="r-track"><canvas id="rTrack" aria-label="Đường đua trực tiếp"></canvas></div>
     <div class="table-wrap"><table class="b-res r-spec-table"><thead><tr><th>Hạng</th><th>Học sinh</th><th>Tiến độ</th><th class="n">Đúng</th><th class="n">Điểm</th><th>Trạng thái</th></tr></thead><tbody id="rSpecRows"></tbody></table></div>`;
   $("rSpecStop").onclick = () => askConfirm("Dừng ván đua này? Các em đang đua sẽ dừng lại và quay về phòng.", "Dừng ván").then((ok) => { if (ok && RR === rr) db.doc("racer/" + RR.code).update({ status: "lobby", stopped: Date.now(), hb: Date.now() }).catch(() => {}); });
-  $("rSpecFull").onclick = () => { const el = $("rRoom"); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.())?.catch?.(() => toast("Trình duyệt không cho toàn màn hình ở đây")); };
+  $("rSpecFull").onclick = () => fullToggle($("rRoom")); fullSync();
   const loop = (t) => { if (!RR || !RR.spec) return; rSpecDraw(t); RR.spec.raf = requestAnimationFrame(loop); };
   RR.spec.raf = requestAnimationFrame(loop);
   rSpecRows();
@@ -8500,8 +8627,8 @@ function lhFinal() {
 }
 $("liveOpen").addEventListener("click", liveCreate);
 $("liveResume").addEventListener("click", liveResume);
-$("lhHide").addEventListener("click", () => { if (!LH) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $("liveHost").hidden = true; document.body.style.overflow = ""; liveUpdateBox(); toast("Phòng " + LH.code + " vẫn đang chạy. Bấm Mở lại phòng để trình chiếu tiếp."); });
-$("lhFull").addEventListener("click", () => { const el = $("liveHost"); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.())?.catch?.(() => toast("Trình duyệt không cho toàn màn hình ở đây")); });
+$("lhHide").addEventListener("click", () => { if (!LH) return; fullExit(); $("liveHost").hidden = true; document.body.style.overflow = ""; liveUpdateBox(); toast("Phòng " + LH.code + " vẫn đang chạy. Bấm Mở lại phòng để trình chiếu tiếp."); });
+$("lhFull").addEventListener("click", () => fullToggle($("liveHost")));
 $("lhMusic").addEventListener("click", () => { const on = $("lhMusic").textContent.endsWith("tắt"); $("lhMusic").textContent = on ? "Nhạc: bật" : "Nhạc: tắt"; if (on && LH) { if (!musicOn) music.toggle(); music.play(LH.doc.game); } else music.stop(true); });
 
 /* ---------- Học sinh: vào phòng, chờ, chơi, gửi điểm ---------- */
@@ -8939,7 +9066,9 @@ function roomPending() {
   const join = () => m[1] === "bom" ? bJoin(m[2]) : rJoin(m[2]);
   const inRoom = () => m[1] === "bom" ? !!(BR && BR.code === m[2]) : !!(RR && RR.code === m[2]);
   // mạng chậm lúc vừa mở trang: thử lại một lần nếu chưa vào được
-  setTimeout(() => Promise.resolve(join()).then(() => setTimeout(() => { if (!inRoom()) join(); }, 2000)), 150);
+  let tries = 0;
+  const attempt = () => { tries++; Promise.resolve(join()).then(() => setTimeout(() => { if (!inRoom() && tries < 4) attempt(); }, 1500 * tries)); };
+  setTimeout(attempt, 150);
 }
 roomGrabHash(); window.addEventListener("hashchange", roomGrabHash);
 
@@ -9127,7 +9256,7 @@ let claudeMe = { id: null, name: "", canEdit: false, isOwner: false };
 function logout() {
   if (FB) { if (G || !$("gStage").hidden) stopGame(); gqFb.auth.signOut().finally(() => { try { history.replaceState(null, "", location.pathname); } catch (e) {} location.reload(); }); return; }
   try { localStorage.removeItem(LA_KEY); if (claudeMe.id) localStorage.setItem(OUT_KEY, claudeMe.id); } catch (e) {}
-  if (G || !$("gStage").hidden) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); stopGame(); $("gStage").hidden = true; $("gLobby").hidden = false; }
+  if (G || !$("gStage").hidden) { fullExit(); stopGame(); $("gStage").hidden = true; $("gLobby").hidden = false; }
   if (typeof game !== "undefined" && game) { clearInterval(tick); game = null; $("playRun").hidden = true; $("playDone").hidden = true; $("playSetup").hidden = false; }
   auth = { ...auth, id: null, kind: null, user: null, profile: null, role: "guest", name: "", canEdit: false, isOwner: false, readOnly: false };
   $("acct").hidden = true; $("storeNotice").hidden = true; $("bankStat").hidden = true; $("subjBtn").hidden = true;
