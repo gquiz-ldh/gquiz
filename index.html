@@ -406,6 +406,26 @@ button.pill { cursor: pointer; font-family: var(--f-body); font-weight: 600; }
 .pfull { position: fixed !important; inset: 0 !important; z-index: 100 !important; width: auto !important; height: auto !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; overflow: auto !important; transform: none !important; }
 html.pfull-on, html.pfull-on body { overflow: hidden !important; }
 [data-full] .fs-l { white-space: nowrap; }
+/* Phần thưởng xếp hạng */
+.rw-box { display: grid; gap: 12px; }
+.rw-me { display: grid; gap: 12px; padding: 16px; border-radius: 16px; border: 2px solid #f1d27a; background: linear-gradient(135deg, #fff8e1, var(--card)); }
+.rw-tier { display: flex; gap: 14px; align-items: center; } .rw-tier > div { flex: 1; min-width: 0; } .rw-tier b { display: block; font-size: 1.25rem; } .rw-tier small { color: var(--muted); }
+.rw-tier-i { font-size: 44px; line-height: 1; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 3px 10px rgba(180,130,0,.25); flex: none; }
+.rw-bar { height: 8px; border-radius: 4px; background: rgba(0,0,0,.08); overflow: hidden; margin-top: 6px; } .rw-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb020, #e8a900); border-radius: 4px; }
+.rw-cups { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.rw-cup { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line); } .rw-cup > div { flex: 1; min-width: 0; } .rw-cup b { display: block; } .rw-cup small { color: var(--muted); }
+.rw-cup.p0 { border-color: #e8a900; } .rw-cup.p1 { border-color: #a9b4c4; } .rw-cup.p2 { border-color: #c4733a; } .rw-cup-i { font-size: 30px; }
+.rw-cars { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .rw-cars .label { width: 100%; }
+.rw-car { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--card); border: 1.5px dashed var(--line); font-weight: 700; font-size: 14px; opacity: .75; } .rw-car.ok { opacity: 1; border-style: solid; border-color: var(--car); } .rw-car em { font-style: normal; font-weight: 600; color: var(--muted); font-size: 12px; }
+.rw-car .car-ico { transform: scale(.7); margin: -6px -4px; }
+.rw-hall { border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; background: var(--card); } .rw-hall summary { cursor: pointer; font-weight: 800; }
+.rw-hall-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 10px; }
+.rw-hall-row { padding: 10px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); display: grid; gap: 4px; }
+.rw-hall-h { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 2px; }
+.rw-hall-p { display: flex; gap: 8px; align-items: center; } .rw-hall-p .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rw-hall-p .sc { font-family: var(--f-mono); font-weight: 700; } .rw-hall-p.me .nm { color: var(--accent); font-weight: 800; }
+.rw-win { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #fff3c4, #ffe08a); color: #4a3500; font-weight: 700; text-align: center; animation: rwPop .5s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes rwPop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.car-btn.locked { opacity: .55; filter: grayscale(.5); } .car-btn.prize { box-shadow: 0 0 0 2px #f1d27a inset; }
 .lb-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .lb-pos { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--f-mono); background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
 .lb-row.top1 .lb-pos { background: #f2b51b; color: #3a2a00; border-color: transparent; }
@@ -1225,6 +1245,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <div class="field"><label class="label" for="lbGame">Trò chơi</label><select id="lbGame"><option value="hunt">Truy tìm báu vật</option><option value="tug">Kéo co đối kháng</option><option value="heist">Cướp ngân hàng</option><option value="monster">Săn quái vật</option><option value="race">Đua xe</option><option value="moba">Đại chiến phá trụ</option><option value="climb">Leo thang năng lượng</option><option value="fish">Câu cá năng lượng</option></select></div>
         <div class="field"><label class="label" for="lbRound">Vòng</label><select id="lbRound"><option value="chungket">Chung kết</option><option value="banket">Bán kết</option><option value="loai">Vòng loại</option></select></div>
       </div>
+      <div id="rwBox" class="rw-box section-gap"></div>
       <div id="myStats" class="section-gap" hidden></div>
       <div class="qlist" id="rankList"></div>
     </section>
@@ -1563,6 +1584,7 @@ const isTeacher = () => auth.role === "teacher";
 function show(view) {
   if (!VIEWS.includes(view) || (TEACHER_VIEWS.includes(view) && !isTeacher())) view = "game";
   for (const v of VIEWS) { $("view-" + v).hidden = v !== view; $("tab-" + v).setAttribute("aria-selected", String(v === view)); }
+  if (view === "rank" && typeof rwLoad === "function") rwLoad(true).catch(() => {});
   if (typeof flushMath === "function") requestAnimationFrame(flushMath);
 }
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.view; show(b.dataset.view); }));
@@ -3978,6 +4000,8 @@ function renderRank() {
   scBoard("rank", g, r);
   const list = subjScores().filter((s) => s.game === g && s.round === r).sort((a, b) => b.score - a.score || a.createdAt - b.createdAt).slice(0, 50);
   const box = $("rankList"); box.innerHTML = "";
+  if (!$("view-rank").hidden) rwLoad(false, 15000).catch(() => {});
+  const cupOf = new Map(rwTop3(list).map((e) => [e.k, e.place])), cupShown = new Set(), rwPts = rwPoints();
   renderMyStats(); renderClass();
   if (!list.length) { box.innerHTML = `<div class="empty"><b>Chưa có ai trên bảng này</b>Chơi ${esc(ROUNDS[r].label.toLowerCase())} của trò ${esc(GAMES[g])} để ghi tên đầu tiên.</div>`; return; }
   const frag = document.createDocumentFragment();
@@ -3985,7 +4009,8 @@ function renderRank() {
     const row = document.createElement("div"); row.className = "lb-row" + (i < 3 ? " top" + (i + 1) : "") + (auth.id && s.uid === auth.id ? " mine" : "");
     row.innerHTML = `<span class="lb-pos"></span><div class="lb-name"><b></b><span class="hint"></span></div><span class="lb-score"></span>`;
     row.querySelector(".lb-pos").textContent = i + 1;
-    row.querySelector("b").textContent = s.name;
+    const pk = rwPersonKey(s), place = cupOf.has(pk) && !cupShown.has(pk) ? cupOf.get(pk) : -1; if (place >= 0) cupShown.add(pk);
+    row.querySelector("b").textContent = (place >= 0 ? RW_CUPS[place].i + " " : "") + rwName(rwTierOf(rwPts.get(pk) || 0), s.name);
     const d = s.createdAt ? new Date(s.createdAt).toLocaleDateString("vi-VN") : "";
     row.querySelector(".hint").textContent = [`${s.correct}/${s.total} câu đúng`, s.mode, s.topic, d].filter(Boolean).join(" · ");
     row.querySelector(".lb-score").textContent = s.score.toLocaleString("vi-VN");
@@ -3995,6 +4020,130 @@ function renderRank() {
 }
 $("lbGame").addEventListener("change", renderRank);
 $("lbRound").addEventListener("change", renderRank);
+
+/* ================= PHẦN THƯỞNG cho học sinh xếp hạng cao =================
+   Tính thẳng từ bảng xếp hạng, không lưu thêm dữ liệu: mỗi bảng (trò chơi × vòng) trao Cúp vàng, bạc, đồng
+   cho 3 người điểm cao nhất (mỗi người chỉ tính lượt cao nhất). Cúp đổi ra điểm vinh danh → danh hiệu
+   → mở khoá xe đua đặc biệt, biểu tượng cạnh tên trong phòng chơi, giấy khen tải về. */
+const RW_CUPS = [{ n: "Cúp vàng", i: "🥇", c: "#e8a900", h: "Hạng nhất" }, { n: "Cúp bạc", i: "🥈", c: "#8d9aad", h: "Hạng nhì" }, { n: "Cúp đồng", i: "🥉", c: "#c4733a", h: "Hạng ba" }];
+const RW_ROUND_W = { loai: 1, banket: 2, chungket: 3 };
+const RW_TIERS = [{ min: 0, n: "Chưa có danh hiệu", i: "" }, { min: 1, n: "Ngôi sao mới", i: "⭐" }, { min: 6, n: "Cao thủ", i: "🔥" }, { min: 15, n: "Kiện tướng", i: "💎" }, { min: 30, n: "Huyền thoại", i: "👑" }];
+const rwTierOf = (pts) => { let t = 0; RW_TIERS.forEach((x, i) => { if (pts >= x.min) t = i; }); return t; };
+const rwIcon = (t) => ((RW_TIERS[Math.max(0, Math.min(4, +t || 0))] || RW_TIERS[0]).i);
+const rwName = (t, name) => (rwIcon(t) ? rwIcon(t) + " " : "") + name;
+const RW = { boards: new Map(), key: "", at: 0, loading: null, me: { pts: 0, tier: 0, cups: [] } };
+try { RW.me.tier = Math.max(0, Math.min(4, +(localStorage.getItem("gquiz-rw-tier") || 0) || 0)); } catch (e) {}
+const rwPersonKey = (s) => s.uid || "n:" + String(s.name || "").trim().toLowerCase();
+function rwTop3(list) {
+  const seen = new Set(), out = [];
+  for (const s of list.slice().sort((a, b) => b.score - a.score || (a.createdAt || 0) - (b.createdAt || 0))) {
+    if (!(s.score > 0)) continue;
+    const k = rwPersonKey(s); if (seen.has(k)) continue; seen.add(k);
+    out.push({ k, uid: s.uid, name: s.name, score: s.score, at: s.createdAt || 0, place: out.length }); if (out.length === 3) break;
+  }
+  return out;
+}
+async function rwLoad(force, maxAge = 60000) {
+  const key = curSubject + "|" + playKey();
+  if (!force && RW.key === key && Date.now() - RW.at < maxAge) return;
+  if (RW.loading) return RW.loading;
+  RW.loading = (async () => {
+    const boards = new Map(), K = playKey(), S = curSubject, direct = !localMode && !!scoreCol && !!K && !scNoIndex;
+    await Promise.all(GAME_KEYS.flatMap((g) => ROUND_KEYS.map(async (r) => {
+      let list = subjScores().filter((s) => s.game === g && s.round === r);
+      if (direct) {
+        try { const snap = await withTimeout(scoreCol.where("subject", "==", S).where("src", "==", K).where("game", "==", g).where("round", "==", r).orderBy("score", "desc").limit(15).get(), 8000); list = list.concat(snap.docs.map((d) => cleanScore({ id: d.id, ...d.data() })).filter(Boolean)); } catch (e) {}
+      }
+      boards.set(g + "|" + r, rwTop3(list));
+    })));
+    RW.boards = boards; RW.key = key; RW.at = Date.now(); rwMine();
+    if (!$("view-rank").hidden) renderRank(); // cập nhật cúp và danh hiệu cạnh tên
+  })().finally(() => { RW.loading = null; });
+  return RW.loading;
+}
+// điểm vinh danh của mọi người (để hiện danh hiệu cạnh tên trên bảng xếp hạng)
+function rwPoints() {
+  const pts = new Map();
+  for (const [b, top] of RW.boards) { const r = b.split("|")[1]; for (const e of top) pts.set(e.k, (pts.get(e.k) || 0) + (3 - e.place) * RW_ROUND_W[r]); }
+  return pts;
+}
+function rwMine() {
+  const cups = []; let pts = 0;
+  if (auth.id && auth.role !== "guest") for (const [b, top] of RW.boards) for (const e of top) if (e.uid === auth.id) { const [g, r] = b.split("|"); cups.push({ g, r, place: e.place, score: e.score, at: e.at }); pts += (3 - e.place) * RW_ROUND_W[r]; }
+  cups.sort((a, b) => a.place - b.place || RW_ROUND_W[b.r] - RW_ROUND_W[a.r]);
+  const before = RW.me.tier;
+  RW.me = { pts, tier: rwTierOf(pts), cups, before };
+  try { localStorage.setItem("gquiz-rw-tier", String(RW.me.tier)); } catch (e) {}
+  rwApplyCars(); rwRender();
+}
+/* ---- xe đua mở khoá theo danh hiệu ---- */
+const carOk = (i) => (CAR_NEED[i] || 0) <= RW.me.tier;
+const curCar = () => (carOk(selCar) ? selCar : 0);
+function rwApplyCars() { const host = $("gCarPick"); if (host && host.firstChild) { host.innerHTML = ""; host.appendChild(carPicker()); } }
+/* ---- tủ cúp và bảng vinh danh (mục Xếp hạng) ---- */
+function rwRender() {
+  const box = $("rwBox"); if (!box) return;
+  const signed = auth.id && auth.role !== "guest", me = RW.me, t = me.tier, next = RW_TIERS[t + 1];
+  const pts = rwPoints();
+  let html = "";
+  if (signed && !isTeacher()) {
+    const pct = next ? Math.round(((me.pts - RW_TIERS[t].min) / (next.min - RW_TIERS[t].min)) * 100) : 100;
+    html += `<div class="rw-me"><div class="rw-tier"><span class="rw-tier-i">${rwIcon(t) || "🎯"}</span><div><div class="label">Danh hiệu của bạn</div><b>${esc(RW_TIERS[t].n)}</b><small>${me.pts} điểm vinh danh${next ? ` · còn ${next.min - me.pts} điểm để thành ${esc(next.i + " " + next.n)}` : " · danh hiệu cao nhất!"}</small><div class="rw-bar"><i style="width:${Math.max(4, Math.min(100, pct))}%"></i></div></div></div>
+      <div class="rw-cups">${me.cups.length ? me.cups.map((c, i) => `<div class="rw-cup p${c.place}"><span class="rw-cup-i">${RW_CUPS[c.place].i}</span><div><b>${esc(RW_CUPS[c.place].n)}</b><small>${esc(ROUNDS[c.r].label)} · ${esc(GAMES[c.g])} · ${c.score.toLocaleString("vi-VN")} điểm</small></div><button class="btn small" type="button" data-cert="${i}">Giấy khen</button></div>`).join("") : `<div class="hint">Chưa có cúp nào. Lọt top 3 một bảng xếp hạng bất kỳ (vòng loại, bán kết, chung kết) để nhận cúp đầu tiên!</div>`}</div>
+      <div class="rw-cars"><div class="label">Xe đua phần thưởng</div>${CAR_COLORS.map(([n, col], i) => CAR_NEED[i] ? `<span class="rw-car${carOk(i) ? " ok" : ""}" style="--car:#${col.toString(16).padStart(6, "0")}"><span class="car-ico"></span>Xe ${esc(n.toLowerCase())} <em>${carOk(i) ? "đã mở" : "🔒 " + esc(RW_TIERS[CAR_NEED[i]].i + " " + RW_TIERS[CAR_NEED[i]].n)}</em></span>` : "").join("")}</div></div>`;
+  } else if (!signed) html += `<div class="hint">Đăng nhập để nhận cúp, danh hiệu và mở khoá xe đua phần thưởng.</div>`;
+  // bảng vinh danh: người đang giữ cúp ở từng bảng
+  const rows = [];
+  for (const g of GAME_KEYS) for (const r of ROUND_KEYS.slice().reverse()) { const top = RW.boards.get(g + "|" + r) || []; if (top.length) rows.push({ g, r, top }); }
+  html += `<details class="rw-hall"${isTeacher() ? " open" : ""}><summary>🏆 Bảng vinh danh · người đang giữ cúp (${rows.length} bảng)</summary>${rows.length ? `<div class="rw-hall-list">${rows.map((x) => `<div class="rw-hall-row"><div class="rw-hall-h"><b>${esc(GAMES[x.g])}</b><span class="chip">${esc(ROUNDS[x.r].label)}</span></div>${x.top.map((e) => `<div class="rw-hall-p${e.uid && e.uid === auth.id ? " me" : ""}"><span>${RW_CUPS[e.place].i}</span><span class="nm">${esc(rwName(rwTierOf(pts.get(e.k) || 0), e.name))}</span><span class="sc">${e.score.toLocaleString("vi-VN")}</span>${isTeacher() ? `<button class="btn small" type="button" data-hcert="${esc(x.g + "|" + x.r + "|" + e.place)}">Giấy khen</button>` : ""}</div>`).join("")}</div>`).join("")}</div>` : `<div class="hint">Chưa có ai trên các bảng xếp hạng của môn này.</div>`}<p class="hint">Mỗi bảng trao Cúp vàng, bạc, đồng cho 3 người điểm cao nhất. Điểm vinh danh: vàng 3, bạc 2, đồng 1, nhân 2 ở bán kết và nhân 3 ở chung kết. Danh hiệu: ⭐ Ngôi sao mới (1 điểm), 🔥 Cao thủ (6), 💎 Kiện tướng (15), 👑 Huyền thoại (30). Cúp đổi chủ khi có người vượt điểm.</p></details>`;
+  box.innerHTML = html;
+  box.querySelectorAll("[data-cert]").forEach((b) => b.onclick = () => { const c = me.cups[+b.dataset.cert]; if (c) rwCert({ name: auth.name || bMyName(), g: c.g, r: c.r, place: c.place, score: c.score, school: mySchoolName(), cls: (auth.profile && auth.profile.cls) || "" }); });
+  box.querySelectorAll("[data-hcert]").forEach((b) => b.onclick = () => { const [g, r, pl] = b.dataset.hcert.split("|"), e = (RW.boards.get(g + "|" + r) || [])[+pl]; if (e) rwCert({ name: e.name, g, r, place: e.place, score: e.score, school: mySchoolName(), cls: "" }); });
+}
+/* ---- giấy khen (ảnh PNG khổ A4 ngang) ---- */
+async function rwCert(o) {
+  try { await document.fonts.ready; } catch (e) {}
+  const W = 2000, H = 1414, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), cup = RW_CUPS[o.place];
+  g.fillStyle = "#fffaf0"; g.fillRect(0, 0, W, H);
+  const bd = g.createLinearGradient(0, 0, W, H); bd.addColorStop(0, "#b8860b"); bd.addColorStop(0.5, "#f5d76e"); bd.addColorStop(1, "#b8860b");
+  g.strokeStyle = bd; g.lineWidth = 34; g.strokeRect(40, 40, W - 80, H - 80); g.lineWidth = 4; g.strokeStyle = "#c9a43a"; g.strokeRect(84, 84, W - 168, H - 168);
+  for (const [x, y] of [[84, 84], [W - 84, 84], [84, H - 84], [W - 84, H - 84]]) { g.fillStyle = "#c9a43a"; g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill(); }
+  const ctr = (t, y, font, col) => { g.font = font; g.fillStyle = col; g.textAlign = "center"; g.fillText(t, W / 2, y); };
+  const F = "Nunito, 'Segoe UI', Arial, sans-serif";
+  ctr("CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM", 190, `800 40px ${F}`, "#3b2f12");
+  ctr("Độc lập – Tự do – Hạnh phúc", 245, `italic 600 36px ${F}`, "#3b2f12");
+  ctr("GIẤY KHEN", 420, `900 150px ${F}`, "#c0392b");
+  ctr(`${o.school ? "Trường " + o.school.replace(/^trường\s+/i, "") + " · " : ""}Sân chơi học tập GQUIZ khen tặng`, 510, `700 44px ${F}`, "#3b2f12");
+  ctr(o.name, 640, `900 110px ${F}`, "#1f3a8a");
+  if (o.cls) ctr("Lớp " + o.cls, 715, `700 44px ${F}`, "#3b2f12");
+  ctr(`Đã đạt ${cup.n.toUpperCase()} ${cup.i} (${cup.h.toLowerCase()})`, o.cls ? 815 : 790, `900 62px ${F}`, cup.c);
+  ctr(`${ROUNDS[o.r].label} · ${GAMES[o.g]} · Môn ${curSubject}`, o.cls ? 895 : 870, `700 46px ${F}`, "#3b2f12");
+  ctr(`với ${o.score.toLocaleString("vi-VN")} điểm trên bảng xếp hạng`, o.cls ? 960 : 935, `600 42px ${F}`, "#5a4a22");
+  const d = new Date(); g.textAlign = "right"; g.font = `italic 600 38px ${F}`; g.fillStyle = "#3b2f12";
+  g.fillText(`Ngày ${d.getDate()} tháng ${d.getMonth() + 1} năm ${d.getFullYear()}`, W - 200, 1110);
+  g.font = `800 40px ${F}`; g.fillText("GIÁO VIÊN", W - 330, 1170);
+  // con dấu cúp
+  g.save(); g.translate(330, 1110); const sg = g.createRadialGradient(-20, -20, 10, 0, 0, 150); sg.addColorStop(0, "#fff3b0"); sg.addColorStop(1, cup.c);
+  g.fillStyle = sg; g.beginPath(); for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2, rad = i % 2 ? 132 : 150; g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } g.closePath(); g.fill();
+  g.fillStyle = "#fff"; g.font = `900 56px ${F}`; g.textAlign = "center"; g.fillText(["HẠNG 1", "HẠNG 2", "HẠNG 3"][o.place], 0, 20); g.font = `800 28px ${F}`; g.fillText("GQUIZ", 0, 64); g.restore();
+  const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+  const slug = String(o.name).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "hoc-sinh";
+  try { if (await saveFile(`giay-khen-${slug}-${o.g}-${o.r}.png`, blob)) toast("Đã tạo giấy khen"); } catch (e) { toast("Chưa tải được giấy khen"); }
+}
+/* ---- vừa chơi xong: báo cúp mới, lên danh hiệu ---- */
+async function rwAfterSave(rec, el) {
+  if (!auth.id || auth.role === "guest" || !rec || !ROUND_KEYS.includes(rec.round)) return;
+  const oldCups = new Set(RW.me.cups.map((c) => c.g + "|" + c.r + "|" + c.place)), oldTier = RW.me.tier;
+  await new Promise((r) => setTimeout(r, 900)); // chờ điểm mới về bảng
+  await rwLoad(true);
+  const c = RW.me.cups.find((x) => x.g === rec.game && x.r === rec.round);
+  const lines = [];
+  if (c && !oldCups.has(c.g + "|" + c.r + "|" + c.place)) lines.push(`${RW_CUPS[c.place].i} Bạn vừa giành <b>${esc(RW_CUPS[c.place].n)}</b> bảng ${esc(ROUNDS[c.r].label.toLowerCase())} · ${esc(GAMES[c.g])}!`);
+  if (RW.me.tier > oldTier) { const nt = RW_TIERS[RW.me.tier]; const cars = CAR_COLORS.filter((_, i) => CAR_NEED[i] && CAR_NEED[i] <= RW.me.tier && CAR_NEED[i] > oldTier).map(([n]) => "Xe " + n.toLowerCase()); lines.push(`${nt.i} Lên danh hiệu <b>${esc(nt.n)}</b>!${cars.length ? " Mở khoá " + esc(cars.join(", ")) + " ở trò Đua xe." : ""}`); }
+  if (!lines.length || !el || !el.isConnected) return;
+  const box = document.createElement("div"); box.className = "rw-win"; box.innerHTML = lines.join("<br>") + `<div class="hint">Xem tủ cúp và tải giấy khen ở mục Xếp hạng.</div>`;
+  el.appendChild(box); sfx("win"); try { liveConfetti(); } catch (e) {}
+}
 
 /* ---- sound ---- */
 let actx = null, muted = false;
@@ -5295,9 +5444,10 @@ async function thumbMonster() {
 thumb($("thumbHunt"), "hunt"); thumb($("thumbTug"), "tug"); thumb($("thumbHeist"), "heist");
 
 /* ================= ĐUA XE VƯỢT CHƯỚNG NGẠI (3D) ================= */
-const CAR_COLORS = [["Đỏ", 0xff5a5f], ["Xanh dương", 0x3aa8ff], ["Vàng", 0xffc23d], ["Tím", 0xa05cff]];
+const CAR_COLORS = [["Đỏ", 0xff5a5f], ["Xanh dương", 0x3aa8ff], ["Vàng", 0xffc23d], ["Tím", 0xa05cff], ["Lục bảo", 0x14b38a], ["Bạch kim", 0xdfe6f2], ["Hoàng kim", 0xd4a017], ["Huyền thoại", 0x2b2550]];
+const CAR_NEED = [0, 0, 0, 0, 1, 2, 3, 4]; // xe phần thưởng: cần danh hiệu tương ứng
 let selCar = 0;
-try { selCar = +(localStorage.getItem("gquiz-car") || 0) % 4; } catch (e) {}
+try { selCar = (+(localStorage.getItem("gquiz-car") || 0) || 0) % CAR_COLORS.length; } catch (e) {}
 const OBSTACLES = ["cones", "barrel", "rock", "barrier", "puddle", "tires"];
 const OB_NAME = { cones: "Hàng cọc giao thông", barrel: "Thùng phuy lăn", rock: "Tảng đá rơi", barrier: "Rào chắn", puddle: "Vũng nước trơn", tires: "Chồng lốp xe" };
 
@@ -5500,7 +5650,7 @@ async function startRace(cfg) {
   renderer3(); fit3();
   const R = ROUNDS[cfg.round].race;
   const kinds = Array.from({ length: R.n }, (_, i) => OBSTACLES[(i + Math.floor(Math.random() * 6)) % OBSTACLES.length]);
-  scene = RaceScene(THREE, CAR_COLORS[selCar][1], R.n, cfg.mp ? rMpScene() : null);
+  scene = RaceScene(THREE, CAR_COLORS[curCar()][1], R.n, cfg.mp ? rMpScene() : null);
   G = { kind: "race", cfg, R, kinds, idx: 0, hearts: R.hearts, score: 0, streak: 0, correct: 0, total: 0, wrong: [], next: makeQueue(cfg.pool, cfg.round), busy: false };
   if (cfg.mp) rMpBegin();
   updRaceHud();
@@ -5583,9 +5733,12 @@ function raceEnd(finished) {
 function carPicker() {
   const wrap = document.createElement("div"); wrap.className = "car-pick";
   CAR_COLORS.forEach(([name, col], i) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "car-btn"; b.setAttribute("aria-pressed", String(i === selCar));
+    const lock = !carOk(i);
+    const b = document.createElement("button"); b.type = "button"; b.className = "car-btn" + (lock ? " locked" : CAR_NEED[i] ? " prize" : ""); b.setAttribute("aria-pressed", String(i === curCar()));
     b.style.setProperty("--car", "#" + col.toString(16).padStart(6, "0"));
-    b.innerHTML = `<span class="car-ico"></span><b></b>`; b.querySelector("b").textContent = "Xe " + name.toLowerCase();
+    b.innerHTML = `<span class="car-ico"></span><b></b>`; b.querySelector("b").textContent = (lock ? "🔒 " : CAR_NEED[i] ? RW_TIERS[CAR_NEED[i]].i + " " : "") + "Xe " + name.toLowerCase();
+    if (CAR_NEED[i]) b.title = `Xe phần thưởng: cần danh hiệu ${RW_TIERS[CAR_NEED[i]].i} ${RW_TIERS[CAR_NEED[i]].n}`;
+    if (lock) { b.onclick = () => toast(`Xe ${name.toLowerCase()} là phần thưởng: cần danh hiệu ${RW_TIERS[CAR_NEED[i]].i} ${RW_TIERS[CAR_NEED[i]].n}. Lọt top 3 bảng xếp hạng để nhận cúp!`); wrap.appendChild(b); return; }
     b.onclick = () => { selCar = i; try { localStorage.setItem("gquiz-car", String(i)); } catch (e) {} wrap.querySelectorAll(".car-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); };
     wrap.appendChild(b);
   });
@@ -6862,7 +7015,7 @@ async function showResult(r) {
       box.querySelector("button").onclick = () => { try { navigator.clipboard.writeText(ok.code).then(() => toast("Đã sao chép mã"), () => toast("Hãy chép tay mã này")); } catch (e) { toast("Hãy chép tay mã này"); } };
       rk.appendChild(box);
       if (r.rec.passed && NEXT_ROUND[r.rec.round]) addLocalPass(passKey(r.rec.game, r.rec.name.toLowerCase(), r.rec.round));
-    } else rk.textContent = ok ? `Hạng ${rankOf(r.rec)} trên bảng ${ROUNDS[r.rec.round].label.toLowerCase()} · ${GAMES[r.rec.game]}` : "Điểm không được lưu vào bảng xếp hạng.";
+    } else { rk.textContent = ok ? `Hạng ${rankOf(r.rec)} trên bảng ${ROUNDS[r.rec.round].label.toLowerCase()} · ${GAMES[r.rec.game]}` : "Điểm không được lưu vào bảng xếp hạng."; if (ok) rwAfterSave(r.rec, rk).catch(() => {}); }
   } else if (cfg.round === "luyen") {
     const rk = card.querySelector(".res-rank");
     if (r.twoTeams) rk.textContent = "Vòng tự luyện không tính vào bảng xếp hạng.";
@@ -6995,7 +7148,7 @@ function bNewSim(slots, mode, seed) {
     let sp;
     if (mode === "duo") { const t = s.team || 0; sp = order[t * 2 + used[t]++] || order[i]; }
     else sp = order[i];
-    return { id: s.id, name: String(s.name || "Người chơi").slice(0, 24), bot: !!s.bot, team: mode === "duo" ? (s.team || 0) : i, slot: i,
+    return { id: s.id, name: String(s.name || "Người chơi").slice(0, 24), rw: Math.max(0, Math.min(4, +s.rw || 0)), bot: !!s.bot, team: mode === "duo" ? (s.team || 0) : i, slot: i,
       x: sp[0], y: sp[1], cx: sp[0], cy: sp[1], tx: null, ty: null, dir: "down", moving: false, in: null,
       hp: BB.MAXHP, st: "ok", downAt: 0, shieldUntil: 0, shieldCd: 0, wallCd: 0, invuln: 0,
       inv: { bomb: BB.BOMBS, wall: BB.WALLS, rev: 0 }, cap: BB.CAP, range: BB.RANGE, speed: BB.SPEED,
@@ -7261,7 +7414,7 @@ function bSnap(S) {
     f: S.flames.map((f) => [f.cells, f.broke, Math.round(f.t), f.max]),
     e: S.ev.slice(-12) };
 }
-function bMeta(S) { return S.players.map((p) => ({ id: p.id, name: p.name, team: p.team, bot: p.bot, slot: p.slot, stats: p.stats })); }
+function bMeta(S) { return S.players.map((p) => ({ id: p.id, name: p.name, rw: p.rw || 0, team: p.team, bot: p.bot, slot: p.slot, stats: p.stats })); }
 
 /* ---------- Trạng thái máy này ---------- */
 var BM = null;   // trận đang xem/chơi
@@ -7470,7 +7623,7 @@ function bRender(t) {
     g.fillStyle = "rgba(20,16,50,.65)"; rr(g, px - 26, py - 66, 52, 9, 4); g.fill();
     g.fillStyle = hp > 50 ? "#3ed17a" : hp > 20 ? "#ffb020" : "#ff5a5f"; rr(g, px - 25, py - 65, 50 * Math.max(0, hp) / BB.MAXHP, 7, 3); g.fill();
     g.font = "800 11px Nunito, sans-serif"; g.textAlign = "center"; g.fillStyle = id === me ? "#ffe066" : "#fff"; g.strokeStyle = "rgba(20,16,50,.8)"; g.lineWidth = 3;
-    const nm = (id === me ? "▼ " : "") + m.name.slice(0, 10); g.strokeText(nm, px, py - 70); g.fillText(nm, px, py - 70);
+    const nm = (id === me ? "▼ " : "") + rwName(m.rw, m.name.slice(0, 10)); g.strokeText(nm, px, py - 70); g.fillText(nm, px, py - 70);
   }
   // chữ nổi
   const nowP = performance.now();
@@ -7671,7 +7824,7 @@ async function bCreateRoom(isPublic) {
   for (let k = 0; k < 6; k++) { code = String(10000 + Math.floor(Math.random() * 90000)); const d = await withTimeout(db.doc("bomb/" + code).get(), 8000).catch(() => null); if (!d || !d.exists || ["closed", "end"].includes((d.data() || {}).status) && Date.now() - ((d.data() || {}).hb || 0) > 3600e3) break; }
   // giáo viên tạo phòng: không chơi, chỉ xem (khán giả)
   const spec = isTeacher();
-  const room = { code, host: auth.id, hostName: bMyName(), mode: bSelMode, public: !!isPublic, status: "lobby", spec, slots: spec ? [] : [{ id: auth.id, name: bMyName(), team: 0, bot: false }], createdAt: Date.now(), hb: Date.now(), v: 1 };
+  const room = { code, host: auth.id, hostName: bMyName(), mode: bSelMode, public: !!isPublic, status: "lobby", spec, slots: spec ? [] : [{ id: auth.id, name: bMyName(), rw: RW.me.tier, team: 0, bot: false }], createdAt: Date.now(), hb: Date.now(), v: 1 };
   try { await db.doc("bomb/" + code).set(room); } catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền tạo phòng." : "Không tạo được phòng, kiểm tra mạng"); return; }
   bEnterRoom(code, room, true);
 }
@@ -7697,7 +7850,7 @@ async function bJoin(code) {
   if (roomKicked(d, auth.id)) { toast("Chủ phòng đã mời bạn ra khỏi phòng này nên bạn không vào lại được"); return; }
   if (d.status !== "lobby") { toast(d.status === "play" ? "Phòng đang trong trận, chờ ván sau nhé" : "Phòng đã đóng"); return; }
   if ((d.slots || []).filter((s) => !s.bot).length >= 4) { toast("Phòng đã đủ 4 người"); return; }
-  try { await db.doc("bombp/" + bPid(code, auth.id)).set({ code, uid: auth.id, name: bMyName(), ...bMyInfo(), at: Date.now() }); }
+  try { await db.doc("bombp/" + bPid(code, auth.id)).set({ code, uid: auth.id, name: bMyName(), ...bMyInfo(), rw: RW.me.tier, at: Date.now() }); }
   catch (e) { toast(permErr(e) ? "Tài khoản của bạn chỉ có quyền xem nên chưa vào được phòng." : "Không vào được phòng"); return; }
   bEnterRoom(code, d, false);
 }
@@ -7761,7 +7914,7 @@ function bHostMembers(list) {
       if (slots.some((s) => s.id === m.uid)) continue;
       if (slots.length >= 4) { const bi = slots.map((s) => s.bot).lastIndexOf(true); if (bi < 0) continue; slots.splice(bi, 1); }
       const t0 = slots.filter((s) => s.team === 0).length, t1 = slots.filter((s) => s.team === 1).length;
-      slots.push({ id: m.uid, name: String(m.name || "Người chơi").slice(0, 24), who: roomWho(m).slice(0, 90), team: room.mode === "duo" ? (t0 <= t1 ? 0 : 1) : slots.length, bot: false });
+      slots.push({ id: m.uid, name: String(m.name || "Người chơi").slice(0, 24), rw: Math.max(0, Math.min(4, +m.rw || 0)), who: roomWho(m).slice(0, 90), team: room.mode === "duo" ? (t0 <= t1 ? 0 : 1) : slots.length, bot: false });
       changed = true; sfx("ok");
     }
   }
@@ -7904,7 +8057,7 @@ function bRoomUi() {
     const s = slots[i];
     if (!s) return `<div class="b-slot empty"><span class="b-dot"></span><div><b>Chỗ trống</b><small>${BR.host ? "Chờ người chơi hoặc thêm máy" : "Chờ người chơi"}</small></div>${BR.host && r.status === "lobby" ? `<button class="btn small" data-addbot="1">+ Máy</button>` : ""}</div>`;
     const col = r.mode === "duo" ? B_DUOCOL[s.team || 0] : B_TEAMCOL[i];
-    return `<div class="b-slot${s.id === auth.id ? " me" : ""}"><span class="b-dot" style="background:${col}"></span><div><b>${esc(s.name)}${s.bot ? " (máy)" : ""}${s.id === auth.id ? " · bạn" : ""}</b><small>${r.mode === "duo" ? B_TEAMNAME[s.team || 0] + " · " : ""}${esc(s.bot ? "Máy chơi thay người" : conn(s.id))}</small>${s.who && !s.bot ? `<small class="b-who">${esc(s.who)}</small>` : ""}</div>${BR.host && r.status === "lobby" ? `${r.mode === "duo" ? `<button class="btn small" data-team="${i}">Đổi đội</button>` : ""}${s.bot ? `<button class="btn small" data-rm="${i}">Bỏ</button>` : ""}` : ""}${BR.host && !s.bot && s.id !== auth.id && r.status !== "closed" ? `<button class="btn small b-kick" data-kick="${esc(s.id)}" title="Mời ra khỏi phòng">Mời ra</button>` : ""}</div>`;
+    return `<div class="b-slot${s.id === auth.id ? " me" : ""}"><span class="b-dot" style="background:${col}"></span><div><b>${esc(rwName(s.rw, s.name))}${s.bot ? " (máy)" : ""}${s.id === auth.id ? " · bạn" : ""}</b><small>${r.mode === "duo" ? B_TEAMNAME[s.team || 0] + " · " : ""}${esc(s.bot ? "Máy chơi thay người" : conn(s.id))}</small>${s.who && !s.bot ? `<small class="b-who">${esc(s.who)}</small>` : ""}</div>${BR.host && r.status === "lobby" ? `${r.mode === "duo" ? `<button class="btn small" data-team="${i}">Đổi đội</button>` : ""}${s.bot ? `<button class="btn small" data-rm="${i}">Bỏ</button>` : ""}` : ""}${BR.host && !s.bot && s.id !== auth.id && r.status !== "closed" ? `<button class="btn small b-kick" data-kick="${esc(s.id)}" title="Mời ra khỏi phòng">Mời ra</button>` : ""}</div>`;
   }).join("");
   const waiting = r.status === "play" ? "Trận đang diễn ra…" : r.status === "end" ? "Trận vừa kết thúc." : BR.host ? "Đủ người thì bấm Bắt đầu. Phòng thiếu người có thể thêm máy chơi cùng." : (slots.some((s) => s.id === auth.id) ? "Đã vào phòng. Chờ chủ phòng bắt đầu…" : "Đang xin vào phòng…");
   box.innerHTML = `<div class="b-room-head"><div><div class="label">Phòng đấu bom nước</div><div class="b-code">${esc(BR.code)}</div>${r.spec ? `<div class="notice" style="margin:6px 0">👁 ${BR.host ? "Bạn là giáo viên: bạn không chơi mà xem trận trực tiếp với vai trò khán giả." : "Thầy cô " + esc(r.hostName || "") + " đang xem trận với vai trò khán giả."}</div>` : ""}<div class="hint">${r.mode === "duo" ? "Đấu đôi 2 đấu 2" : "Đấu đơn, mỗi người một phe"} · tối đa 4 người · ${r.public ? "cho phép ghép ngẫu nhiên" : "chỉ vào bằng mã phòng"}</div></div>
@@ -8041,7 +8194,7 @@ async function rJoin(code, quiet) {
 }
 async function rEnter(code, room, host) {
   rLeave(true, true);
-  const me = { code, uid: auth.id, name: bMyName(), ...bMyInfo(), car: selCar, run: room.run || 0, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, joinedAt: Date.now(), at: Date.now() };
+  const me = { code, uid: auth.id, name: bMyName(), ...bMyInfo(), rw: RW.me.tier, car: curCar(), run: room.run || 0, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, joinedAt: Date.now(), at: Date.now() };
   const watch = host && room.spec; // giáo viên: khán giả, không có xe trên đường đua
   try { if (!watch) await db.doc("racerp/" + rPid(code, auth.id)).set(me); }
   catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền vào phòng đua." : "Không vào được phòng, kiểm tra mạng"); if (host) db.doc("racer/" + code).update({ status: "closed" }).catch(() => {}); return; }
@@ -8112,7 +8265,7 @@ function rRoomUi() {
     const p = list[i];
     if (!p) return `<div class="b-slot empty"><span class="b-dot"></span><div><b>Chỗ trống</b><small>Chờ người chơi</small></div></div>`;
     const st = r.status === "play" && p.run === r.run ? rStateText(p, n) : p.uid === r.host ? "Chủ phòng" : "Sẵn sàng";
-    return `<div class="b-slot${p.uid === auth.id ? " me" : ""}"><span class="b-dot" style="background:${rHex(rCol(p))}"></span><div><b>${esc(p.name || "Bạn")}${p.uid === auth.id ? " · bạn" : ""}</b><small>${esc(st)}</small>${roomWho(p) ? `<small class="b-who">${esc(roomWho(p))}</small>` : ""}</div>${RR.host && p.uid !== auth.id && r.status !== "closed" ? `<button class="btn small b-kick" data-kick="${esc(p.uid)}" title="Mời ra khỏi phòng">Mời ra</button>` : ""}</div>`;
+    return `<div class="b-slot${p.uid === auth.id ? " me" : ""}"><span class="b-dot" style="background:${rHex(rCol(p))}"></span><div><b>${esc(rwName(p.rw, p.name || "Bạn"))}${p.uid === auth.id ? " · bạn" : ""}</b><small>${esc(st)}</small>${roomWho(p) ? `<small class="b-who">${esc(roomWho(p))}</small>` : ""}</div>${RR.host && p.uid !== auth.id && r.status !== "closed" ? `<button class="btn small b-kick" data-kick="${esc(p.uid)}" title="Mời ra khỏi phòng">Mời ra</button>` : ""}</div>`;
   };
   const last = r.run > 0 && r.status === "lobby" ? rStandings(r.run) : [];
   const lastHtml = last.length ? `<div class="label section-gap">Kết quả ván vừa rồi</div><div class="r-stand">${last.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name || "Bạn")}</span><span>${esc(p.fin > 0 ? (p.fin / 1000).toFixed(1) + " giây" : p.out ? "Không về đích" : "—")}</span></div>`).join("")}</div>` : "";
@@ -8170,7 +8323,7 @@ async function rLaunch() {
   if (pool.length < (RR.room.qids || []).length) { await ensureQs(RR.room.qids || []).catch(() => {}); if (!RR) return; pool = rPool(); }
   if (!pool.length) { toast("Không tải được câu hỏi của phòng"); rRoomUi(); return; }
   // xe của các bạn: màu xe riêng, trùng màu thì đổi màu khác
-  const used = new Set([CAR_COLORS[selCar][1]]), extra = [0x2fbf71, 0xff8a3d, 0x30c5d8, 0xf06bc4];
+  const used = new Set([CAR_COLORS[curCar()][1]]), extra = [0x2fbf71, 0xff8a3d, 0x30c5d8, 0xf06bc4];
   RR.rivals = rList().filter((p) => p.uid !== auth.id).slice(0, 3).map((p) => {
     let col = rCol(p); if (used.has(col)) col = CAR_COLORS.map((c) => c[1]).concat(extra).find((c) => !used.has(c));
     used.add(col); return { id: p.uid, name: String(p.name || "Bạn").slice(0, 16), col };
@@ -8283,7 +8436,7 @@ function rMpSend() {
 function rMini() {
   const m = $("rMini"); if (!m || !RR || !G) return;
   const list = rStandings(RR.room.run, rMyLive());
-  m.innerHTML = list.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}</span><i style="background:${rHex(p.uid === auth.id ? CAR_COLORS[selCar][1] : ((RR.rivals || []).find((x) => x.id === p.uid) || {}).col || rCol(p))}"></i>${esc(String(p.name || "Bạn").slice(0, 14))}${p.fin > 0 ? " 🏁" : p.out ? " ✖" : ""}</div>`).join("");
+  m.innerHTML = list.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}</span><i style="background:${rHex(p.uid === auth.id ? CAR_COLORS[curCar()][1] : ((RR.rivals || []).find((x) => x.id === p.uid) || {}).col || rCol(p))}"></i>${esc(String(p.name || "Bạn").slice(0, 14))}${p.fin > 0 ? " 🏁" : p.out ? " ✖" : ""}</div>`).join("");
 }
 function rMpEnd(finished) {
   const el = performance.now() - (G.mpT0 || performance.now());
@@ -8579,9 +8732,9 @@ function lhGrid() {
       el.querySelectorAll(".av").forEach((a) => { a.style.background = liveColor(p.name); a.textContent = liveInit(p.name); });
       el.tabIndex = 0; el.setAttribute("role", "button");
       const pid = p.id; el.onclick = () => lhFocus(pid); el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lhFocus(pid); } };
-      el.querySelector("b").textContent = String(p.name || "Bạn").slice(0, 40);
       LH.cards.set(p.id, el);
     }
+    el.querySelector("b").textContent = rwName(p.rw, String(p.name || "Bạn").slice(0, 40));
     el.className = "lh-card" + (i < 3 && (p.score || 0) > 0 ? " r" + (i + 1) : "") + (p.state === "quit" ? " off" : "");
     el.querySelector(".rk").textContent = i + 1;
     const hearts = typeof p.hearts === "number" && p.hearts >= 0 && p.hearts < 10 ? " · " + "♥".repeat(p.hearts) : "";
@@ -8662,7 +8815,7 @@ async function liveJoin(code, quiet) {
   if (mine && ["done", "out", "quit"].includes(mine.state)) {
     LP = { code, pid, doc: d, me: mine, final: true, base: null, unsub: null, timer: null, started: true };
   } else {
-    const me = mine || { code, uid: auth.id, name: String(auth.name || "Bạn").slice(0, 40), cls: String((auth.profile && auth.profile.cls) || "").slice(0, 20), score: 0, correct: 0, total: 0, hearts: null, state: "join", joinedAt: Date.now(), at: Date.now() };
+    const me = mine || { code, uid: auth.id, name: String(auth.name || "Bạn").slice(0, 40), cls: String((auth.profile && auth.profile.cls) || "").slice(0, 20), rw: RW.me.tier, score: 0, correct: 0, total: 0, hearts: null, state: "join", joinedAt: Date.now(), at: Date.now() };
     try { await db.doc("livep/" + pid).set(me); }
     catch (e) {
       if (!quiet) liveNotice(permErr(e) ? "Tài khoản của em chỉ có quyền xem nên chưa vào được phòng thi đấu. Nhờ thầy cô cấp quyền sử dụng cho tài khoản, hoặc dùng bản GQUIZ trên Firebase." : "Không vào được phòng, kiểm tra mạng rồi thử lại.");
@@ -10232,7 +10385,7 @@ function enterApp() {
   auth.role = auth.canEdit && (!p || p.role !== "student") ? "teacher" : "student";
   auth.name = (p && p.name) || auth.acctName || "Bạn";
   applyRole(); authShow(null);
-  exSubscribe(); exRender(); refreshAll(); renderSrc(); codesSubscribe(); joinPending(); liveUpdateBox(); setTimeout(livePending, 300); setTimeout(roomPending, 450);
+  exSubscribe(); exRender(); refreshAll(); renderSrc(); codesSubscribe(); joinPending(); liveUpdateBox(); setTimeout(livePending, 300); setTimeout(roomPending, 450); setTimeout(() => rwLoad().catch(() => {}), 2500);
   if (isTeacher() && !$("rosterSchool").value) $("rosterSchool").value = mySchoolName();
   if (FB && p && p.schoolKey !== schKey(p.school)) { p.schoolKey = schKey(p.school); db.doc("profiles/" + auth.id).update({ schoolKey: p.schoolKey }).catch(() => {}); }
   if (isTeacher() && !profilesSub && db) {
@@ -10499,7 +10652,7 @@ function maybeAskSubject() {
   if (!picked) openSubject(true);
 }
 
-window.__quiz = { bomb: () => ({ BM, BR, sim: BM && BM.sim }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
+window.__quiz = { rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
 initStore();
 })();
