@@ -925,6 +925,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .b-sk small { font-size: 11px; font-weight: 700; opacity: .9; }
 .b-sk.bomb { background: #2f8cff; } .b-sk.shield { background: #12a8b8; } .b-sk.wall { background: #6b7bd6; } .b-sk.ask { background: #ff9f1c; } .b-sk.wall { grid-column: 1 / -1; } .b-sk.rev { background: #ff5a7a; grid-column: 1 / -1; }
 .b-sk:disabled { opacity: .45; cursor: default; }
+.b-sk { touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; } .b-sk.hit { transform: scale(.94); filter: brightness(1.15); } .b-pad button { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 .b-res { width: 100%; font-size: 14px; border-collapse: collapse; margin: 8px 0; } .b-res th, .b-res td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; } .b-res td.n, .b-res th.n { text-align: right; } .b-res tr.me td { font-weight: 800; color: var(--accent); }
 @media (max-width: 520px) { .b-pad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); } .b-keys { display: none; } .b-ctl { gap: 8px; } .b-sk { font-size: 14px; } }
 .cfm { position: fixed; inset: 0; z-index: 200; background: rgba(8,12,24,.62); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -969,6 +970,11 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .r-qrbig-box { background: #fff; color: #1d1450; border-radius: 22px; padding: 22px; display: grid; gap: 10px; justify-items: center; text-align: center; width: min(560px, 100%); }
 .r-qrbig-box img { width: min(420px, 78vw, 62vh); height: auto; image-rendering: pixelated; }
 .r-qrbig-code { font: 800 clamp(40px, 8vw, 64px)/1 var(--f-mono); letter-spacing: .14em; color: #5b2ff0; }
+.inst-box { max-height: calc(100dvh - 32px); overflow: auto; }
+.inst-t { font-family: var(--f-display); font-size: 22px; } .inst-p { margin: 0; line-height: 1.5; max-width: 440px; } .inst-p.warn { color: #b3261e; }
+.inst-steps { text-align: left; margin: 0; padding-left: 22px; display: grid; gap: 6px; line-height: 1.5; max-width: 420px; }
+.inst-k { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: #e9e4ff; color: #3b6cf6; font-weight: 800; }
+.inst-go { font-size: 18px; padding: 12px 22px; } .inst-url { word-break: break-all; }
 .r-qrbig-box .hint { overflow-wrap: anywhere; color: #6d6890; }
 .r-mp .label { display: block; margin-bottom: 8px; }
 .r-stand { display: grid; gap: 4px; margin-top: 10px; text-align: left; }
@@ -7600,6 +7606,31 @@ function bPredTap(d) {
   const [dx, dy] = B_DIRS[d]; P.dir = d;
   if (bPredGrid(BM.last, P).free(P.cx + dx, P.cy + dy)) { P.tx = P.cx + dx; P.ty = P.cy + dy; }
 }
+/* Hiện ngay trên máy học sinh: quả bom / khiên vừa bấm xuất hiện liền, không chờ máy chủ phòng trả về */
+function bGhostAct(a, x, y) {
+  const s = BM && BM.last, me = s && s.p.find((q) => q[0] === bMe()); if (!me || me[5] !== "ok" || s.o) return;
+  const now = performance.now();
+  BM.ghost = (BM.ghost || []).filter((g) => now - g.at < 1200);
+  if (a === "bomb") {
+    const own = (me[17] || 0) + BM.ghost.filter((g) => !s.b.some((b) => b[1] === g.x && b[2] === g.y)).length;
+    const cell = s.g[y * BB.N + x];
+    if (own >= (me[12] || 1) || cell === "#" || cell === "w" || s.b.some((b) => b[1] === x && b[2] === y) || BM.ghost.some((g) => g.x === x && g.y === y)) return;
+    BM.ghost.push({ x, y, at: now });
+  } else if (a === "shield" && !me[7] && !me[8]) BM.ghostShield = now;
+}
+function bGhostView(view) {
+  const now = performance.now(), s = BM.last;
+  if (BM.ghost && BM.ghost.length) {
+    BM.ghost = BM.ghost.filter((g) => now - g.at < 1200);
+    const add = BM.ghost.filter((g) => !view.b.some((b) => b[1] === g.x && b[2] === g.y) && !(s.f || []).some((f) => f[0].some((c) => c[0] === g.x && c[1] === g.y)));
+    if (add.length) view = { ...view, b: view.b.concat(add.map((g) => ["g" + g.x + "_" + g.y, g.x, g.y, Math.max(0, BB.FUSE - (now - g.at)), 1])) };
+  }
+  if (BM.ghostShield && now - BM.ghostShield < 1000) {
+    const me = bMe(), left = BB.SHIELD - (now - BM.ghostShield);
+    view = { ...view, p: view.p.map((q) => q[0] === me && !q[7] ? Object.assign(q.slice(), { 7: left }) : q) };
+  }
+  return view;
+}
 function bPredict(view, t) {
   if (!BM || BM.host || !BM.last || BM.spec) return view;
   const s = BM.last, me = s.p.find((q) => q[0] === bMe());
@@ -7622,10 +7653,11 @@ function bPredict(view, t) {
   const err = Math.abs(P.x - sx) + Math.abs(P.y - sy), quiet = performance.now() - (BM.lastInput || 0) > (BM.relay ? 1600 : 450);
   if (err > (BM.relay ? 4 : 2.2)) { P.x = sx; P.y = sy; P.cx = Math.round(sx); P.cy = Math.round(sy); P.tx = P.ty = null; }
   else if (quiet && P.tx === null && !inD && !me[15] && err > 0.01) { const k = err < 0.05 ? 1 : Math.min(1, dtMs / 140); P.x += (sx - P.x) * k; P.y += (sy - P.y) * k; P.cx = Math.round(P.x); P.cy = Math.round(P.y); }
-  return { ...view, p: view.p.map((q) => { if (q[0] !== me[0]) return q; const r = q.slice(); r[1] = P.x; r[2] = P.y; r[3] = P.dir; r[15] = P.tx !== null ? 1 : 0; return r; }) };
+  return bGhostView({ ...view, p: view.p.map((q) => { if (q[0] !== me[0]) return q; const r = q.slice(); r[1] = P.x; r[2] = P.y; r[3] = P.dir; r[15] = P.tx !== null ? 1 : 0; return r; }) });
 }
+const B_COARSE = matchMedia("(pointer: coarse)").matches;
 function bFit() {
-  const c = $("bCanvas"), w = Math.min(c.parentElement.clientWidth || 600, 1600), px = Math.min(1100, Math.round(w * Math.min(2, window.devicePixelRatio || 1)));
+  const c = $("bCanvas"), w = Math.min(c.parentElement.clientWidth || 600, 1600), px = Math.min(1100, Math.round(w * Math.min(B_COARSE ? 1.5 : 2, window.devicePixelRatio || 1)));
   if (c.width !== px) { c.width = c.height = px; }
 }
 window.addEventListener("resize", () => { if (BM) bFit(); });
@@ -7768,7 +7800,7 @@ function bSend(msg) {
   if (!BM) return;
   if (BM.host) { const p = BM.sim.players.find((x) => x.id === bMe()); if (!p) return; if (msg.t === "in") p.in = msg.d; else if (msg.t === "act") bAct(BM.sim, p, msg.a); return; }
   // đặt bom/chướng ngại ở đúng chỗ học sinh đang thấy mình đứng
-  if (msg.t === "act" && BM.pred) { const P = BM.pred, x = Math.round(P.x), y = Math.round(P.y); msg = { ...msg, x, y, d: P.dir }; BM.lastInput = performance.now(); if (msg.a === "bomb") { BM.myBombs = BM.myBombs || new Set(); BM.myBombs.add(x + "," + y); setTimeout(() => BM && BM.myBombs && BM.myBombs.delete(x + "," + y), BB.FUSE + 500); } }
+  if (msg.t === "act" && BM.pred) { const P = BM.pred, x = Math.round(P.x), y = Math.round(P.y); msg = { ...msg, x, y, d: P.dir }; BM.lastInput = performance.now(); bGhostAct(msg.a, x, y); if (msg.a === "bomb") { BM.myBombs = BM.myBombs || new Set(); BM.myBombs.add(x + "," + y); setTimeout(() => BM && BM.myBombs && BM.myBombs.delete(x + "," + y), BB.FUSE + 500); } }
   BM.send && BM.send(msg);
 }
 function bSetDir(d) { if (!BM || BM.inDir === d) return; BM.inDir = d; BM.lastInput = performance.now(); if (!BM.host) bPredTap(d); bSend({ t: "in", d }); }
@@ -7789,16 +7821,44 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("keyup", (e) => { const d = B_KEYMAP[e.key]; if (!d || !BM) return; BM.keys = BM.keys.filter((k) => k !== d); bSetDir(bKeyDir()); });
 window.addEventListener("blur", () => { if (BM) { BM.keys = []; bSetDir(null); } });
-document.querySelectorAll("#bPad [data-d]").forEach((b) => {
-  const d = b.dataset.d;
-  const down = (e) => { e.preventDefault(); if (!BM) return; b.setPointerCapture?.(e.pointerId); BM.keys = BM.keys.filter((k) => k !== d).concat(d); bSetDir(bKeyDir()); b.classList.add("on"); };
-  const up = (e) => { if (!BM) return; BM.keys = BM.keys.filter((k) => k !== d); bSetDir(bKeyDir()); b.classList.remove("on"); };
-  b.addEventListener("pointerdown", down); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("lostpointercapture", up);
+/* Nút hướng: chạm là đi ngay, trượt ngón sang hướng khác vẫn đổi hướng (không cần nhấc tay) */
+(function bPadInit() {
+  const pad = $("bPad"), btns = [...pad.querySelectorAll("[data-d]")], PADD = btns.map((b) => b.dataset.d);
+  let pid = null, cur = null;
+  const set = (d) => {
+    if (d === cur || !BM) return; cur = d;
+    BM.keys = BM.keys.filter((k) => !PADD.includes(k)); if (d) BM.keys.push(d);
+    bSetDir(bKeyDir()); btns.forEach((b) => b.classList.toggle("on", b.dataset.d === d));
+  };
+  const dirAt = (e) => {
+    const r = pad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    if (Math.abs(dx) < r.width * 0.12 && Math.abs(dy) < r.height * 0.12) return cur;   // ở giữa tâm: giữ hướng cũ
+    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+  };
+  pad.addEventListener("pointerdown", (e) => {
+    if (!BM || pid !== null) return; e.preventDefault(); pid = e.pointerId;
+    try { pad.setPointerCapture(e.pointerId); } catch (er) {}
+    const b = e.target.closest && e.target.closest("[data-d]");
+    set(b ? b.dataset.d : dirAt(e));
+    try { navigator.vibrate && navigator.vibrate(8); } catch (er) {}
+  });
+  pad.addEventListener("pointermove", (e) => { if (e.pointerId !== pid || !BM) return; e.preventDefault(); const d = dirAt(e); if (d) set(d); });
+  const end = (e) => { if (e.pointerId !== pid) return; pid = null; set(null); };
+  pad.addEventListener("pointerup", end); pad.addEventListener("pointercancel", end); pad.addEventListener("lostpointercapture", end);
+  pad.addEventListener("contextmenu", (e) => e.preventDefault());
+})();
+/* Nút kỹ năng: tác dụng ngay lúc chạm (không chờ nhấc tay), bấm được cùng lúc khi ngón kia đang giữ nút hướng */
+[["bBomb", "bomb"], ["bShield", "shield"], ["bWall", "wall"]].forEach(([id, a]) => {
+  const b = $(id); let lastDown = 0;
+  b.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault(); lastDown = performance.now(); if (b.disabled || !BM) return;
+    bSend({ t: "act", a }); b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 140);
+    try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
+  });
+  b.addEventListener("click", () => { if (performance.now() - lastDown < 800) return; bSend({ t: "act", a }); });   // bàn phím (Enter) vẫn dùng được
   b.addEventListener("contextmenu", (e) => e.preventDefault());
 });
-$("bBomb").addEventListener("click", () => bSend({ t: "act", a: "bomb" }));
-$("bShield").addEventListener("click", () => bSend({ t: "act", a: "shield" }));
-$("bWall").addEventListener("click", () => bSend({ t: "act", a: "wall" }));
 $("bRevive").addEventListener("click", () => bAsk());
 $("bAsk").addEventListener("click", () => bAsk());
 /* Câu hỏi: trả lời bất cứ lúc nào, trận vẫn tiếp diễn */
@@ -9293,7 +9353,7 @@ function roomPending() {
 roomGrabHash(); window.addEventListener("hashchange", roomGrabHash);
 /* ================= QUÉT MÃ QR NGAY TRONG ỨNG DỤNG ================= */
 const JSQR_LIB = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
-const QR_HASH = /^(vao=\d{6}|bom=\d{5}|dua=\d{5}|dangky(=[A-Za-z0-9]{4,12})?|dangnhap(=[A-Za-z0-9]{4,12})?)$/;
+const QR_HASH = /^(vao=\d{6}|bom=\d{5}|dua=\d{5}|dangky(=[A-Za-z0-9]{4,12})?|dangnhap(=[A-Za-z0-9]{4,12})?|caidat)$/;
 let QS = null;
 (function qrTopInit() { const t = $("qrTop"); if (t) t.hidden = !matchMedia("(pointer: coarse)").matches; })();
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-qrscan]"); if (b) { e.preventDefault(); qrScan(); } });
@@ -9305,6 +9365,7 @@ function qrHandle(text) {
   else if (/^\d{6}$/.test(text)) h = "vao=" + text;
   if (!QR_HASH.test(h)) { toast("Mã QR này không phải mã vào phòng của GQUIZ."); return false; }
   const signed = auth && auth.id && auth.role !== "guest";
+  if (h === "caidat") { if (typeof instSheet === "function" && window.GQUIZ_PWA) instSheet(); else toast("Mở mã này bằng camera điện thoại để cài GQUIZ."); return true; }
   if (/^dang(ky|nhap)/.test(h) && !signed) { location.hash = h; location.reload(); return true; }
   if (location.hash === "#" + h) history.replaceState(null, "", location.pathname + location.search + "#game");
   location.hash = h;
@@ -10809,26 +10870,101 @@ function maybeAskSubject() {
   if (!picked) openSubject(true);
 }
 
-/* Ứng dụng cài được (PWA): chỉ bật ở bản web có tệp manifest + sw.js (bản Firebase). */
+/* Ứng dụng cài được (PWA): chỉ bật ở bản web có tệp manifest + sw.js (bản Firebase/GitHub).
+   Mã QR cài đặt: APP_URL#caidat → điện thoại mở là hiện ngay bảng hướng dẫn cài. */
+const INSTALL_URL = APP_URL + "#caidat";
+let instDeferred = null;
+const instStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const instUA = navigator.userAgent;
+const instIOS = /iPad|iPhone|iPod/.test(instUA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const instAndroid = /Android/i.test(instUA);
+const instInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|musical_ly|ZaloTheme/i.test(instUA);
+const instPhone = matchMedia("(pointer: coarse)").matches;
+function instClose() { const w = document.querySelector(".inst"); if (w) { w.remove(); document.removeEventListener("keydown", instKey, true); } }
+function instKey(e) { if (e.key === "Escape") { e.stopPropagation(); instClose(); } }
+function instOpen(html, wire) {
+  instClose();
+  const w = document.createElement("div"); w.className = "r-qrbig inst"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
+  w.innerHTML = `<div class="r-qrbig-box inst-box">${html}<button class="btn" type="button" data-x>Đóng</button></div>`;
+  w.addEventListener("click", (e) => { if (e.target === w || (e.target.closest && e.target.closest("[data-x]"))) instClose(); });
+  document.addEventListener("keydown", instKey, true);
+  (document.fullscreenElement || document.body).appendChild(w);
+  if (wire) wire(w);
+  const f = w.querySelector(".btn.primary") || w.querySelector("[data-x]"); if (f) f.focus();
+  return w;
+}
+// bảng hướng dẫn cài trên điện thoại (mở từ mã QR hoặc nút Cài ứng dụng)
+function instSheet() {
+  if (instStandalone()) { toast("GQUIZ đã được cài và đang chạy như ứng dụng."); return; }
+  const head = `<b class="inst-t">📲 Cài GQUIZ vào ${instPhone ? "điện thoại" : "máy"}</b>`;
+  if (instInApp) {
+    const chrome = instAndroid ? `<a class="btn primary" href="intent://${location.host}${location.pathname}#caidat#Intent;scheme=https;package=com.android.chrome;end">Mở bằng Chrome để cài</a>` : "";
+    instOpen(`${head}<p class="inst-p">Em đang mở GQUIZ trong ứng dụng ${/Zalo/i.test(instUA) ? "Zalo" : "nhắn tin"}, nơi không cài được ứng dụng.</p>${chrome}
+      <ol class="inst-steps"><li>Bấm nút <b>${instIOS ? "•••" : "⋮"}</b> ở góc trên bên phải.</li><li>Chọn <b>“Mở bằng trình duyệt”</b> (${instIOS ? "Safari" : "Chrome"}).</li><li>Trang GQUIZ sẽ hiện hướng dẫn cài.</li></ol>
+      <button class="btn" type="button" data-copy>📋 Sao chép đường dẫn</button>`, (w) => {
+      w.querySelector("[data-copy]").onclick = async () => { try { await navigator.clipboard.writeText(INSTALL_URL); toast("Đã sao chép — dán vào Chrome/Safari để mở."); } catch (e) { prompt("Sao chép đường dẫn này:", INSTALL_URL); } };
+    });
+    return;
+  }
+  if (instIOS) {
+    instOpen(`${head}<p class="inst-p">Trên iPhone/iPad, cài bằng Safari trong 3 bước:</p>
+      <ol class="inst-steps"><li>Bấm nút <b>Chia sẻ</b> <span class="inst-k">⬆︎</span> ở thanh dưới cùng của Safari.</li><li>Kéo xuống, chọn <b>“Thêm vào MH chính”</b>.</li><li>Bấm <b>Thêm</b>. Biểu tượng GQUIZ xuất hiện trên màn hình chính.</li></ol>
+      ${/CriOS|FxiOS|EdgiOS/.test(instUA) ? '<p class="inst-p warn">Nếu không thấy mục này, hãy mở trang bằng <b>Safari</b>.</p>' : ""}`);
+    return;
+  }
+  instOpen(`${head}<p class="inst-p" data-st>${instDeferred ? "Bấm nút dưới đây, rồi chọn <b>Cài đặt</b>." : "Đang chuẩn bị…"}</p>
+    <button class="btn primary inst-go" type="button" data-go ${instDeferred ? "" : "disabled"}>📲 Cài GQUIZ ngay</button>
+    <ol class="inst-steps" data-manual hidden><li>Bấm nút <b>⋮</b> ở góc trên bên phải của Chrome.</li><li>Chọn <b>“Cài đặt ứng dụng”</b> hoặc <b>“Thêm vào màn hình chính”</b>.</li><li>Bấm <b>Cài đặt</b>.</li></ol>`, (w) => {
+    const go = w.querySelector("[data-go]"), st = w.querySelector("[data-st]"), man = w.querySelector("[data-manual]");
+    const ready = () => { go.disabled = false; st.innerHTML = "Bấm nút dưới đây, rồi chọn <b>Cài đặt</b>."; man.hidden = true; };
+    w._ready = ready;
+    if (!instDeferred) setTimeout(() => { if (!instDeferred && w.isConnected) { go.hidden = true; man.hidden = false; st.textContent = "Cài theo menu của trình duyệt:"; } }, 3500);
+    go.onclick = async () => {
+      if (!instDeferred) return; const d = instDeferred; instDeferred = null; d.prompt();
+      try { const r = await d.userChoice; if (r && r.outcome === "accepted") { st.innerHTML = "✅ Đang cài GQUIZ…"; go.hidden = true; } else { st.textContent = "Em đã huỷ. Có thể cài lại bất cứ lúc nào bằng nút 📲 trên đầu trang."; go.hidden = true; } } catch (e) {}
+    };
+  });
+}
+// máy tính của thầy cô: hiện mã QR to để học sinh quét bằng camera điện thoại là ra trang cài
+function instQr() {
+  instOpen(`<div class="label">Cài GQUIZ trên điện thoại</div><img alt="Mã QR cài GQUIZ"><b class="inst-t">Quét mã bằng camera điện thoại</b>
+    <p class="inst-p">Mở camera (hoặc Zalo → Quét mã QR), hướng vào mã này rồi bấm vào đường dẫn hiện ra. Trang GQUIZ sẽ mở và hướng dẫn cài ngay.</p>
+    <div class="hint inst-url"></div>
+    ${instDeferred ? '<button class="btn primary" type="button" data-here>💻 Cài trên máy tính này</button>' : ""}`, (w) => {
+    w.querySelector(".inst-url").textContent = INSTALL_URL;
+    roomQrData(INSTALL_URL).then((d) => { const i = w.querySelector("img"); if (i) i.src = d; }, () => {});
+    const h = w.querySelector("[data-here]"); if (h) h.onclick = async () => { const d = instDeferred; if (!d) return; instDeferred = null; instClose(); d.prompt(); try { await d.userChoice; } catch (e) {} };
+  });
+}
 (function setupInstall() {
   const btn = $("installBtn"); if (!btn || !window.GQUIZ_PWA) return;
-  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if ("serviceWorker" in navigator && window.isSecureContext) {
     navigator.serviceWorker.register("sw.js").then((reg) => {
       reg.addEventListener("updatefound", () => { const w = reg.installing; if (w) w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) toast("GQUIZ có bản mới — tải lại trang để dùng."); }); });
     }).catch((e) => console.warn("GQUIZ sw", e));
   }
-  if (standalone()) return;
-  let deferred = null;
-  const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
-  window.addEventListener("appinstalled", () => { deferred = null; btn.hidden = true; toast("Đã cài GQUIZ! Mở từ biểu tượng trên màn hình chính hoặc màn hình máy tính."); });
-  if (ios) btn.hidden = false;
-  btn.addEventListener("click", async () => {
-    if (deferred) { const d = deferred; deferred = null; d.prompt(); try { const r = await d.userChoice; if (r && r.outcome === "accepted") btn.hidden = true; } catch (e) {} return; }
-    if (ios) { await askConfirm("Cài GQUIZ trên iPhone/iPad: mở trang này bằng Safari → bấm nút Chia sẻ (ô vuông có mũi tên lên) → chọn “Thêm vào MH chính” → bấm Thêm. Biểu tượng GQUIZ sẽ xuất hiện trên màn hình chính.", "Đã hiểu", "Đóng"); return; }
-    await askConfirm("Trình duyệt này chưa hỗ trợ cài trực tiếp. Hãy mở GQUIZ bằng Chrome hoặc Edge (máy tính, Android) rồi bấm “📲 Cài ứng dụng”, hoặc chọn menu ⋮ → “Cài đặt ứng dụng / Thêm vào màn hình chính”.", "Đã hiểu", "Đóng");
+  const standalone = instStandalone();
+  // máy tính: luôn có nút (để chiếu mã QR cài cho học sinh); điện thoại: có nút khi còn cài được
+  btn.textContent = instPhone ? "📲 Cài ứng dụng" : "📲 Mã QR cài ứng dụng";
+  btn.hidden = instPhone ? (standalone || !(instIOS || instInApp)) : false;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); instDeferred = e; if (instPhone && !standalone) btn.hidden = false;
+    const w = document.querySelector(".inst"); if (w && w._ready) w._ready();
   });
+  window.addEventListener("appinstalled", () => {
+    instDeferred = null; if (instPhone) btn.hidden = true;
+    const w = document.querySelector(".inst"); if (w) { const st = w.querySelector("[data-st]"); if (st) st.innerHTML = "✅ Đã cài xong! Mở GQUIZ từ biểu tượng trên màn hình chính."; }
+    else toast("Đã cài GQUIZ! Mở từ biểu tượng trên màn hình chính hoặc màn hình máy tính.");
+  });
+  btn.addEventListener("click", () => { if (instPhone) instSheet(); else instQr(); });
+  // mở từ mã QR cài đặt
+  const grab = () => {
+    if (location.hash !== "#caidat") return;
+    history.replaceState(null, "", location.pathname + location.search + (auth && auth.id ? "#game" : ""));
+    if (standalone) { toast("GQUIZ đã được cài trên máy này."); return; }
+    setTimeout(instSheet, 300);
+  };
+  grab(); window.addEventListener("hashchange", grab);
 })();
 window.__quiz = { qr: { handle: (t) => qrHandle(t), scan: () => qrScan(), stop: () => qrStop() }, rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
