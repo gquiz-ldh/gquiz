@@ -342,6 +342,11 @@ div.optbtn { cursor: default; }
 
 /* Arena */
 .game-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.g-panel { grid-column: 1 / -1; position: relative; padding: 14px 16px 16px; border-radius: 16px; border: 2px solid var(--accent); background: var(--card); box-shadow: 0 6px 18px rgba(40, 20, 90, .12); animation: gpIn .18s ease-out; }
+.g-panel::before { content: ""; position: absolute; top: -10px; left: var(--ax, 40px); width: 18px; height: 18px; background: var(--card); border-left: 2px solid var(--accent); border-top: 2px solid var(--accent); transform: translateX(-50%) rotate(45deg); border-top-left-radius: 4px; }
+.g-panel-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; } .g-panel-h b { font-family: var(--f-display); font-size: 19px; min-width: 0; }
+@keyframes gpIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .g-panel { animation: none; } }
 .gcard, .rcard { border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; padding: 0; overflow: hidden; min-width: 0; }
 .gcard:hover, .rcard:hover { border-color: var(--accent); }
 .gcard[aria-pressed="true"], .rcard[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -710,7 +715,23 @@ h1 { display: inline-block; padding-right: 2px; }
 header.top { align-items: center; }
 .top-right { margin-left: auto; }
 .top-right { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.theme-btn { order: -1; } .install-btn { order: -2; }
+.theme-btn { order: -1; } .install-btn { order: -2; } .qr-top { order: -3; }
+.qr-icon { padding-left: 12px; padding-right: 12px; }
+.auth-qr { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 4px 0 14px; } .auth-qr .hint { flex: 1 1 220px; }
+.qrs { position: fixed; inset: 0; z-index: 9000; background: #0d0b1f; color: #fff; display: grid; grid-template-rows: auto 1fr auto; }
+.qrs-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 16px 12px; }
+.qrs-h b { font-family: var(--f-display); font-size: 20px; }
+.qrs-v { position: relative; overflow: hidden; display: grid; place-items: center; }
+.qrs-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.qrs-f { position: relative; width: min(72vw, 64vh, 340px); aspect-ratio: 1; border-radius: 22px; box-shadow: 0 0 0 100vmax rgba(10, 8, 30, .55); }
+.qrs-f::before { content: ""; position: absolute; inset: 0; border-radius: 22px; border: 4px solid #fff; -webkit-mask: linear-gradient(#000 0 0) top left / 26% 26% no-repeat, linear-gradient(#000 0 0) top right / 26% 26% no-repeat, linear-gradient(#000 0 0) bottom left / 26% 26% no-repeat, linear-gradient(#000 0 0) bottom right / 26% 26% no-repeat; mask: linear-gradient(#000 0 0) top left / 26% 26% no-repeat, linear-gradient(#000 0 0) top right / 26% 26% no-repeat, linear-gradient(#000 0 0) bottom left / 26% 26% no-repeat, linear-gradient(#000 0 0) bottom right / 26% 26% no-repeat; }
+.qrs-f::after { content: ""; position: absolute; left: 8%; right: 8%; height: 3px; border-radius: 3px; background: var(--mint); box-shadow: 0 0 12px var(--mint); animation: qrsLine 2s ease-in-out infinite alternate; }
+@keyframes qrsLine { from { top: 10%; } to { top: 88%; } }
+@media (prefers-reduced-motion: reduce) { .qrs-f::after { animation: none; top: 50%; } }
+.qrs-f.ok::before { border-color: var(--mint); }
+.qrs-msg { position: relative; max-width: 420px; padding: 0 20px; text-align: center; font-weight: 700; line-height: 1.5; }
+.qrs-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); text-align: center; }
+.qrs-b .qrs-msg { flex-basis: 100%; max-width: none; color: #fff; font-size: 16px; font-weight: 700; }
 .tf-row { border: 2px solid var(--line); border-radius: 16px; }
 .tf-lab { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent-soft); }
 .tfb { border-radius: 999px; border-width: 2px; font-weight: 800; }
@@ -980,6 +1001,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
     <div class="top-right">
       <button class="btn small theme-btn" id="themeBtn" type="button" aria-pressed="false">Nền tối</button>
       <button class="btn small primary install-btn" id="installBtn" type="button" hidden>📲 Cài ứng dụng</button>
+      <button class="btn small qr-top" id="qrTop" type="button" data-qrscan hidden>📷 Quét mã QR</button>
       <button class="btn small subj-btn" id="subjBtn" type="button" hidden>Môn: Toán</button>
       <select class="src-sel" id="srcSel" hidden aria-label="Dùng câu hỏi của giáo viên nào"></select>
       <div class="stat" id="bankStat" hidden><b id="bankCount">0</b> câu trong ngân hàng</div>
@@ -1000,6 +1022,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       <h2 id="authTitle">Đăng nhập để vào GQUIZ</h2>
       <p class="lead" id="authLead">GQUIZ dùng tài khoản claude.ai để đăng nhập an toàn. Tài khoản claude.ai có thể tạo và đăng nhập bằng Google hoặc email. Sau khi đăng nhập, bạn chọn vai trò Giáo viên hoặc Học sinh một lần duy nhất.</p>
       <div class="notice warn" id="authFix" hidden></div>
+      <div class="auth-qr"><button class="btn qr-scan-btn" type="button" data-qrscan>📷 Quét mã QR của thầy cô</button><span class="hint">Quét mã đăng ký lớp hoặc mã vào phòng, GQUIZ sẽ nhớ và đưa em vào sau khi đăng nhập.</span></div>
       <ol class="auth-steps" id="authSteps">
         <li><b>Đăng nhập claude.ai</b><span>Vào claude.ai, chọn “Continue with Google” hoặc nhập email.</span></li>
         <li><b>Mở lại liên kết GQUIZ</b><span>Dùng đường dẫn giáo viên đã chia sẻ cho lớp.</span></li>
@@ -1090,7 +1113,9 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <button class="gcard" type="button" data-game="fish" aria-pressed="false"><canvas id="thumbFish" aria-hidden="true"></canvas><div class="gc-body"><h3>Câu cá năng lượng</h3><span class="hint">Chèo thuyền tới chỗ có cá và thả câu. Mỗi lần chèo tốn 1 năng lượng, mỗi lần thả câu tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng. Cá vàng quý được nhiều điểm.</span></div></button>
           <button class="gcard" type="button" data-game="bomb" aria-pressed="false"><canvas id="thumbBomb" aria-hidden="true"></canvas><div class="gc-body"><h3>Đấu bom nước <span class="chip">Mới · 4 người</span></h3><span class="hint">Đặt bom nước, mở khiên, dựng chướng ngại trên bản đồ 10×10. Chơi với máy hoặc tạo phòng tối đa 4 người, đấu đơn hoặc đấu đôi. Bom, khiên, chướng ngại không giới hạn, bị trọng thương thì trả lời câu hỏi để hồi sinh.</span></div></button>
         </div>
-        <div class="label section-gap" style="margin-bottom:8px" id="gRoundsLabel">Vòng thi</div>
+        <div id="gOptPanel" class="g-panel" hidden>
+        <div class="g-panel-h"><b id="gOptPanelName"></b><button class="btn small" id="gOptPanelClose" type="button" aria-label="Đóng">✕ Đóng</button></div>
+        <div class="label" style="margin-bottom:8px" id="gRoundsLabel">Vòng thi</div>
         <div class="rounds" id="gRounds">
           <button class="rcard" type="button" data-round="luyen" aria-pressed="true"><span class="rstep">Bước 1</span><b>Tự luyện</b><span class="hint">Không giới hạn mạng và thời gian, xem lời giải sau mỗi câu. Đúng từ 50% để mở vòng loại.</span><span class="rstate"></span></button>
           <button class="rcard" type="button" data-round="loai" aria-pressed="false"><span class="rstep">Bước 2</span><b>Vòng loại</b><span class="hint">3 mạng, 45 giây mỗi câu. Đúng từ 60% và về đích để vào bán kết.</span><span class="rstate"></span></button>
@@ -1110,7 +1135,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
             <div class="b-actions">
               <button class="btn" id="rRandom" type="button">Ghép phòng ngẫu nhiên</button>
               <button class="btn" id="rCreate" type="button">Tạo phòng đua</button>
-              <span class="b-joinrow"><input id="rCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng đua xe" autocomplete="off"><button class="btn" id="rJoinBtn" type="button">Vào phòng</button></span>
+              <span class="b-joinrow"><input id="rCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng đua xe" autocomplete="off"><button class="btn" id="rJoinBtn" type="button">Vào phòng</button><button class="btn qr-icon" type="button" data-qrscan aria-label="Quét mã QR để vào phòng" title="Quét mã QR">📷</button></span>
             </div>
             <div class="hint" style="margin-top:8px">Cả phòng trả lời cùng một bộ câu hỏi theo vòng đang chọn. Trả lời đúng và nhanh thì xe chạy nhanh, sai thì xe đâm chướng ngại và chậm lại. Ai về đích trước thắng.</div>
             <div class="notice warn" id="rOnlineNote" style="margin-top:8px" hidden>Đăng nhập để tạo phòng và đua cùng bạn bè.</div>
@@ -1138,7 +1163,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
             <button class="btn primary" id="bBots">Chơi với máy</button>
             <button class="btn" id="bRandom">Ghép phòng ngẫu nhiên</button>
             <button class="btn" id="bCreate">Tạo phòng</button>
-            <span class="b-joinrow"><input id="bCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng đấu bom" autocomplete="off"><button class="btn" id="bJoinBtn">Vào phòng</button></span>
+            <span class="b-joinrow"><input id="bCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng đấu bom" autocomplete="off"><button class="btn" id="bJoinBtn">Vào phòng</button><button class="btn qr-icon" type="button" data-qrscan aria-label="Quét mã QR để vào phòng" title="Quét mã QR">📷</button></span>
           </div>
           <div class="notice warn section-gap" id="bOnlineNote" hidden>Đăng nhập để tạo phòng và chơi cùng bạn bè. Không cần mạng vẫn chơi được với máy.</div>
           <details class="b-rules section-gap"><summary>Luật chơi và phím bấm</summary>
@@ -1158,11 +1183,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         </div>
         <div class="row section-gap" id="gStartRow"><button class="btn primary" id="gStart">Vào trận</button><span class="stat" id="gInfo"></span></div>
         <div id="gEmpty" class="notice warn section-gap" hidden>Chưa có câu hỏi phù hợp. Đổi chủ đề, lớp, hoặc thêm câu hỏi trong mục Thêm bằng Claude và Nhập từ tệp.</div>
-        <div id="liveBox" class="live-box section-gap" hidden>
-          <div class="live-join" id="liveJoinWrap">
-            <div><b>Vào phòng thi đấu</b><span class="hint">Quét mã QR trên màn hình của thầy cô, hoặc nhập mã phòng 6 số.</span></div>
-            <div class="row"><input id="liveCode" type="text" inputmode="numeric" maxlength="6" placeholder="Mã phòng" aria-label="Mã phòng thi đấu" autocomplete="off"><button class="btn primary" id="liveJoinBtn">Vào phòng</button></div>
-          </div>
+        <div id="liveHostBox" class="live-box section-gap" hidden>
           <div class="live-host" id="liveHostWrap" hidden>
             <div><b>Thi đấu trực tiếp</b><span class="hint">Cả lớp cùng chơi trò đang chọn ở trên, mỗi em trên máy của mình. Học sinh quét mã QR để vào phòng, màn hình của thầy cô hiện bảng điểm của tất cả người chơi.</span></div>
             <div class="row">
@@ -1170,6 +1191,13 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
               <label class="label" for="liveDur" style="margin:0">Thời gian</label><select id="liveDur"><option value="3">3 phút</option><option value="5">5 phút</option><option value="7" selected>7 phút</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="20">20 phút</option></select>
               <button class="btn primary" id="liveOpen">Mở phòng thi đấu</button><button class="btn" id="liveResume" hidden>Mở lại phòng đang chạy</button>
             </div>
+          </div>
+        </div>
+        </div><!-- /gOptPanel -->
+        <div id="liveBox" class="live-box section-gap" hidden>
+          <div class="live-join" id="liveJoinWrap">
+            <div><b>Vào phòng thi đấu</b><span class="hint">Quét mã QR trên màn hình của thầy cô, hoặc nhập mã phòng 6 số.</span></div>
+            <div class="row"><input id="liveCode" type="text" inputmode="numeric" maxlength="6" placeholder="Mã phòng" aria-label="Mã phòng thi đấu" autocomplete="off"><button class="btn primary" id="liveJoinBtn">Vào phòng</button><button class="btn qr-scan-btn" type="button" data-qrscan>📷 Quét mã QR</button></div>
           </div>
         </div>
       </div>
@@ -6120,7 +6148,35 @@ setTimeout(async () => { await thumbMonster(); await thumbRace(); await thumbMob
 /* ---- lobby ---- */
 let selGame = "hunt", selRound = "luyen";
 try { $("gName").value = localStorage.getItem("math-quiz-name") || ""; } catch (e) {}
-document.querySelectorAll("#gGames .gcard").forEach((b) => b.addEventListener("click", () => { selGame = b.dataset.game; updateLobby(); }));
+let gOpen = false;
+/* Bảng tuỳ chọn (vòng thi, nút Vào trận, phòng thi đấu) mở ngay dưới hàng của trò chơi vừa bấm */
+function gPlacePanel() {
+  const panel = $("gOptPanel"), grid = $("gGames"); if (!gOpen) return;
+  const cards = [...grid.querySelectorAll(".gcard")], card = cards.find((c) => c.dataset.game === selGame); if (!card) return;
+  if (panel.parentNode !== grid) grid.appendChild(panel);
+  panel.hidden = true;                                   // đo vị trí các thẻ khi chưa có bảng chen vào
+  const top = card.offsetTop; let last = card;
+  for (const c of cards) if (c.offsetTop === top) last = c;
+  if (last.nextElementSibling !== panel) last.after(panel);
+  panel.hidden = false;
+  panel.style.setProperty("--ax", Math.max(24, card.offsetLeft - panel.offsetLeft + card.offsetWidth / 2) + "px");
+}
+function gOpenPanel(game) {
+  const was = gOpen && selGame === game;
+  selGame = game; gOpen = true; updateLobby();
+  const h = $("gGames").querySelector(`.gcard[data-game="${game}"] h3`);
+  $("gOptPanelName").textContent = h ? h.firstChild.textContent.trim() : (GAMES[game] || "");
+  gPlacePanel();
+  if (!was) requestAnimationFrame(() => { const p = $("gOptPanel"), r = p.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: r.height > innerHeight * .8 ? "start" : "nearest" }); });
+}
+function gClosePanel() {
+  if (!gOpen) return; gOpen = false; $("gOptPanel").hidden = true; updateLobby();
+  const c = $("gGames").querySelector(`.gcard[data-game="${selGame}"]`); if (c) c.focus({ preventScroll: false });
+}
+document.querySelectorAll("#gGames .gcard").forEach((b) => b.addEventListener("click", () => gOpenPanel(b.dataset.game)));
+$("gOptPanelClose").addEventListener("click", gClosePanel);
+$("gOptPanel").addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.target.closest("input,select,textarea")) { e.stopPropagation(); gClosePanel(); } });
+let gPlaceT = 0; addEventListener("resize", () => { clearTimeout(gPlaceT); gPlaceT = setTimeout(gPlacePanel, 120); });
 document.querySelectorAll("#gRounds .rcard").forEach((b) => b.addEventListener("click", () => { if (b.classList.contains("locked")) { toast("Hãy vượt qua " + ROUNDS[PREV_ROUND[b.dataset.round]].label.toLowerCase() + " trước"); return; } selRound = b.dataset.round; updateLobby(); }));
 ["gName", "gTugMode", "gTopic", "gGrade", "gHeistTeams"].forEach((id) => $(id).addEventListener("input", updateLobby));
 function gamePool() { const t = $("gTopic").value, g = $("gGrade").value, sg = studentGrade(); return playVis().filter((b) => (!t || b.topic === t) && (sg ? gradeOk(b, sg) : (!g || b.grade === g))); }
@@ -6129,7 +6185,7 @@ function updateLobby() {
   const sg = studentGrade();
   fillSelect($("gTopic"), topicsFor(sg), sg ? "Tất cả chủ đề lớp " + sg : "Tất cả chủ đề");
   if (sg) lockGrade($("gGrade"), sg); else { lockGrade($("gGrade"), ""); fillSelect($("gGrade"), playGrades(), "Tất cả các lớp", (g) => "Lớp " + g); }
-  document.querySelectorAll("#gGames .gcard").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.game === selGame)));
+  document.querySelectorAll("#gGames .gcard").forEach((b) => { b.setAttribute("aria-pressed", String(gOpen && b.dataset.game === selGame)); b.setAttribute("aria-expanded", String(gOpen && b.dataset.game === selGame)); });
   const twoTeams = (selGame === "tug" && $("gTugMode").value === "2") || (selGame === "heist" && +$("gHeistTeams").value > 1);
   const name = $("gName").value.trim();
   const open = (r) => twoTeams || roundOpen(selGame, name, r);
@@ -8539,9 +8595,11 @@ var LH = null;
 function liveUpdateBox() {
   const box = $("liveBox"); if (!box) return;
   const ok = liveCanUse();
-  box.hidden = !ok || !!LP;
+  const joinHidden = isTeacher() && !auth.canJoinLive;
+  box.hidden = !ok || !!LP || joinHidden;
+  $("liveHostBox").hidden = !ok || !!LP || !isTeacher();
   $("liveHostWrap").hidden = !isTeacher();
-  $("liveJoinWrap").hidden = isTeacher() && !auth.canJoinLive;
+  $("liveJoinWrap").hidden = joinHidden;
   $("liveOpen").disabled = !uniqPool(gamePool()).length || selGame === "bomb";
   $("liveOpen").title = selGame === "bomb" ? "Đấu bom nước có phòng chơi riêng, không dùng chế độ trình chiếu" : "";
   let last = null; try { last = localStorage.getItem("gquiz-live-host:" + auth.id); } catch (e) {}
@@ -8870,7 +8928,7 @@ function liveWaitRender() {
   if (!LP) return;
   const d = LP.doc, w = $("liveWait");
   const playing = G && G.cfg.live && !LP.final;
-  $("liveBox").hidden = true;
+  $("liveBox").hidden = true; $("liveHostBox").hidden = true;
   if (playing) { w.hidden = true; return; }
   $("gLobby").hidden = true;
   if (!$("gStage").hidden && $("gOverlay").hidden === false && d.status === "play") { w.hidden = true; return; } // đang xem kết quả của mình
@@ -9233,6 +9291,96 @@ function roomPending() {
   setTimeout(attempt, 150);
 }
 roomGrabHash(); window.addEventListener("hashchange", roomGrabHash);
+/* ================= QUÉT MÃ QR NGAY TRONG ỨNG DỤNG ================= */
+const JSQR_LIB = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+const QR_HASH = /^(vao=\d{6}|bom=\d{5}|dua=\d{5}|dangky(=[A-Za-z0-9]{4,12})?|dangnhap(=[A-Za-z0-9]{4,12})?)$/;
+let QS = null;
+(function qrTopInit() { const t = $("qrTop"); if (t) t.hidden = !matchMedia("(pointer: coarse)").matches; })();
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-qrscan]"); if (b) { e.preventDefault(); qrScan(); } });
+// đọc nội dung mã: đường dẫn GQUIZ (#vao=…, #bom=…, #dua=…, #dangky=…) hoặc mã phòng thi đấu 6 số
+function qrHandle(text) {
+  text = String(text || "").trim();
+  let h = "";
+  const i = text.indexOf("#"); if (i >= 0) h = text.slice(i + 1);
+  else if (/^\d{6}$/.test(text)) h = "vao=" + text;
+  if (!QR_HASH.test(h)) { toast("Mã QR này không phải mã vào phòng của GQUIZ."); return false; }
+  const signed = auth && auth.id && auth.role !== "guest";
+  if (/^dang(ky|nhap)/.test(h) && !signed) { location.hash = h; location.reload(); return true; }
+  if (location.hash === "#" + h) history.replaceState(null, "", location.pathname + location.search + "#game");
+  location.hash = h;
+  toast(signed ? "Đang vào phòng…" : "Đã nhớ mã — đăng nhập xong GQUIZ sẽ đưa em vào phòng.");
+  return true;
+}
+async function qrDecoder() {
+  if ("BarcodeDetector" in window) {
+    try { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes("qr_code")) { const d = new window.BarcodeDetector({ formats: ["qr_code"] }); return async (src) => { const r = await d.detect(src); return r.length ? r[0].rawValue : ""; }; } } catch (e) {}
+  }
+  await loadScript(JSQR_LIB);
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+  return async (src) => {
+    const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height; if (!w || !h) return "";
+    const k = Math.min(1, 720 / Math.max(w, h)); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+    cx.drawImage(src, 0, 0, cv.width, cv.height);
+    const img = cx.getImageData(0, 0, cv.width, cv.height), r = window.jsQR(img.data, cv.width, cv.height, { inversionAttempts: "attemptBoth" });
+    return r ? r.data : "";
+  };
+}
+function qrStop() {
+  if (!QS) return; const q = QS; QS = null;
+  clearTimeout(q.timer); if (q.stream) q.stream.getTracks().forEach((t) => t.stop());
+  document.removeEventListener("keydown", q.onKey, true); q.el.remove();
+  if (q.back && q.back.focus) try { q.back.focus({ preventScroll: true }); } catch (e) {}
+}
+async function qrScan() {
+  if (QS) return;
+  const el = document.createElement("div"); el.className = "qrs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Quét mã QR");
+  el.innerHTML = `<div class="qrs-h"><b>📷 Quét mã QR</b><button class="btn small" type="button" data-x>✕ Đóng</button></div>
+    <div class="qrs-v"><video playsinline muted autoplay></video><div class="qrs-f"></div></div>
+    <div class="qrs-b"><span class="hint qrs-msg" aria-live="polite">Đang mở camera…</span><label class="btn small"><input type="file" accept="image/*" hidden>🖼 Chọn ảnh có mã QR</label></div>`;
+  const q = QS = { el, back: document.activeElement, stream: null, timer: 0, onKey: (e) => { if (e.key === "Escape") { e.stopPropagation(); qrStop(); } } };
+  document.addEventListener("keydown", q.onKey, true);
+  (document.fullscreenElement || document.body).appendChild(el);
+  const msg = el.querySelector(".qrs-msg"), video = el.querySelector("video"), frame = el.querySelector(".qrs-f");
+  el.querySelector("[data-x]").onclick = qrStop;
+  el.querySelector("[data-x]").focus();
+  let decode = null;
+  const getDecode = async () => { if (!decode) decode = await qrDecoder(); return decode; };
+  const found = (text) => {
+    if (QS !== q) return;
+    frame.classList.add("ok"); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+    setTimeout(() => { qrStop(); qrHandle(text); }, 180);
+  };
+  el.querySelector('input[type="file"]').addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    msg.textContent = "Đang đọc ảnh…";
+    try {
+      const img = new Image(), url = URL.createObjectURL(f); img.src = url; await img.decode();
+      const d = await getDecode(); const t = await d(img); URL.revokeObjectURL(url);
+      if (t) found(t); else msg.textContent = "Không thấy mã QR trong ảnh. Hãy chụp lại rõ hơn, mã nằm giữa ảnh.";
+    } catch (err) { msg.textContent = "Không đọc được ảnh này."; }
+  });
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.isSecureContext) { msg.textContent = "Máy hoặc trình duyệt này không cho mở camera. Hãy chọn ảnh chụp mã QR, hoặc nhập mã phòng."; return; }
+  try {
+    q.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (err) {
+    if (QS !== q) return;
+    const n = err && err.name;
+    msg.textContent = n === "NotAllowedError" || n === "SecurityError" ? "GQUIZ chưa được phép dùng camera. Hãy bấm biểu tượng ổ khoá/cài đặt của trình duyệt để cho phép Camera rồi thử lại, hoặc chọn ảnh có mã QR."
+      : n === "NotFoundError" || n === "OverconstrainedError" ? "Không tìm thấy camera trên máy này. Hãy chọn ảnh có mã QR hoặc nhập mã phòng." : "Không mở được camera. Hãy chọn ảnh có mã QR hoặc nhập mã phòng.";
+    return;
+  }
+  if (QS !== q) { q.stream.getTracks().forEach((t) => t.stop()); return; }
+  video.srcObject = q.stream; try { await video.play(); } catch (e) {}
+  msg.textContent = "Đưa mã QR trên màn hình của thầy cô vào giữa khung.";
+  try { await getDecode(); } catch (e) { if (QS === q) msg.textContent = "Không tải được bộ đọc mã QR (cần mạng). Hãy nhập mã phòng."; return; }
+  const tick = async () => {
+    if (QS !== q) return;
+    try { if (video.readyState >= 2) { const t = await decode(video); if (t) { found(t); return; } } } catch (e) {}
+    if (QS === q) q.timer = setTimeout(tick, 140);
+  };
+  tick();
+}
+
 
 
 /* ================= ACCOUNTS: claude.ai sign-in + GQUIZ profile with role ================= */
@@ -10682,7 +10830,7 @@ function maybeAskSubject() {
     await askConfirm("Trình duyệt này chưa hỗ trợ cài trực tiếp. Hãy mở GQUIZ bằng Chrome hoặc Edge (máy tính, Android) rồi bấm “📲 Cài ứng dụng”, hoặc chọn menu ⋮ → “Cài đặt ứng dụng / Thêm vào màn hình chính”.", "Đã hiểu", "Đóng");
   });
 })();
-window.__quiz = { rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
+window.__quiz = { qr: { handle: (t) => qrHandle(t), scan: () => qrScan(), stop: () => qrStop() }, rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
 initStore();
 })();
