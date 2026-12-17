@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="GQUIZ – đố vui trắc nghiệm, trò chơi học tập">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7b4fd6">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GQUIZ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>window.GQUIZ_PWA = true;</script>
 <style>html,body{margin:0}</style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -702,7 +710,7 @@ h1 { display: inline-block; padding-right: 2px; }
 header.top { align-items: center; }
 .top-right { margin-left: auto; }
 .top-right { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.theme-btn { order: -1; }
+.theme-btn { order: -1; } .install-btn { order: -2; }
 .tf-row { border: 2px solid var(--line); border-radius: 16px; }
 .tf-lab { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent-soft); }
 .tfb { border-radius: 999px; border-width: 2px; font-weight: 800; }
@@ -971,6 +979,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
     </div>
     <div class="top-right">
       <button class="btn small theme-btn" id="themeBtn" type="button" aria-pressed="false">Nền tối</button>
+      <button class="btn small primary install-btn" id="installBtn" type="button" hidden>📲 Cài ứng dụng</button>
       <button class="btn small subj-btn" id="subjBtn" type="button" hidden>Môn: Toán</button>
       <select class="src-sel" id="srcSel" hidden aria-label="Dùng câu hỏi của giáo viên nào"></select>
       <div class="stat" id="bankStat" hidden><b id="bankCount">0</b> câu trong ngân hàng</div>
@@ -10652,6 +10661,27 @@ function maybeAskSubject() {
   if (!picked) openSubject(true);
 }
 
+/* Ứng dụng cài được (PWA): chỉ bật ở bản web có tệp manifest + sw.js (bản Firebase). */
+(function setupInstall() {
+  const btn = $("installBtn"); if (!btn || !window.GQUIZ_PWA) return;
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      reg.addEventListener("updatefound", () => { const w = reg.installing; if (w) w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) toast("GQUIZ có bản mới — tải lại trang để dùng."); }); });
+    }).catch((e) => console.warn("GQUIZ sw", e));
+  }
+  if (standalone()) return;
+  let deferred = null;
+  const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
+  window.addEventListener("appinstalled", () => { deferred = null; btn.hidden = true; toast("Đã cài GQUIZ! Mở từ biểu tượng trên màn hình chính hoặc màn hình máy tính."); });
+  if (ios) btn.hidden = false;
+  btn.addEventListener("click", async () => {
+    if (deferred) { const d = deferred; deferred = null; d.prompt(); try { const r = await d.userChoice; if (r && r.outcome === "accepted") btn.hidden = true; } catch (e) {} return; }
+    if (ios) { await askConfirm("Cài GQUIZ trên iPhone/iPad: mở trang này bằng Safari → bấm nút Chia sẻ (ô vuông có mũi tên lên) → chọn “Thêm vào MH chính” → bấm Thêm. Biểu tượng GQUIZ sẽ xuất hiện trên màn hình chính.", "Đã hiểu", "Đóng"); return; }
+    await askConfirm("Trình duyệt này chưa hỗ trợ cài trực tiếp. Hãy mở GQUIZ bằng Chrome hoặc Edge (máy tính, Android) rồi bấm “📲 Cài ứng dụng”, hoặc chọn menu ⋮ → “Cài đặt ứng dụng / Thêm vào màn hình chính”.", "Đã hiểu", "Đóng");
+  });
+})();
 window.__quiz = { rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
 initStore();

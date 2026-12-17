@@ -1,0 +1,195 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== Email giáo viên (thêm email khác: 'a@x.vn', 'b@y.vn', giữ nguyên dấu nháy đơn) =====
+    // Nhiều giáo viên: ['gv1@gmail.com', 'gv2@gmail.com']
+    function teacherEmails() { return ['dinhhoai.c2thuanbac.tb@ninhthuan.edu.vn']; }
+
+    function signedIn() { return request.auth != null; }
+    function isTeacher() {
+      return signedIn() && exists(/databases/$(database)/documents/teachers/$(request.auth.uid));
+    }
+    // Giáo viên quản trị = email khai báo ở trên (tự có quyền, không do ai duyệt)
+    function isAdminUid(uid) {
+      return exists(/databases/$(database)/documents/teachers/$(uid))
+        && !('by' in get(/databases/$(database)/documents/teachers/$(uid)).data);
+    }
+
+    // Danh sách giáo viên: email khai báo ở trên tự có quyền; giáo viên duyệt thêm người khác trong mục Học sinh
+    match /teachers/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow create: if isTeacher() || (signedIn() && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in teacherEmails());
+      // Chỉ quản trị được bỏ quyền, và không ai bỏ được quyền của quản trị
+      allow delete: if isTeacher() && isAdminUid(request.auth.uid) && ('by' in resource.data);
+    }
+
+    // Ngân hàng câu hỏi theo trường + ngân hàng chung.
+    // Ai đăng nhập cũng đọc được. Giáo viên thêm câu đứng tên mình.
+    // Sửa/xoá: câu của trường mình, câu mình đăng, câu cũ chưa gắn trường; quản trị sửa được mọi câu.
+    function mySchoolKey() {
+      return get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.get('schoolKey', '');
+    }
+    match /questions/{id} {
+      allow read: if signedIn();
+      allow create: if isTeacher() && request.resource.data.get('by', '') == request.auth.uid;
+      allow update, delete: if isTeacher() && (isAdminUid(request.auth.uid)
+        || !('school' in resource.data) || resource.data.school == ''
+        || resource.data.get('by', '') == request.auth.uid
+        || (resource.data.get('common', false) != true && resource.data.school == mySchoolKey()));
+    }
+
+    // Điểm và bảng xếp hạng: học sinh chỉ ghi điểm của chính mình
+    match /scores/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.score is number
+        && request.resource.data.score >= 0 && request.resource.data.score <= 20000
+        && (isTeacher() || !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid);
+      allow update, delete: if isTeacher();
+    }
+
+    // Cờ hệ thống (meta/qscope: kho câu hỏi đã gắn ngân hàng → tải theo ngân hàng)
+    match /meta/{id} {
+      allow read: if signedIn();
+      allow write: if signedIn() && isAdminUid(request.auth.uid);
+    }
+
+    // Thi đấu trực tiếp: giáo viên mở phòng (live), học sinh ghi điểm của chính mình (livep/<mã phòng>__<uid>)
+    match /live/{code} {
+      allow read: if signedIn();
+      allow create: if isTeacher() && request.resource.data.host == request.auth.uid;
+      allow update, delete: if isTeacher() && (resource.data.host == request.auth.uid || isAdminUid(request.auth.uid));
+    }
+    match /livep/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.code + '__' + request.auth.uid
+        && request.resource.data.score is number && request.resource.data.score >= 0 && request.resource.data.score <= 100000
+        && exists(/databases/$(database)/documents/live/$(request.resource.data.code));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isTeacher());
+    }
+
+    // Hình ảnh trực tiếp màn chơi: học sinh gửi lời mời kết nối, giáo viên trả lời (livesig/<mã phòng>__<uid>)
+    match /livesig/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.code + '__' + request.auth.uid;
+      allow update: if signedIn() && (resource.data.uid == request.auth.uid
+        || (isTeacher() && request.resource.data.uid == resource.data.uid && request.resource.data.code == resource.data.code));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isTeacher());
+    }
+
+    // Đấu bom nước: chủ phòng giữ phòng (bomb), mỗi người ghi bản ghi của mình (bombp), bắt tay kết nối (bombsig)
+    match /bomb/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.host == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.host == request.auth.uid
+        && (!('host' in request.resource.data) || request.resource.data.host == request.auth.uid);
+    }
+    match /bombp/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.code + '__' + request.auth.uid
+        // người đã bị chủ phòng mời ra không tự vào lại được
+        && !(request.auth.uid in get(/databases/$(database)/documents/bomb/$(request.resource.data.code)).data.get('kicked', []));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid
+        || get(/databases/$(database)/documents/bomb/$(resource.data.code)).data.host == request.auth.uid);
+    }
+    // Đua xe nhiều người: chủ phòng giữ phòng (racer), mỗi người ghi tiến độ của mình (racerp/<mã phòng>__<uid>)
+    match /racer/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.host == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.host == request.auth.uid
+        && (!('host' in request.resource.data) || request.resource.data.host == request.auth.uid);
+    }
+    match /racerp/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.code + '__' + request.auth.uid
+        // người đã bị chủ phòng mời ra không tự vào lại được
+        && !(request.auth.uid in get(/databases/$(database)/documents/racer/$(request.resource.data.code)).data.get('kicked', []));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid
+        || get(/databases/$(database)/documents/racer/$(resource.data.code)).data.host == request.auth.uid);
+    }
+    match /bombsig/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.host == request.auth.uid;
+      allow update: if signedIn() && (resource.data.uid == request.auth.uid || resource.data.host == request.auth.uid)
+        && request.resource.data.uid == resource.data.uid && request.resource.data.host == resource.data.host;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || resource.data.host == request.auth.uid);
+    }
+
+    // Mã giáo viên: học sinh chỉ tra được đúng mã được cho (không xem được danh sách mã)
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if isTeacher();
+      allow create: if isTeacher() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isTeacher() && (resource.data.uid == request.auth.uid || isAdminUid(request.auth.uid));
+    }
+
+    // Học sinh tham gia lớp của giáo viên: mã bản ghi = <ngân hàng>__<uid>.
+    // Học sinh chỉ tự tham gia khi có mã giáo viên đúng; giáo viên thêm được học sinh mình tạo.
+    match /members/{id} {
+      allow read: if signedIn();
+      allow create: if isTeacher() || (signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.code is string
+        && exists(/databases/$(database)/documents/codes/$(request.resource.data.code))
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.key == request.resource.data.key
+        && id == request.resource.data.key + '__' + request.auth.uid);
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isTeacher());
+    }
+
+    // Đề kiểm tra: mọi người đăng nhập xem được, chỉ giáo viên tạo/sửa
+    match /exams/{id} {
+      allow read: if signedIn();
+      allow write: if isTeacher();
+    }
+
+    // Bài làm: mã bài = <mã đề>__<uid>__<lần>. Học sinh chỉ tạo bài của mình khi đề đang mở,
+    // không vượt số lần cho phép; chỉ sửa bài đang làm dở; không tự xoá (giáo viên xoá để cho làm lại)
+    function examOf(eid) { return get(/databases/$(database)/documents/exams/$(eid)).data; }
+    // Học sinh chỉ làm đề của trường mình hoặc của giáo viên mình đã tham gia lớp
+    function examAllowed(eid) {
+      return examOf(eid).get('school', '') == ''
+        || examOf(eid).school == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.get('schoolKey', '')
+        || exists(/databases/$(database)/documents/members/$(examOf(eid).school + '__' + request.auth.uid));
+    }
+    match /attempts/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'doing'
+        && request.resource.data.n is int && request.resource.data.n >= 1
+        && id == request.resource.data.examId + '__' + request.auth.uid + '__' + string(request.resource.data.n)
+        && exists(/databases/$(database)/documents/exams/$(request.resource.data.examId))
+        && examOf(request.resource.data.examId).open == true
+        && examAllowed(request.resource.data.examId)
+        && (examOf(request.resource.data.examId).maxAttempts == 0 || request.resource.data.n <= examOf(request.resource.data.examId).maxAttempts)
+        && (examOf(request.resource.data.examId).get('openAt', 0) == 0 || request.time.toMillis() >= examOf(request.resource.data.examId).openAt)
+        && (examOf(request.resource.data.examId).get('closeAt', 0) == 0 || request.time.toMillis() <= examOf(request.resource.data.examId).closeAt);
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'doing'
+        && request.resource.data.uid == resource.data.uid && request.resource.data.examId == resource.data.examId
+        && request.resource.data.n == resource.data.n && request.resource.data.startedAt == resource.data.startedAt
+        && request.resource.data.order == resource.data.order;
+      allow update, delete: if isTeacher();
+    }
+
+    // Hồ sơ: học sinh tự tạo/sửa hồ sơ của mình nhưng không tự phong giáo viên, không tự mở khoá
+    match /profiles/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow write: if isTeacher() && (request.auth.uid == uid || !isAdminUid(uid));
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role in ['student', 'pending']
+        && !('disabled' in request.resource.data);
+      allow update: if signedIn() && request.auth.uid == uid
+        && resource.data.get('disabled', false) != true
+        && request.resource.data.get('disabled', false) != true
+        && request.resource.data.role in ['student', 'pending'];
+    }
+  }
+}
