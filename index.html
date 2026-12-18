@@ -1137,6 +1137,9 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .tok-item.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
 .tok-item .hint { font-size: .8em; margin: 0; }
 .tok-sw { width: 100%; height: 34px; border-radius: 10px; border: 1px solid rgba(0,0,0,.12); }
+.tok-srv ul { margin: 6px 0; padding-left: 20px; }
+.tok-srv p { margin: 6px 0; font-size: .92em; }
+.tok-srv .btn { margin-top: 4px; }
 .tok-sw.tok-ic { display: grid; place-items: center; font-size: 22px; background: var(--paper); }
 @media (max-width: 520px) { .tok-row { grid-template-columns: 1fr; } .tok-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .fun-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
@@ -12820,6 +12823,7 @@ function tokStop() {
 // quản trị: 20% của mọi lần tiêu tự động cộng vào ví quản trị (wallets/__admin)
 function tokAdminWatch() {
   if (!tokOn() || !tokAdmin() || TK.admUnsub) return;
+  setTimeout(() => tokServerCheck(), 3000);
   TK.admUnsub = db.collection("tokentx").where("to", "==", "__admin").onSnapshot((snap) => tokAdminClaim(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {});
 }
 async function tokAdminClaim(all) {
@@ -13038,11 +13042,63 @@ function tokShopRender() {
 function tokUi() {
   const p = $("tokPill"); if (!p) return;
   p.hidden = !tokOn();
-  if (!p.hidden) $("tokBal").textContent = tokAdmin() ? "∞" : TK.w ? tokFmt(tokBal(tokNorm(TK.w))) : "…";
+  if (!p.hidden) $("tokBal").textContent = tokAdmin() ? "∞" + (TK.srv && TK.srv.reasons.length ? " ⚠️" : "") : TK.w ? tokFmt(tokBal(tokNorm(TK.w))) : "…";
+  p.title = tokAdmin() && TK.srv && TK.srv.reasons.length ? "Có dấu hiệu nên chuyển token lên máy chủ riêng" : "Ví token";
   if (!$("view-fun").hidden) tokShopRender();
   if (!$("tokModal").hidden) tokModalRender();
 }
 
+/* ---- quản trị: tự kiểm tra khi nào nên chuyển token lên máy chủ riêng (Cloud Functions) ---- */
+const TOK_SRV_SCHOOLS = 2, TOK_SRV_USERS = 300;
+async function tokServerCheck(force) {
+  if (!tokOn() || !tokAdmin()) return null;
+  if (!force && TK.srv && Date.now() - TK.srv.at < 10 * 60e3) return TK.srv;
+  const get = async (q) => { try { return (await withTimeout(q.get(), 12000)).docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e) { return null; } };
+  const [tops, wals, codes] = await Promise.all([get(db.collection("topups").where("status", "==", "ok")), get(db.collection("wallets")), get(db.collection("tcodes"))]);
+  const reasons = [], odd = [];
+  // 1. đã nhận tiền thật
+  if (tops && tops.length) { const vnd = tops.reduce((s, t) => s + (+t.vnd || 0), 0); reasons.push({ k: "money", t: `Đã duyệt ${tops.length} lần nạp bằng chuyển khoản (tổng ${vnd.toLocaleString("vi-VN")} đ): token đã có giá trị bằng tiền thật.` }); }
+  const used = (codes || []).filter((c) => c.usedBy);
+  if (used.length) reasons.push({ k: "codes", t: `${used.length} mã nạp đã được sử dụng. Nếu mã được bán lấy tiền thì token đã có giá trị thật.` });
+  // 2. ví bất thường: số token không khớp với nguồn hợp lệ
+  if (wals) {
+    const paidSrc = new Map();
+    for (const t of tops || []) paidSrc.set(t.uid, (paidSrc.get(t.uid) || 0) + (+t.tokens || 0));
+    for (const c of used) paidSrc.set(c.usedBy, (paidSrc.get(c.usedBy) || 0) + (+c.value || 0));
+    for (const w of wals) {
+      if (w.id === "__admin") continue;
+      const why = [];
+      if ((+w.bonus || 0) > (+w.earned || 0) + 0.5) why.push(`token tự kiếm (${tokFmt(w.bonus)}) nhiều hơn tổng đã thật sự nhận (${tokFmt(w.earned || 0)})`);
+      if ((+w.paid || 0) > (paidSrc.get(w.id) || 0) + 0.5) why.push(`token nạp (${tokFmt(w.paid)}) nhiều hơn số đã duyệt và mã đã dùng (${tokFmt(paidSrc.get(w.id) || 0)})`);
+      if ((+w.earnToday || 0) > TOK_EARN_CAP) why.push(`nhận thưởng ${w.earnToday} token trong một ngày (giới hạn ${TOK_EARN_CAP})`);
+      const itemCost = (w.items || []).reduce((s, id) => s + ((fShopItem("skin", id) || fShopItem("gun", id) || fShopItem("knife", id) || {}).price || 0), 0);
+      if (itemCost > (+w.spent || 0) + 0.5) why.push(`có vật phẩm trị giá ${itemCost} token nhưng chỉ tiêu ${tokFmt(w.spent || 0)} token`);
+      if ((+w.xmin || 0) > 60) why.push(`thêm ${w.xmin} phút chơi trong một ngày (tối đa 60)`);
+      if ((w.free || 0) > TOK_FREE_T) why.push(`token miễn phí ${tokFmt(w.free)} vượt mức ${TOK_FREE_T}`);
+      if (why.length) odd.push({ name: w.name || w.id, why });
+    }
+    if (odd.length) reasons.push({ k: "odd", t: `${odd.length} ví có số token không khớp với nguồn hợp lệ: có thể có người sửa ứng dụng để gian lận.`, list: odd.slice(0, 8) });
+  }
+  // 3. mở rộng ra ngoài trường
+  const pf = typeof profilesAll !== "undefined" ? profilesAll : [];
+  const schools = new Set(pf.map((x) => (x.schoolKey || x.school || "").toString().trim().toLowerCase()).filter(Boolean));
+  if (schools.size >= TOK_SRV_SCHOOLS) reasons.push({ k: "schools", t: `Đã có ${schools.size} trường dùng chung GQUIZ.` });
+  const users = Math.max(pf.length, (wals || []).length - 1);
+  if (users >= TOK_SRV_USERS) reasons.push({ k: "users", t: `Đã có khoảng ${users} tài khoản dùng token.` });
+  TK.srv = { at: Date.now(), reasons, ok: !!(tops && wals), users, schools: schools.size };
+  tokUi();
+  if (reasons.length) { let k = ""; try { k = "gquiz-srvwarn:" + auth.id + ":" + tokToday(); if (!localStorage.getItem(k)) { localStorage.setItem(k, "1"); setTimeout(() => toast("⚠️ Có dấu hiệu nên chuyển token lên máy chủ riêng. Xem trong Ví token → Quản trị."), 2500); } } catch (e) {} }
+  return TK.srv;
+}
+function tokSrvHtml() {
+  const v = TK.srv;
+  if (!v) return `<div class="notice tok-srv">Đang kiểm tra khi nào cần máy chủ riêng…</div>`;
+  if (!v.reasons.length) return `<div class="notice good tok-srv"><b>✅ Chưa cần máy chủ riêng.</b> Chưa có nạp tiền thật, chưa thấy ví bất thường, GQUIZ đang dùng trong ${v.schools || 1} trường. GQUIZ sẽ tự cảnh báo ở đây khi cần.${v.ok ? "" : " (Chưa đọc được đủ dữ liệu để kiểm tra.)"} <button class="btn small" data-srv="re">Kiểm tra lại</button></div>`;
+  return `<div class="notice warn tok-srv"><b>⚠️ Nên chuyển token lên máy chủ riêng (Cloud Functions của Firebase)</b>
+    <ul>${v.reasons.map((r) => `<li>${esc(r.t)}${r.list ? `<ul>${r.list.map((o) => `<li><b>${esc(o.name)}</b>: ${esc(o.why.join("; "))}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>
+    <p>Hiện token do máy người dùng tự cộng trừ, luật Firestore chỉ kiểm tra lại nên vẫn còn kẽ hở nhỏ (ví dụ giữ gói đạn dùng mãi). Với máy chủ riêng, mọi thao tác token do máy chủ làm, người dùng chỉ xem số dư. Cần nâng cấp Firebase lên gói Blaze (có hạn mức miễn phí) rồi nhờ Claude viết và cài Cloud Functions.</p>
+    <button class="btn small" data-srv="re">Kiểm tra lại</button></div>`;
+}
 /* ---- ví token: số dư, nạp, mã nạp, lịch sử; quản trị duyệt nạp và tạo mã ---- */
 let tokTab = "wallet";
 function tokOpen(tab) {
@@ -13059,7 +13115,7 @@ function tokOpen(tab) {
 function tokModalRender() {
   const box = $("tokBody"); if (!box) return;
   const w = TK.w ? tokNorm(TK.w) : { free: 0, bonus: 0, paid: 0 }, adm = tokAdmin(), q = tokQuota(), t = tokToday();
-  const tabs = [["wallet", "Số dư"], ["topup", "Nạp token"], ["log", "Lịch sử"], ...(adm ? [["admin", "Quản trị"]] : [])];
+  const tabs = [["wallet", "Số dư"], ["topup", "Nạp token"], ["log", "Lịch sử"], ...(adm ? [["admin", "Quản trị" + (TK.srv && TK.srv.reasons.length ? " ⚠️" : "")]] : [])];
   const head = `<div class="tok-tabs">${tabs.map(([k, l]) => `<button class="btn small" data-tt="${k}" aria-pressed="${tokTab === k}">${l}${k === "admin" && TK.pend.length ? ` (${TK.pend.length})` : ""}</button>`).join("")}</div>`;
   let body = "";
   if (tokTab === "wallet") {
@@ -13090,7 +13146,8 @@ function tokModalRender() {
     body = lg.length ? `<div class="tok-list">${lg.slice(0, 40).map((x) => `<div class="tok-row"><span class="hint">${new Date(x.t).toLocaleString("vi-VN")}</span><span>${esc(x.why)}</span><b class="${x.d >= 0 ? "tok-plus" : "tok-minus"}">${x.d >= 0 ? "+" : ""}${tokFmt(x.d)}</b></div>`).join("")}</div>` : `<div class="empty"><b>Chưa có giao dịch</b></div>`;
   } else if (tokTab === "admin" && adm) {
     const b = TK.bank || {};
-    body = `<h3>Yêu cầu nạp chờ duyệt</h3>
+    if (!TK.srv) tokServerCheck();
+    body = tokSrvHtml() + `<h3 class="section-gap">Yêu cầu nạp chờ duyệt</h3>
       ${TK.pend.length ? `<div class="tok-list">${TK.pend.map((x) => `<div class="tok-row"><b>${esc(x.ref)}</b><span>${esc(x.name || "")} · ${(+x.vnd).toLocaleString("vi-VN")} đ → ${x.tokens} token<br><small class="hint">${new Date(x.at || 0).toLocaleString("vi-VN")}</small></span><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn small primary" data-ok="${esc(x.id)}">Duyệt</button><button class="btn small" data-no="${esc(x.id)}">Từ chối</button></span></div>`).join("")}</div>` : `<p class="hint">Không có yêu cầu nào.</p>`}
       <p class="hint">Chỉ bấm Duyệt sau khi đã thấy tiền về tài khoản với nội dung đúng mã yêu cầu.</p>
       <h3 class="section-gap">Tạo mã nạp</h3>
@@ -13103,6 +13160,7 @@ function tokModalRender() {
   box.innerHTML = head + `<div class="tok-pane">${body}</div>`;
   box.querySelectorAll("[data-tt]").forEach((x) => x.addEventListener("click", () => { tokTab = x.dataset.tt; tokModalRender(); }));
   const on = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", async () => { el.disabled = true; try { await fn(); } catch (e) { toast(e?.message || "Không thực hiện được"); } finally { el.disabled = false; } }); };
+  box.querySelectorAll('[data-srv="re"]').forEach((x) => x.addEventListener("click", async () => { x.disabled = true; x.textContent = "Đang kiểm tra…"; await tokServerCheck(true); tokModalRender(); }));
   on("tokReq", tokRequest); on("tokRedeem", tokRedeem); on("tokCGen", tokGenCodes); on("tokBkSave", tokSaveBank);
   on("tokCCopy", async () => { const t = TK.codes.filter((c) => !c.usedBy).map((c) => `${c.id} (${c.value} token)`).join("\n"); try { await navigator.clipboard.writeText(t); toast("Đã chép"); } catch (e) { toast("Không chép được"); } });
   box.querySelectorAll("[data-ok]").forEach((x) => x.addEventListener("click", () => tokDecide(x.dataset.ok, true)));
@@ -13150,7 +13208,7 @@ async function tokDecide(id, ok) {
     const tk = +x.tokens || 0;
     await writeMany([{ path: "topups/" + id, op: "update", data: { status: "ok", doneBy: auth.id, doneAt: Date.now() } },
       { path: "wallets/" + x.uid, op: "set", data: { ...w, paid: tokR1((+w.paid || 0) + tk), lastTopup: id, log: tokLog(w, tk, `Nạp ${(+x.vnd).toLocaleString("vi-VN")} đ (${x.ref})`), at: Date.now() } }]);
-    toast(`Đã duyệt, cộng ${tk} token cho ${x.name || "người dùng"}`);
+    toast(`Đã duyệt, cộng ${tk} token cho ${x.name || "người dùng"}`); setTimeout(() => tokServerCheck(true), 1500);
   } catch (e) { toast("Không duyệt được: " + (e?.code || e?.message || "lỗi")); }
 }
 $("tokPill").addEventListener("click", () => tokOpen());
@@ -13527,7 +13585,7 @@ function instQr() {
   };
   grab(); window.addEventListener("hashchange", grab);
 })();
-window.__quiz = { qr: { handle: (t) => qrHandle(t), scan: () => qrScan(), stop: () => qrStop() }, rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), fps: () => ({ FM, FR, F3, FC }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  tok: { TK: () => TK, earn: (n, w) => tokEarn(n, w), spend: (n, w) => tokSpend(n, w), bank: () => bank, rq: (p, m) => tokRoomQids(p, m, 'test'), open: (t) => tokOpen(t), vc: (sl) => fVerifyCos(sl) }, exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
+window.__quiz = { qr: { handle: (t) => qrHandle(t), scan: () => qrScan(), stop: () => qrStop() }, rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), fps: () => ({ FM, FR, F3, FC }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  tok: { TK: () => TK, earn: (n, w) => tokEarn(n, w), spend: (n, w) => tokSpend(n, w), bank: () => bank, rq: (p, m) => tokRoomQids(p, m, 'test'), open: (t) => tokOpen(t), vc: (sl) => fVerifyCos(sl), srv: (f) => tokServerCheck(f) }, exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
 initStore();
 })();
