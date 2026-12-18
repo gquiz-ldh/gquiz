@@ -1097,6 +1097,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .f-rot { display: none; position: absolute; inset: 0; z-index: 60; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: #f6f3ff; background: color-mix(in srgb, var(--paper) 96%, transparent); color: var(--ink); text-shadow: none; pointer-events: auto; }
 .f-rot .ic { font-size: 64px; line-height: 1; animation: bRot 1.8s ease-in-out infinite; } .f-rot b { font-size: 20px; } .f-rot p { margin: 0; color: var(--muted); max-width: 320px; }
 @media (orientation: portrait) { .f-wrap.mob:not(.port-ok):not(.spec) .f-rot { display: flex; } }
+.f-wrap.fs-lost::after { content: "Chạm vào màn hình để chơi tiếp"; position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 70; padding: 6px 14px; border-radius: 999px; background: rgba(16,19,31,.82); color: #fff; font-weight: 700; font-size: 14px; pointer-events: none; white-space: nowrap; }
 @media (max-height: 430px) { .f-mini { width: 92px; height: 92px; } .f-top { font-size: 12px; max-width: calc(100% - 240px); } #fFire { width: 84px; height: 84px; } .f-ammo b { font-size: 22px; } }
 .f-board { position: absolute; left: max(8px, env(safe-area-inset-left)); top: 136px; display: grid; gap: 3px; font-size: 13px; }
 .f-board div { display: grid; grid-template-columns: 10px minmax(0, 130px) auto auto; gap: 6px; align-items: center; background: rgba(20,16,50,.6); padding: 2px 9px; border-radius: 8px; position: relative; overflow: hidden; }
@@ -9072,7 +9073,7 @@ function fStartView(opts) {
   FM = { ...opts, snaps: [], last: null, ev: 0, me: null, myRs: -1, joy: { x: 0, y: 0 }, keys: new Set(), lmag: FC.MAG, lres: FC.RES0, lcd: 0, lastSend: 0, raf: 0, over: false, deadAt: 0, specMode: "over", specIdx: 0, hpPrev: FC.HP, lastT: 0, hud: 0, mini: 0 };
   fShowStage(true); $("fOver").hidden = true; $("fDead").hidden = true;
   const w = $("fWrap"); w.classList.toggle("spec", !!opts.spec); $("fSpecBar").hidden = !opts.spec; $("fBoard").hidden = !opts.spec; $("fBoard").innerHTML = "";
-  w.classList.remove("port-ok"); w.classList.toggle("mob", B_COARSE && !opts.spec);
+  w.classList.remove("port-ok", "fs-lost"); w.classList.toggle("mob", B_COARSE && !opts.spec);
   if (B_COARSE) { if (!fullOn()) fullToggle(w); bOrientLock(); fViewport(true); setTimeout(fFixIos, 120); }
   $("fMsg").textContent = "Đang dựng bản đồ 3D…"; $("fMsg").classList.add("on");
   const myFm = FM;
@@ -9309,6 +9310,33 @@ function fShowEnd(s) {
   mk("Về sảnh", false, () => fQuit(true));
   o.hidden = false; if (document.pointerLockElement) try { document.exitPointerLock(); } catch (e) {}
 }
+/* ---- rời app rồi quay lại: Android tự thoát toàn màn hình và mở khoá xoay → giữ khung chơi phủ kín màn hình, chạm 1 lần để vào lại toàn màn hình ---- */
+function fFsReal() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function fFsLost() {
+  const w = $("fWrap");
+  if (!FM || w.hidden || !w.classList.contains("mob") || fFsReal()) return;
+  if (!pFullEl) fullPseudo(w);
+  if (!w.classList.contains("fs-lost")) { w.classList.add("fs-lost"); fViewport(true); }
+  setTimeout(fFixIos, 80); setTimeout(fFixIos, 400);
+}
+function fFsBack() {
+  const w = $("fWrap");
+  if (!FM || !w.classList.contains("fs-lost")) return;
+  w.classList.remove("fs-lost");
+  const req = w.requestFullscreen || w.webkitRequestFullscreen;
+  if (req && document.fullscreenEnabled !== false && !fFsReal()) {
+    try { const p = req.call(w); if (p && p.then) p.then(() => { bOrientLock(); setTimeout(fFixIos, 150); }).catch(() => {}); } catch (e) {}
+  }
+  bOrientLock(); setTimeout(fFixIos, 150);
+}
+["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => setTimeout(fFsLost, 60)));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !FM) return;
+  FM.lastT = 0; FM.keys.clear(); FM.joy = { x: 0, y: 0 }; if (FM.me) FM.me.fire = false;
+  [150, 600].forEach((ms) => setTimeout(fFsLost, ms));
+});
+window.addEventListener("pageshow", () => setTimeout(fFsLost, 200));
+["pointerup", "touchend", "click"].forEach((ev) => $("fWrap").addEventListener(ev, fFsBack, true));
 function fQuit(force) {
   if (FM && !FM.over && !force) { askConfirm(FM.local ? "Thoát trận này?" : FR && FR.host ? "Bạn là chủ phòng. Thoát sẽ kết thúc trận của mọi người. Thoát?" : "Thoát khỏi trận?", "Thoát").then((ok) => { if (ok) fQuit(true); }); return; }
   fullExit(); fStopView(); $("fWrap").hidden = true;
