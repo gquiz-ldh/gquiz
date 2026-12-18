@@ -179,6 +179,114 @@ service cloud.firestore {
       allow update, delete: if isTeacher();
     }
 
+    // ===== Token: ví (wallets), phần chia 80/20 (tokentx), yêu cầu nạp (topups), mã nạp (tcodes) =====
+    // Ngày theo giờ Việt Nam (UTC+7): token miễn phí đặt lại sau 0 giờ.
+    function vnDay() {
+      let t = request.time + duration.value(7, 'h');
+      return t.year() * 10000 + t.month() * 100 + t.day();
+    }
+    function isAdminMe() { return signedIn() && isAdminUid(request.auth.uid); }
+    function quotaOf(uid) { return exists(/databases/$(database)/documents/teachers/$(uid)) ? 200 : 100; }
+    function walletAfter() { return getAfter(/databases/$(database)/documents/wallets/$(request.auth.uid)).data; }
+    function walletBefore() { return get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data; }
+    // Chủ ví chỉ được: tiêu (tổng giảm), nhận token miễn phí mỗi ngày một lần, kiếm thêm có giới hạn (học sinh),
+    // nhận phần chia đã ghi trong tokentx, nạp bằng mã chưa dùng. Vật phẩm chỉ tăng khi tổng token giảm tương ứng.
+    function walletOk(uid) {
+      let o = resource.data;
+      let n = request.resource.data;
+      let today = vnDay();
+      let newDay = n.day != o.day;
+      let base = (newDay ? quotaOf(uid) : o.free) + o.bonus + o.paid;
+      let spent = base - (n.free + n.bonus + n.paid);
+      let bonusUp = n.bonus - o.bonus;
+      let paidUp = n.paid - o.paid;
+      let prevEarn = o.get('earnDay', 0) == today ? o.get('earnToday', 0) : 0;
+      let prevX = o.get('xday', 0) == n.get('xday', 0) ? o.get('xmin', 0) : 0;
+      let txId = n.get('lastTx', '');
+      let codeId = n.get('lastCode', '');
+      return n.uid == o.uid
+        && n.free >= 0 && n.bonus >= 0 && n.paid >= 0
+        && (n.day == o.day || n.day == today)
+        && (newDay ? n.free <= quotaOf(uid) : n.free <= o.free)
+        && (bonusUp <= 0
+          // học sinh tự kiếm: tối đa 20 mỗi lần, 100 mỗi ngày
+          || (!isTeacher() && bonusUp <= 20 && n.get('earnDay', 0) == today
+              && n.get('earnToday', 0) == prevEarn + bonusUp && n.get('earnToday', 0) <= 100)
+          // nhận phần chia: bản ghi tokentx gửi cho mình, chưa nhận, được đánh dấu đã nhận trong cùng lần ghi
+          || (txId != o.get('lastTx', '')
+              && get(/databases/$(database)/documents/tokentx/$(txId)).data.to == uid
+              && get(/databases/$(database)/documents/tokentx/$(txId)).data.claimed == false
+              && getAfter(/databases/$(database)/documents/tokentx/$(txId)).data.claimed == true
+              && bonusUp <= get(/databases/$(database)/documents/tokentx/$(txId)).data.amount + 0.01))
+        && (paidUp <= 0
+          // nạp bằng mã: mã chưa dùng, được đánh dấu là mình dùng trong cùng lần ghi
+          || (codeId != o.get('lastCode', '')
+              && get(/databases/$(database)/documents/tcodes/$(codeId)).data.usedBy == ''
+              && getAfter(/databases/$(database)/documents/tcodes/$(codeId)).data.usedBy == uid
+              && paidUp <= get(/databases/$(database)/documents/tcodes/$(codeId)).data.value + 0.01))
+        // ghi nhận một lần tiêu thì tổng phải giảm đúng số đó
+        && (n.get('lastSpend', '') == o.get('lastSpend', '') || spent >= n.lastSpendAmt - 0.01)
+        // vật phẩm: chỉ thêm khi có trả token
+        && (n.get('items', []).size() <= o.get('items', []).size() || spent >= 40)
+        && (n.get('ammo', 0) <= o.get('ammo', 0) || spent >= 10)
+        && (n.get('xday', 0) == o.get('xday', 0) || n.get('xday', 0) == today)
+        && (n.get('xmin', 0) <= prevX || spent >= 30)
+        // thêm giờ chơi: mỗi ngày tối đa 2 lần × 30 phút
+        && n.get('xmin', 0) <= 60;
+    }
+    match /wallets/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdminMe());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.day == vnDay()
+        && request.resource.data.free <= quotaOf(uid)
+        && request.resource.data.bonus == 0 && request.resource.data.paid == 0
+        && request.resource.data.get('earnToday', 0) == 0
+        && request.resource.data.get('items', []).size() == 0
+        && request.resource.data.get('ammo', 0) == 0 && request.resource.data.get('xmin', 0) == 0;
+      allow update: if signedIn() && request.auth.uid == uid && walletOk(uid);
+      // quản trị: duyệt nạp chuyển khoản, ví quản trị (wallets/__admin) tự cộng 20%
+      allow create, update, delete: if isAdminMe();
+    }
+    // Phần chia khi giáo viên dùng câu hỏi của giáo viên khác: tạo cùng lúc với lần tiêu trong ví người dùng
+    match /tokentx/{id} {
+      allow read: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid || isAdminMe());
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to != request.auth.uid
+        && request.resource.data.claimed == false
+        && request.resource.data.amount is number && request.resource.data.amount > 0
+        && id.matches(request.resource.data.sid + '_[0-9m]+')
+        && walletBefore().get('lastSpend', '') != request.resource.data.sid
+        && walletAfter().lastSpend == request.resource.data.sid
+        && request.resource.data.amount <= walletAfter().lastSpendAmt * (request.resource.data.to == '__admin' ? 0.2 : 0.8) + 0.01;
+      allow update: if signedIn()
+        && (resource.data.to == request.auth.uid || (resource.data.to == '__admin' && isAdminMe()))
+        && resource.data.claimed == false && request.resource.data.claimed == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed', 'claimedAt']);
+      allow delete: if isAdminMe();
+    }
+    // Yêu cầu nạp bằng chuyển khoản: 10.000 đ = 200 token, quản trị duyệt
+    match /topups/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdminMe());
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.vnd in [10000, 20000, 50000, 100000, 200000]
+        && request.resource.data.tokens == request.resource.data.vnd / 10000 * 200;
+      allow update, delete: if isAdminMe();
+    }
+    // Mã nạp: quản trị tạo; người dùng chỉ tra đúng mã mình có và dùng một lần
+    match /tcodes/{code} {
+      allow get: if signedIn();
+      allow list, create, delete: if isAdminMe();
+      allow update: if isAdminMe() || (signedIn()
+        && resource.data.usedBy == ''
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedName', 'usedAt'])
+        && walletAfter().lastCode == code);
+    }
+
     // Hồ sơ: học sinh tự tạo/sửa hồ sơ của mình nhưng không tự phong giáo viên, không tự mở khoá
     match /profiles/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher());

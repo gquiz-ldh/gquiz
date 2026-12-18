@@ -1103,6 +1103,46 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .f-board div i { width: 10px; height: 10px; border-radius: 50%; } .f-board span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .f-board em { position: absolute; left: 0; bottom: 0; height: 2px; background: #7ee787; } .f-board div.dead { opacity: .55; }
 .f-slots { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+#tab-fun[aria-selected="true"] { background: #ff8a3d; }
+/* ===== Token ===== */
+.tok-pill { font-weight: 800; white-space: nowrap; }
+.tok-pill b { font-variant-numeric: tabular-nums; }
+.tok-card { max-width: 760px; }
+.tok-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.tok-tabs .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
+.tok-bals { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.tok-bal { border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; background: var(--card); }
+.tok-bal > span { font-weight: 700; color: var(--muted); font-size: .9em; }
+.tok-bal > b { font-size: 1.7em; font-variant-numeric: tabular-nums; }
+.tok-bal > b small { font-size: .5em; color: var(--muted); }
+.tok-bal > small { color: var(--muted); font-size: .8em; }
+.tok-rules { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: .92em; }
+.tok-rules li { margin: 4px 0; }
+.tok-bank { border: 2px dashed var(--line); border-radius: 14px; padding: 10px 14px; display: grid; gap: 4px; }
+.tok-list { display: grid; gap: 6px; margin-top: 10px; max-height: 340px; overflow: auto; }
+.tok-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: .92em; }
+.tok-st { font-size: .82em; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--line); white-space: nowrap; }
+.tok-st.ok { background: var(--good-soft, #dff6ec); color: var(--good); }
+.tok-st.no { background: var(--bad-soft, #fde3e8); color: var(--bad); }
+.tok-st.pending { background: var(--warn-soft, #fff1d6); color: var(--warn); }
+.tok-plus { color: var(--good); font-variant-numeric: tabular-nums; }
+.tok-minus { color: var(--bad); font-variant-numeric: tabular-nums; }
+.tok-code { font-family: ui-monospace, monospace; letter-spacing: .06em; }
+#tokCode { text-transform: uppercase; font-family: ui-monospace, monospace; letter-spacing: .06em; min-width: 0; flex: 1; }
+.tok-shop { border: 2px solid var(--line); border-radius: 18px; padding: 14px; }
+.tok-shop-h { gap: 8px; flex-wrap: wrap; align-items: center; }
+.tok-chip { font-weight: 800; background: var(--warn-soft, #fff1d6); color: var(--warn); padding: 4px 10px; border-radius: 99px; }
+.tok-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
+.tok-item { border: 2px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; background: var(--card); }
+.tok-item.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.tok-item .hint { font-size: .8em; margin: 0; }
+.tok-sw { width: 100%; height: 34px; border-radius: 10px; border: 1px solid rgba(0,0,0,.12); }
+.tok-sw.tok-ic { display: grid; place-items: center; font-size: 22px; background: var(--paper); }
+@media (max-width: 520px) { .tok-row { grid-template-columns: 1fr; } .tok-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fun-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.fun-head canvas { width: 220px; max-width: 100%; aspect-ratio: 16/10; border-radius: 14px; background: #a9dcff; }
+.fun-head h2 { margin: 0 0 6px; }
+.fun-head > div { flex: 1 1 260px; }
 .b-rot { display: none; position: fixed; inset: 0; z-index: 60; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: color-mix(in srgb, var(--paper) 94%, transparent); }
 .b-rot .ic { font-size: 64px; line-height: 1; animation: bRot 1.8s ease-in-out infinite; } @keyframes bRot { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
 .b-rot b { font-size: 20px; } .b-rot p { margin: 0; color: var(--muted); max-width: 320px; }
@@ -1154,6 +1194,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <span class="acct-av" id="acctAv" aria-hidden="true"></span>
         <div class="acct-txt"><b id="acctName"></b><span class="role-badge" id="acctRole"></span></div>
         <button class="btn small primary" id="acctInvite" hidden>Mời học sinh</button>
+        <button class="btn small tok-pill" id="tokPill" type="button" hidden title="Ví token">🪙 <b id="tokBal">0</b></button>
         <button class="btn small" id="acctEdit">Hồ sơ</button>
         <button class="btn small" id="acctPass" hidden>Đổi mật khẩu</button>
         <button class="btn small" id="acctLogout" hidden>Đăng xuất</button>
@@ -1223,6 +1264,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 
   <nav class="tabs" role="tablist" aria-label="Chức năng">
     <button class="tab" role="tab" id="tab-game" data-view="game" aria-selected="true">Đấu trường</button>
+    <button class="tab" role="tab" id="tab-fun" data-view="fun" aria-selected="false">Giải trí</button>
     <button class="tab" role="tab" id="tab-exam" data-view="exam" aria-selected="false">Đề kiểm tra</button>
     <button class="tab" role="tab" id="tab-rank" data-view="rank" aria-selected="false">Xếp hạng</button>
     <button class="tab" role="tab" id="tab-play" data-view="play" aria-selected="false">Luyện nhanh</button>
@@ -1257,7 +1299,6 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <button class="gcard" type="button" data-game="climb" aria-pressed="false"><canvas id="thumbClimb" aria-hidden="true"></canvas><div class="gc-body"><h3>Leo thang năng lượng</h3><span class="hint">Leo cầu thang lên đỉnh tháp. Mỗi bước đi tốn 1 năng lượng, mỗi cú nhảy tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng.</span></div></button>
           <button class="gcard" type="button" data-game="fish" aria-pressed="false"><canvas id="thumbFish" aria-hidden="true"></canvas><div class="gc-body"><h3>Câu cá năng lượng</h3><span class="hint">Chèo thuyền tới chỗ có cá và thả câu. Mỗi lần chèo tốn 1 năng lượng, mỗi lần thả câu tốn 3. Mở câu hỏi bất cứ lúc nào: trả lời đúng để nạp năng lượng, sai mất một mạng. Cá vàng quý được nhiều điểm.</span></div></button>
           <button class="gcard" type="button" data-game="bomb" aria-pressed="false"><canvas id="thumbBomb" aria-hidden="true"></canvas><div class="gc-body"><h3>Đấu bom nước <span class="chip">Mới · 4 người</span></h3><span class="hint">Đặt bom nước, mở khiên, dựng chướng ngại trên bản đồ 10×10. Chơi với máy hoặc tạo phòng tối đa 4 người, đấu đơn hoặc đấu đôi. Bom, khiên, chướng ngại không giới hạn, bị trọng thương thì trả lời câu hỏi để hồi sinh.</span></div></button>
-          <button class="gcard" type="button" data-game="fps" aria-pressed="false"><canvas id="thumbFps" aria-hidden="true"></canvas><div class="gc-body"><h3>Đấu súng 3D <span class="chip">Mới · 8 người · Giải trí</span></h3><span class="hint">Bắn súng sơn góc nhìn thứ nhất trên bản đồ 3D 20×20. Đấu tự do hoặc chia 2 đội, tối đa 8 người. Súng băng đạn 20 viên, giữ nút để bắn liên thanh, nhặt hộp đạn trên bản đồ, đổi sang dao để đánh gần. Không có câu hỏi.</span></div></button>
         </div>
         <div id="gOptPanel" class="g-panel" hidden>
         <div class="g-panel-h"><b id="gOptPanelName"></b><button class="btn small" id="gOptPanelClose" type="button" aria-label="Đóng">✕ Đóng</button></div>
@@ -1317,32 +1358,6 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           </details>
           <div class="hint section-gap" id="bQNote"></div>
         </div>
-        <div id="fLobby" class="b-lobby section-gap" hidden>
-          <div class="label" style="margin-bottom:8px">Kiểu đấu</div>
-          <div class="rounds" id="fModes">
-            <button class="rcard" type="button" data-mode="ffa" aria-pressed="true"><span class="rstep">2–8 người</span><b>Đấu tự do</b><span class="hint">Mỗi người một phe. Ai hạ được 20 đối thủ trước, hoặc nhiều nhất khi hết 5 phút, thì thắng.</span></button>
-            <button class="rcard" type="button" data-mode="team" aria-pressed="false"><span class="rstep">Tối đa 4 đấu 4</span><b>Chia đội</b><span class="hint">Đội Đỏ đấu Đội Xanh. Đội đạt 40 lần hạ trước, hoặc nhiều hơn khi hết 5 phút, thì thắng. Không bắn trúng đồng đội.</span></button>
-          </div>
-          <div class="b-actions section-gap">
-            <button class="btn primary" id="fBots">Chơi với máy</button>
-            <button class="btn" id="fRandom">Ghép phòng ngẫu nhiên</button>
-            <button class="btn" id="fCreate">Tạo phòng</button>
-            <span class="b-joinrow"><input id="fCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng đấu súng" autocomplete="off"><button class="btn" id="fJoinBtn">Vào phòng</button><button class="btn qr-icon" type="button" data-qrscan aria-label="Quét mã QR">⌗</button></span>
-          </div>
-          <div class="notice section-gap" id="fTimeNote" hidden></div>
-          <div class="notice warn section-gap" id="fOnlineNote" hidden>Đăng nhập để tạo phòng và chơi cùng bạn bè. Không cần mạng vẫn chơi được với máy.</div>
-          <details class="b-rules section-gap"><summary>Luật chơi và phím bấm</summary>
-            <ul>
-              <li><b>Điện thoại</b> (xoay ngang): ngón trái kéo ở nửa trái màn hình để di chuyển (cần điều hướng). <b>Chạm vào vùng hình quạt ở góc phải dưới (khoảng 1/3 màn hình): nút bắn 🎯 nhảy tới dưới ngón tay và bắn liên thanh khi giữ</b>, vừa giữ vừa kéo để di chuyển tâm ngắm (kéo ra ngoài vùng quạt vẫn ngắm tiếp); thả tay nút về chỗ cũ. Vuốt ở phía trên bên phải (ngoài vùng quạt) để chỉ xoay tâm ngắm, không bắn. Nút 🔪/🔫 đổi vũ khí, nút ⟳ nạp đạn.</li>
-              <li><b>Máy tính</b>: W A S D di chuyển, bấm vào màn chơi để khoá chuột rồi di chuột để ngắm (cả lên – xuống), <b>giữ chuột trái (hoặc Dấu cách) để bắn liên thanh</b>. Q (hoặc 1 / 2) đổi súng – dao, R nạp đạn, Esc mở lại chuột.</li>
-              <li>Súng: băng đạn <b>20 viên</b>, hết băng tự động nạp (1,6 giây) từ đạn dự trữ. Hộp đạn vàng trên bản đồ cho thêm 30 viên, xuất hiện lại sau 12 giây.</li>
-              <li><b>Sát thương theo vị trí trúng</b>: đầu 18 (cao nhất 🎯), thân 9, chân 6. Ngắm cao lên đầu để hạ nhanh hơn.</li>
-              <li>Dao: đánh gần, mỗi nhát 20 sát thương, không tốn đạn, cầm dao chạy nhanh hơn.</li>
-              <li>Đạn là bóng sơn: trúng thì mất máu, hết máu thì bị hạ và hồi sinh sau 3 giây ở vị trí an toàn.</li>
-              <li>Trận dài tối đa 5 phút. Thầy cô tạo phòng sẽ xem trận trực tiếp ở chế độ khán giả (toàn cảnh hoặc theo từng học sinh).</li>
-            </ul>
-          </details>
-        </div>
         <div class="row section-gap" id="gStartRow"><button class="btn primary" id="gStart">Vào trận</button><span class="stat" id="gInfo"></span></div>
         <div class="r-mp" id="rMp" hidden>
             <span class="label" id="rMpTitle">Chơi theo phòng · 2–8 người</span>
@@ -1376,32 +1391,6 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       <div id="liveWait" class="live-wait" hidden></div>
       <div id="bRoom" class="b-room" hidden></div>
       <div id="rRoom" class="b-room" hidden></div>
-      <div id="fRoom" class="b-room" hidden></div>
-      <div id="fWrap" class="f-wrap" hidden>
-        <div class="f-stage" id="fStage">
-          <canvas id="fCanvas" aria-label="Màn chơi đấu súng 3D"></canvas>
-          <div class="f-hud">
-            <canvas class="f-mini" id="fMini" width="200" height="200" aria-label="Bản đồ nhỏ"></canvas>
-            <div class="f-top"><span id="fTime"></span><span id="fScore"></span></div>
-            <div class="f-btns"><button class="pill" id="fFull" data-full aria-label="Toàn màn hình">⛶</button><button class="pill" id="fQuit">Thoát</button></div>
-            <div class="f-feed" id="fFeed"></div>
-            <div class="f-board" id="fBoard" hidden></div>
-            <div class="f-dmg" id="fDmg"></div>
-            <div class="f-cross"></div><div class="f-hitm" id="fHitm"></div><div class="f-dmg" id="fDmg"></div>
-            <div class="f-toast" id="fToast"></div>
-            <div class="f-dead" id="fDead" hidden></div>
-            <div class="f-bl"><div class="f-hp"><i id="fHpBar"></i><span>❤ <b id="fHpTxt">100</b></span></div><div class="f-ammo" id="fAmmo"></div></div>
-            <div class="f-joyhint">◀ Kéo ở đây để đi</div>
-            <div class="f-joy" id="fJoy" hidden><i></i></div>
-            <div class="f-ctl"><button type="button" id="fReload" aria-label="Nạp đạn">⟳</button><button type="button" id="fSwap" aria-label="Đổi vũ khí">🔪<small>Dao</small></button><button type="button" id="fFire" aria-label="Bắn (giữ để bắn liên thanh)">🎯<small>Bắn</small></button></div>
-            <div class="f-specbar" id="fSpecBar" hidden><button class="pill" id="fSpecAll">Toàn cảnh</button><button class="pill" id="fSpecPrev" aria-label="Người trước">◀</button><span id="fSpecWho">Toàn cảnh</span><button class="pill" id="fSpecNext" aria-label="Người sau">▶</button></div>
-          </div>
-          <div class="f-msg" id="fMsg"></div>
-          <div class="f-over" id="fOver" hidden></div>
-          <div class="f-rot"><div class="ic" aria-hidden="true">📱</div><b>Xoay ngang điện thoại để chơi</b><p>Ngón trái di chuyển, ngón phải xoay và giữ nút để bắn.</p><button class="btn small" id="fRotSkip" type="button">Vẫn chơi màn hình dọc</button></div>
-        </div>
-        <div class="hint f-keys">Phím: W A S D di chuyển · bấm vào màn chơi rồi di chuột để xoay · giữ chuột trái hoặc Dấu cách để bắn liên thanh · Q hoặc 1/2 đổi súng – dao · R nạp đạn · Esc nhả chuột</div>
-      </div>
       <div id="bWrap" class="b-wrap" hidden>
         <div class="b-top"><div class="b-players" id="bPlayers"></div><div class="b-topr"><span class="b-time" id="bTime"></span><button class="pill" id="bFull" data-full aria-label="Toàn màn hình">⛶<span class="fs-l"> Toàn màn hình</span></button><button class="pill" id="bQuit">Thoát</button></div></div>
         <div class="b-board"><canvas id="bCanvas" aria-label="Bản đồ đấu bom nước"></canvas><div class="b-msg" id="bMsg"></div><div class="b-q" id="bQ" hidden></div><div class="overlay" id="bOver" hidden></div></div>
@@ -1471,6 +1460,66 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
       </div>
       <div id="clsPending" class="section-gap"></div>
       <div class="qlist" id="clsList"></div>
+    </section>
+
+    <!-- GIẢI TRÍ -->
+    <section id="view-fun" role="tabpanel" aria-labelledby="tab-fun" hidden>
+      <div id="funLobby">
+        <div class="fun-head"><canvas id="thumbFps" aria-hidden="true"></canvas><div><h2>Đấu súng 3D <span class="chip">8 người · Giải trí</span></h2><p class="lead">Bắn súng sơn góc nhìn thứ nhất trên bản đồ 3D 20×20. Đấu tự do hoặc chia 2 đội, tối đa 8 người. Súng băng đạn 20 viên, giữ nút để bắn liên thanh, nhặt hộp đạn trên bản đồ, đổi sang dao để đánh gần. Không có câu hỏi.</p></div></div>
+        <div id="fLobby" class="b-lobby section-gap">
+          <div class="label" style="margin-bottom:8px">Kiểu đấu</div>
+          <div class="rounds" id="fModes">
+            <button class="rcard" type="button" data-mode="ffa" aria-pressed="true"><span class="rstep">2–8 người</span><b>Đấu tự do</b><span class="hint">Mỗi người một phe. Ai hạ được 20 đối thủ trước, hoặc nhiều nhất khi hết 5 phút, thì thắng.</span></button>
+            <button class="rcard" type="button" data-mode="team" aria-pressed="false"><span class="rstep">Tối đa 4 đấu 4</span><b>Chia đội</b><span class="hint">Đội Đỏ đấu Đội Xanh. Đội đạt 40 lần hạ trước, hoặc nhiều hơn khi hết 5 phút, thì thắng. Không bắn trúng đồng đội.</span></button>
+          </div>
+          <div class="b-actions section-gap">
+            <button class="btn primary" id="fBots">Chơi với máy</button>
+            <button class="btn" id="fRandom">Ghép phòng ngẫu nhiên</button>
+            <button class="btn" id="fCreate">Tạo phòng</button>
+            <span class="b-joinrow"><input id="fCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng đấu súng" autocomplete="off"><button class="btn" id="fJoinBtn">Vào phòng</button><button class="btn qr-icon" type="button" data-qrscan aria-label="Quét mã QR">⌗</button></span>
+          </div>
+          <div class="notice section-gap" id="fTimeNote" hidden></div>
+          <div class="notice warn section-gap" id="fOnlineNote" hidden>Đăng nhập để tạo phòng và chơi cùng bạn bè. Không cần mạng vẫn chơi được với máy.</div>
+          <details class="b-rules section-gap"><summary>Luật chơi và phím bấm</summary>
+            <ul>
+              <li><b>Điện thoại</b> (xoay ngang): ngón trái kéo ở nửa trái màn hình để di chuyển (cần điều hướng). <b>Chạm vào vùng hình quạt ở góc phải dưới (khoảng 1/3 màn hình): nút bắn 🎯 nhảy tới dưới ngón tay và bắn liên thanh khi giữ</b>, vừa giữ vừa kéo để di chuyển tâm ngắm (kéo ra ngoài vùng quạt vẫn ngắm tiếp); thả tay nút về chỗ cũ. Vuốt ở phía trên bên phải (ngoài vùng quạt) để chỉ xoay tâm ngắm, không bắn. Nút 🔪/🔫 đổi vũ khí, nút ⟳ nạp đạn.</li>
+              <li><b>Máy tính</b>: W A S D di chuyển, bấm vào màn chơi để khoá chuột rồi di chuột để ngắm (cả lên – xuống), <b>giữ chuột trái (hoặc Dấu cách) để bắn liên thanh</b>. Q (hoặc 1 / 2) đổi súng – dao, R nạp đạn, Esc mở lại chuột.</li>
+              <li>Súng: băng đạn <b>20 viên</b>, hết băng tự động nạp (1,6 giây) từ đạn dự trữ. Hộp đạn vàng trên bản đồ cho thêm 30 viên, xuất hiện lại sau 12 giây.</li>
+              <li><b>Sát thương theo vị trí trúng</b>: đầu 18 (cao nhất 🎯), thân 9, chân 6. Ngắm cao lên đầu để hạ nhanh hơn.</li>
+              <li>Dao: đánh gần, mỗi nhát 20 sát thương, không tốn đạn, cầm dao chạy nhanh hơn.</li>
+              <li>Đạn là bóng sơn: trúng thì mất máu, hết máu thì bị hạ và hồi sinh sau 3 giây ở vị trí an toàn.</li>
+              <li>Trận dài tối đa 5 phút. Thầy cô tạo phòng sẽ xem trận trực tiếp ở chế độ khán giả (toàn cảnh hoặc theo từng học sinh).</li>
+            </ul>
+          </details>
+        </div>
+        <div id="tokShop" class="section-gap"></div>
+      </div>
+      <div id="fRoom" class="b-room" hidden></div>
+      <div id="fWrap" class="f-wrap" hidden>
+        <div class="f-stage" id="fStage">
+          <canvas id="fCanvas" aria-label="Màn chơi đấu súng 3D"></canvas>
+          <div class="f-hud">
+            <canvas class="f-mini" id="fMini" width="200" height="200" aria-label="Bản đồ nhỏ"></canvas>
+            <div class="f-top"><span id="fTime"></span><span id="fScore"></span></div>
+            <div class="f-btns"><button class="pill" id="fFull" data-full aria-label="Toàn màn hình">⛶</button><button class="pill" id="fQuit">Thoát</button></div>
+            <div class="f-feed" id="fFeed"></div>
+            <div class="f-board" id="fBoard" hidden></div>
+            <div class="f-dmg" id="fDmg"></div>
+            <div class="f-cross"></div><div class="f-hitm" id="fHitm"></div><div class="f-dmg" id="fDmg"></div>
+            <div class="f-toast" id="fToast"></div>
+            <div class="f-dead" id="fDead" hidden></div>
+            <div class="f-bl"><div class="f-hp"><i id="fHpBar"></i><span>❤ <b id="fHpTxt">100</b></span></div><div class="f-ammo" id="fAmmo"></div></div>
+            <div class="f-joyhint">◀ Kéo ở đây để đi</div>
+            <div class="f-joy" id="fJoy" hidden><i></i></div>
+            <div class="f-ctl"><button type="button" id="fReload" aria-label="Nạp đạn">⟳</button><button type="button" id="fSwap" aria-label="Đổi vũ khí">🔪<small>Dao</small></button><button type="button" id="fFire" aria-label="Bắn (giữ để bắn liên thanh)">🎯<small>Bắn</small></button></div>
+            <div class="f-specbar" id="fSpecBar" hidden><button class="pill" id="fSpecAll">Toàn cảnh</button><button class="pill" id="fSpecPrev" aria-label="Người trước">◀</button><span id="fSpecWho">Toàn cảnh</span><button class="pill" id="fSpecNext" aria-label="Người sau">▶</button></div>
+          </div>
+          <div class="f-msg" id="fMsg"></div>
+          <div class="f-over" id="fOver" hidden></div>
+          <div class="f-rot"><div class="ic" aria-hidden="true">📱</div><b>Xoay ngang điện thoại để chơi</b><p>Ngón trái di chuyển, ngón phải xoay và giữ nút để bắn.</p><button class="btn small" id="fRotSkip" type="button">Vẫn chơi màn hình dọc</button></div>
+        </div>
+        <div class="hint f-keys">Phím: W A S D di chuyển · bấm vào màn chơi rồi di chuột để xoay · giữ chuột trái hoặc Dấu cách để bắn liên thanh · Q hoặc 1/2 đổi súng – dao · R nạp đạn · Esc nhả chuột</div>
+      </div>
     </section>
 
     <!-- RANK -->
@@ -1584,6 +1633,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 
         <h3 class="section-gap" style="margin-bottom:6px">Chọn câu hỏi <span class="stat" id="exPickSum"></span></h3>
         <div class="grid">
+          <div class="field"><label class="label" for="exFSrc">Nguồn câu hỏi</label><select id="exFSrc"><option value="">Ngân hàng trường</option><option value="common">Ngân hàng chung (câu của GV khác tốn token)</option></select></div>
           <div class="field"><label class="label" for="exFTopic">Chủ đề</label><select id="exFTopic"></select></div>
           <div class="field"><label class="label" for="exFGrade">Lớp</label><select id="exFGrade"></select></div>
           <div class="field"><label class="label" for="exFType">Dạng</label><select id="exFType"><option value="">Mọi dạng</option><option value="mc">Trắc nghiệm</option><option value="tf">Đúng/Sai</option><option value="short">Trả lời ngắn</option><option value="essay">Tự luận</option></select></div>
@@ -1728,6 +1778,12 @@ Câu 4: Tính 2³ + √16.
     <form id="subjOther" class="row section-gap"><input id="subjInput" type="text" maxlength="40" placeholder="Môn khác…" aria-label="Tên môn khác" style="flex:1 1 200px"><button class="btn" type="submit">Chọn</button></form>
   </div>
 </div>
+<div class="modal" id="tokModal" hidden>
+  <div class="modal-card tok-card" role="dialog" aria-modal="true" aria-labelledby="tokTitle">
+    <div class="row"><h2 id="tokTitle" style="margin:0">🪙 Ví token</h2><span class="spacer"></span><button class="btn small" id="tokClose" type="button">Đóng</button></div>
+    <div id="tokBody"></div>
+  </div>
+</div>
 <div class="modal" id="pinModal" hidden>
   <div class="modal-card pw-card" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
     <div class="row"><h2 id="pinTitle" style="margin:0">Chế độ giáo viên</h2><span class="spacer"></span><button class="btn small" id="pinClose" type="button">Đóng</button></div>
@@ -1836,7 +1892,7 @@ let toastTimer;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2800); }
 
 /* ---------- Tabs (hash routing) ---------- */
-const VIEWS = ["game", "rank", "play", "exam", "ai", "write", "import", "bank", "class"];
+const VIEWS = ["game", "fun", "rank", "play", "exam", "ai", "write", "import", "bank", "class"];
 const TEACHER_VIEWS = ["ai", "write", "import", "bank", "class"];
 let auth = { id: null, canEdit: false, isOwner: false, profile: null, role: "guest", name: "", acctName: "" };
 const isTeacher = () => auth.role === "teacher";
@@ -1844,6 +1900,7 @@ function show(view) {
   if (!VIEWS.includes(view) || (TEACHER_VIEWS.includes(view) && !isTeacher())) view = "game";
   for (const v of VIEWS) { $("view-" + v).hidden = v !== view; $("tab-" + v).setAttribute("aria-selected", String(v === view)); }
   if (view === "rank" && typeof rwLoad === "function") rwLoad(true).catch(() => {});
+  if (view === "fun") { try { fLobbyUi(); tokShopRender(); } catch (e) {} }
   if (typeof flushMath === "function") requestAnimationFrame(flushMath);
 }
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.view; show(b.dataset.view); }));
@@ -2949,6 +3006,7 @@ function finish() {
   $("playRun").hidden = true; $("playDone").hidden = false;
   const n = game.items.length, s = game.score, pct = Math.round(s / n * 100);
   $("scoreBig").textContent = `${s}/${n}`;
+  if (n >= 4) tokEarn(Math.min(20, Math.floor(s / 2)), "Luyện nhanh");
   $("scoreMsg").textContent = pct === 100 ? "Tuyệt đối!" : pct >= 80 ? "Rất tốt!" : pct >= 50 ? "Khá ổn, cố thêm chút nữa!" : "Cần ôn tập thêm";
   $("scoreSub").textContent = `Đúng ${pct}% số câu. Xem lại các câu bên dưới.`;
   const list = $("reviewList"); list.innerHTML = "";
@@ -3058,7 +3116,7 @@ function renderBank() {
   bulk.textContent = common ? `Lấy ${todo.length} câu đang hiển thị về trường` : `Đăng ${todo.length} câu đang hiển thị lên ngân hàng chung`;
   bulk.onclick = async () => {
     bulk.disabled = true; bulk.innerHTML = `<span class="spin"></span> Đang ${common ? "lấy" : "đăng"} ${todo.length} câu…`;
-    try { const n = await addQuestions(todo, { common: !common }); toast(common ? `Đã lấy ${n} câu về ngân hàng trường` : `Đã đăng ${n} câu lên ngân hàng chung`); }
+    try { if (common && !(await tokPayQs(todo, `Lấy ${todo.length} câu về ngân hàng trường`))) return; const n = await addQuestions(todo, { common: !common }); toast(common ? `Đã lấy ${n} câu về ngân hàng trường` : `Đã đăng ${n} câu lên ngân hàng chung`); }
     catch (e) { toast(e?.message || "Không thực hiện được"); } finally { bulk.disabled = false; renderBank(); }
   };
   $("bCount").textContent = all.length ? `${list.length} câu` + (list.length > 300 ? " · hiện 300 câu mới nhất" : "") : "";
@@ -3072,7 +3130,7 @@ function renderBank() {
     if (common) {
       tags.push([[q.schoolName, q.byName].filter(Boolean).join(" · ") || "Không rõ người đăng", "grey"]);
       if (there) tags.push(["Đã có trong trường", "lv-de"]);
-      else if (isTeacher()) extra.push(["Lấy về trường", async () => { const n = await addQuestions([q]); toast(n ? "Đã lấy câu hỏi về ngân hàng trường" : "Câu này đã có trong ngân hàng trường"); }, "Chép câu này vào ngân hàng trường bạn"]);
+      else if (isTeacher()) extra.push(["Lấy về trường", async () => { if (!(await tokPayQs([q], "Lấy câu hỏi về ngân hàng trường"))) return; const n = await addQuestions([q]); toast(n ? "Đã lấy câu hỏi về ngân hàng trường" : "Câu này đã có trong ngân hàng trường"); }, "Chép câu này vào ngân hàng trường bạn"]);
     } else {
       if (there) tags.push(["Đã đăng chung", "lv-de"]);
       else if (isTeacher()) extra.push(["Đăng lên chung", async () => { const n = await addQuestions([q], { common: true }); toast(n ? "Đã đăng lên ngân hàng chung" : "Câu này đã có trong ngân hàng chung"); }, "Chia sẻ câu này cho giáo viên các trường"]);
@@ -7398,6 +7456,7 @@ async function showResult(r) {
   if (live) { liveFinish(r, r.win || r.passed ? "done" : "out"); r = { ...r, rec: null, passed: false }; }
   const mpRoom = !!(G && G.cfg.mp);
   if (mpRoom) { rMpDone(); r = { ...r, rec: null, passed: false }; }
+  try { if (G && (G.total || 0) >= 4) tokEarn(Math.min(20, Math.floor((G.correct || 0) / 2)), "Đấu trường"); } catch (e) {}
   const ov = $("gOverlay"); ov.hidden = false;
   const card = document.createElement("div"); card.className = "result-card";
   card.innerHTML = `<div class="res-badge ${r.win ? "win" : "lose"}">${r.win ? "★" : "!"}</div><h2></h2><div class="res-lines"></div><div class="res-rank hint"></div><div class="row res-btns"></div><details class="res-wrong"><summary></summary><div class="qlist"></div></details>`;
@@ -8328,7 +8387,7 @@ async function bJoin(code) {
   if (code.length !== 5) { toast("Mã phòng gồm 5 chữ số"); return; }
   if (!bOnline()) { toast("Hãy đăng nhập để vào phòng"); return; }
   let d; try { const s = await withTimeout(db.doc("bomb/" + code).get(), 10000); if (!s.exists) throw { code: "nf" }; d = s.data(); } catch (e) { toast(e?.code === "nf" ? "Không tìm thấy phòng " + code : "Chưa kết nối được phòng"); return; }
-  if (d.game === "fps") { gOpenPanel("fps"); return fJoin(code); }
+  if (d.game === "fps") { location.hash = "fun"; show("fun"); return fJoin(code); }
   if (d.host === auth.id) { bEnterRoom(code, d, true); return; }
   if (roomKicked(d, auth.id)) { toast("Chủ phòng đã mời bạn ra khỏi phòng này nên bạn không vào lại được"); return; }
   if (d.status !== "lobby") { toast(d.status === "play" ? "Phòng đang trong trận, chờ ván sau nhé" : "Phòng đã đóng"); return; }
@@ -8568,6 +8627,36 @@ try { thumb($("thumbBomb"), "bomb"); } catch (e) {}
    Chủ phòng tính trận (máu, đạn, trúng đạn); mỗi máy tự điều khiển nhân vật của mình để di chuyển mượt. */
 const FC = { N: 20, S: 2, R: 0.35, EYE: 0.82, PITCH: 0.62, BODY_H: 1.38, HEAD_Y: 0.95, LEG_Y: 0.3, DMG_ZONE: [6, 9, 18], HP: 100, MAG: 20, RES0: 60, RES_MAX: 160, PICK: 30, PICK_CD: 12000, RELOAD: 1600, GUN_CD: 120, GUN_DMG: 8, GUN_RANGE: 34, SPREAD: 0.022, KNIFE_CD: 450, KNIFE_DMG: 20, KNIFE_RANGE: 1.9, SPD_GUN: 4.6, SPD_KNIFE: 5.6, RESPAWN: 3000, PROTECT: 1500, LIMIT: 300000, MAX: 8, WIN_FFA: 20, WIN_TEAM: 40, SENS: 0.0062, MSENS: 0.0024 };
 const F_COLS = ["#ff5a5f", "#3a8dff", "#22b573", "#a05cff", "#ff9f1c", "#14b8c4", "#ff6fb5", "#8a6b4e"], F_TEAMCOL = ["#ff5a5f", "#3a8dff"], F_TEAMNAME = ["Đội Đỏ", "Đội Xanh"];
+/* ---- vật phẩm mua bằng token (tab Giải trí) ---- */
+const F_SHOP = {
+  skin: [
+    { id: "gold", name: "Hoàng kim", price: 50, c: { body: 0xd9a400, light: 0xffe27a, dark: 0x8a6400, cape: 0xb3122e, band: 0xffffff } },
+    { id: "ice", name: "Băng giá", price: 50, c: { body: 0x5fc8f0, light: 0xdaf6ff, dark: 0x2a7fa6, cape: 0xffffff, band: 0x3b4cca } },
+    { id: "fire", name: "Rồng lửa", price: 50, c: { body: 0xe8461e, light: 0xffb36b, dark: 0x8c1d0a, cape: 0x2b1a12, band: 0xffd84a } },
+    { id: "ninja", name: "Ninja đêm", price: 50, c: { body: 0x2b2f3c, light: 0x6b7286, dark: 0x14161d, cape: 0xd8434b, band: 0xd8434b } },
+    { id: "candy", name: "Kẹo ngọt", price: 50, c: { body: 0xff8fc8, light: 0xffe0f0, dark: 0xc2457f, cape: 0x7be0d0, band: 0xfff27a } },
+    { id: "forest", name: "Rừng xanh", price: 50, c: { body: 0x4f7d2a, light: 0xb6d98a, dark: 0x2c4a15, cape: 0x8a6b4e, band: 0xffc23d } },
+  ],
+  gun: [
+    { id: "g-gold", name: "Súng vàng", price: 40, c: "#d9a400" },
+    { id: "g-red", name: "Súng đỏ thẫm", price: 40, c: "#a3142a" },
+    { id: "g-jade", name: "Súng ngọc", price: 40, c: "#13a58a" },
+    { id: "g-pink", name: "Súng hồng", price: 40, c: "#ff6fb5" },
+    { id: "g-white", name: "Súng trắng tuyết", price: 40, c: "#e8edf4" },
+  ],
+  knife: [
+    { id: "k-gold", name: "Dao vàng", price: 40, c: "#ffcf3a" },
+    { id: "k-fire", name: "Dao lửa", price: 40, c: "#ff6a2b" },
+    { id: "k-ice", name: "Dao băng", price: 40, c: "#9fe6ff" },
+    { id: "k-purple", name: "Dao tím", price: 40, c: "#b07cff" },
+  ],
+  ammo: { id: "ammo", name: "Gói đạn đầu trận", price: 10, n: 40 },
+  time: { id: "time", name: "Thêm 30 phút chơi hôm nay", price: 30, min: 30 },
+};
+const fShopItem = (kind, id) => (F_SHOP[kind] || []).find((x) => x.id === id) || null;
+/* đồ của người chơi gửi kèm vào phòng: chỉ nhận mã vật phẩm có trong danh mục */
+function fCosClean(c) { if (!c || typeof c !== "object") return null; const o = {}; if (fShopItem("skin", c.skin)) o.skin = c.skin; if (fShopItem("gun", c.gun)) o.gun = c.gun; if (fShopItem("knife", c.knife)) o.knife = c.knife; if (c.ammo === true) o.ammo = true; return Object.keys(o).length ? o : null; }
+const fMyCos = () => (typeof tokCos === "function" ? fCosClean(tokCos()) : null);
 const F_BOTNAMES = ["Máy Cam", "Máy Lam", "Máy Lục", "Máy Tím", "Máy Vàng", "Máy Ngọc", "Máy Hồng", "Máy Nâu"];
 const F_SPAWNS = [[0, 0], [19, 19], [19, 0], [0, 19], [0, 9], [19, 10], [9, 0], [10, 19], [1, 4], [18, 15], [4, 18], [15, 1]];
 const F_PICKS = [[4, 4], [15, 15], [15, 4], [4, 15], [9, 3], [10, 16], [3, 10], [16, 9]];
@@ -8621,7 +8710,7 @@ const fAng = (a) => { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI
 /* ---- trận đấu (máy chủ phòng) ---- */
 function fNewSim(slots, mode, seed) {
   const S = { t: 0, mode, seed, g: fMap(seed), players: [], picks: F_PICKS.map(([x, y]) => ({ x: (x + 0.5) * FC.S, z: (y + 0.5) * FC.S, cd: 0 })), ev: [], evId: 0, feed: [], over: false, res: null, rng: bRng(seed ^ 0x5bd1e995) };
-  slots.slice(0, FC.MAX).forEach((s, i) => { const p = { id: s.id, name: s.name, bot: !!s.bot, team: mode === "team" ? (s.team || 0) : i, slot: i, x: 0, z: 0, yaw: 0, hp: FC.HP, w: 0, mag: FC.MAG, res: FC.RES0, rel: 0, cd: 0, st: 0, dt: 0, k: 0, d: 0, rs: 0, fire: false, ai: {}, lastIn: 0 }; S.players.push(p); fSpawn(S, p); });
+  slots.slice(0, FC.MAX).forEach((s, i) => { const p = { id: s.id, name: s.name, bot: !!s.bot, team: mode === "team" ? (s.team || 0) : i, slot: i, x: 0, z: 0, yaw: 0, hp: FC.HP, w: 0, mag: FC.MAG, res: FC.RES0, rel: 0, cd: 0, st: 0, dt: 0, k: 0, d: 0, rs: 0, fire: false, ai: {}, lastIn: 0, cos: fCosClean(s.cos) }; if (p.cos && p.cos.ammo) p.res += F_SHOP.ammo.n; S.players.push(p); fSpawn(S, p); });
   return S;
 }
 function fSpawn(S, p) {
@@ -8755,7 +8844,7 @@ function fSnap(S) {
   return { t: Math.round(S.t), p: S.players.map((p) => [+p.x.toFixed(2), +p.z.toFixed(2), +p.yaw.toFixed(3), Math.max(0, Math.round(p.hp)), p.w, p.st, p.mag, p.res, p.k, p.d, p.rel > 0 ? 1 : 0, p.fire && !p.st ? 1 : 0, p.rs, p.st ? Math.max(0, Math.ceil(p.dt / 1000)) : 0, p.sp > 0 ? 1 : 0]),
     a: S.picks.map((k) => (k.cd > 0 ? 0 : 1)), e: S.ev.filter((e) => S.t - e.at < 450), f: S.feed.slice(), o: S.over ? 1 : 0, r: S.res };
 }
-function fMeta(S) { return S.players.map((p) => ({ id: p.id, name: p.name, team: p.team, slot: p.slot, bot: p.bot })); }
+function fMeta(S) { return S.players.map((p) => ({ id: p.id, name: p.name, team: p.team, slot: p.slot, bot: p.bot, ...(p.cos ? { cos: p.cos } : {}) })); }
 
 /* ---- âm thanh ngắn ---- */
 let fSndN = 0, fSndT = 0;
@@ -8800,9 +8889,9 @@ function fPart(parent, geo, mat, x, y, z, rx, ry, rz, sx, sy, sz) {
 }
 let THREE_REF = null;
 /* súng sơn: báng, thân, nòng có ống che, hộp đạn tròn trên đầu, bình hơi, tay cầm, vòng cò. Hướng bắn: −Z, gốc toạ độ ở tay cầm */
-function fGun(THREE, col) {
+function fGun(THREE, col, bodyCol) {
   THREE_REF = THREE; const M = fMats(THREE), g = new THREE.Group();
-  const body = M.std("#4a5266", 0.3, 0.45), metal = M.std("#c2cad6", 0.4, 0.3), black = M.std("#17191f", 0.2, 0.65), acc = M.std(col, 0.15, 0.4);
+  const body = M.std(bodyCol || "#4a5266", bodyCol ? 0.55 : 0.3, bodyCol ? 0.3 : 0.45), metal = M.std("#c2cad6", 0.4, 0.3), black = M.std("#17191f", 0.2, 0.65), acc = M.std(col, 0.15, 0.4);
   const C = (r1, r2, h, s) => new THREE.CylinderGeometry(r1, r2, h, s || 14), B = (x, y, z) => new THREE.BoxGeometry(x, y, z);
   fPart(g, B(0.075, 0.11, 0.34), body, 0, 0.03, -0.08);                         // thân
   fPart(g, B(0.08, 0.025, 0.3), acc, 0, -0.03, -0.08);                         // sọc màu đội
@@ -8826,11 +8915,11 @@ function fGun(THREE, col) {
   return { g, flash };
 }
 /* dao: lưỡi vát có mũi nhọn (đùn từ hình phẳng), chắn tay, cán quấn, chuôi tròn. Mũi dao hướng −Z */
-function fKnife(THREE) {
+function fKnife(THREE, blade) {
   THREE_REF = THREE; const M = fMats(THREE), g = new THREE.Group();
   const sh = new THREE.Shape(); sh.moveTo(0, 0.022); sh.lineTo(0.2, 0.022); sh.quadraticCurveTo(0.27, 0.02, 0.31, -0.004); sh.quadraticCurveTo(0.22, -0.032, 0.0, -0.028); sh.closePath();
   const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 10 }); geo.translate(0, 0, -0.004);
-  fPart(g, geo, M.std("#eef2f7", 0.35, 0.18), 0, 0, -0.01, 0, Math.PI / 2, 0);
+  fPart(g, geo, M.std(blade || "#eef2f7", 0.35, 0.18), 0, 0, -0.01, 0, Math.PI / 2, 0);
   fPart(g, new THREE.BoxGeometry(0.0125, 0.006, 0.17), M.std("#b9c2cf", 0.4, 0.3), 0, 0.008, -0.1);     // rãnh máu
   fPart(g, new THREE.BoxGeometry(0.026, 0.085, 0.018), M.std("#3a3f4c", 0.7, 0.35), 0, -0.004, 0);      // chắn tay
   fPart(g, new THREE.CylinderGeometry(0.017, 0.02, 0.12, 12), M.std("#3b2618", 0.05, 0.75), 0, -0.004, 0.07, Math.PI / 2);
@@ -8851,10 +8940,12 @@ const F_SKINS = [
 ];
 const F_TEAM_CAPES = [0xffc23d, 0x3fd8c2, 0xffffff, 0x2a2350];
 function fSkin(m, mode) {
+  const own = m && m.cos && fShopItem("skin", m.cos.skin);
+  if (own) { if (mode !== "team") return own.c; const base = F_SKINS[m.team ? 0 : 1]; return { ...base, cape: own.c.cape, band: own.c.band }; }
   if (mode === "team") { const base = F_SKINS[m.team ? 0 : 1], k = Math.floor((m.slot || 0) / 2) % 4; return { ...base, cape: F_TEAM_CAPES[k], band: [0xffd84a, 0xff5fa2, 0x9be0b0, 0xffffff][k] }; }
   return F_SKINS[(m.slot || 0) % 8];
 }
-function fChar(THREE, col, name, slot, skin) {
+function fChar(THREE, col, name, slot, skin, cos) {
   THREE_REF = THREE;
   const g = new THREE.Group(), inner = new THREE.Group(); inner.rotation.y = Math.PI; inner.scale.setScalar(0.78); g.add(inner);
   const h = mk3(THREE).hero("sword", skin || F_SKINS[(slot || 0) % 8]); inner.add(h.g);
@@ -8862,22 +8953,24 @@ function fChar(THREE, col, name, slot, skin) {
   h.shield.visible = false;
   h.arms[1].rotation.set(-1.3, 0, -0.55); h.arms[0].rotation.set(-1.3, 0, 0.55);   // hai tay đưa ra trước giữ súng
   const arm = new THREE.Group(); arm.position.set(0.05, 0.86, 0.62); arm.rotation.y = Math.PI; inner.add(arm);
-  const gun = fGun(THREE, col).g; gun.scale.setScalar(1.25); arm.add(gun);
-  const knife = fKnife(THREE).g; knife.scale.setScalar(1.7); knife.position.set(0.05, 0, 0); knife.visible = false; arm.add(knife);
+  const gi = cos && fShopItem("gun", cos.gun), ki = cos && fShopItem("knife", cos.knife);
+  const gun = fGun(THREE, col, gi && gi.c).g; gun.scale.setScalar(1.25); arm.add(gun);
+  const knife = fKnife(THREE, ki && ki.c).g; knife.scale.setScalar(1.7); knife.position.set(0.05, 0, 0); knife.visible = false; arm.add(knife);
   const tag = fNameTag(THREE, name, col); tag.position.y = 1.78; g.add(tag);
   const legs = h.legs;
   return { g, legs, gun, knife, arm, tag, walk: 0, hero: h };
 }
 /* súng và dao nhìn từ góc thứ nhất, có tay áo màu đội và bàn tay */
-function fViewModel(THREE, col, sk) {
+function fViewModel(THREE, col, sk, cos) {
+  const gi = cos && fShopItem("gun", cos.gun), ki = cos && fShopItem("knife", cos.knife);
   THREE_REF = THREE; const M = fMats(THREE), vm = new THREE.Group(), skin = M.toon("#ffd6b0"), sleeve = M.toon(sk ? "#" + sk.body.toString(16).padStart(6, "0") : col || "#5b8cff"), glove = skin;
-  const G = fGun(THREE, col || "#5b8cff"), gun = G.g;
+  const G = fGun(THREE, col || "#5b8cff", gi && gi.c), gun = G.g;
   fPart(gun, new THREE.SphereGeometry(0.05, 14, 10), glove, 0.005, -0.1, 0.05, 0, 0, 0, 1, 1.25, 1.1);      // tay phải ở tay cầm
   fPart(gun, new THREE.CylinderGeometry(0.06, 0.07, 0.38, 14), sleeve, 0.04, -0.2, 0.22, 1.05, 0, 0.12);
   fPart(gun, new THREE.SphereGeometry(0.05, 14, 10), glove, -0.01, -0.09, -0.26, 0, 0, 0, 1.1, 1, 1.3);    // tay trái đỡ trước
   fPart(gun, new THREE.CylinderGeometry(0.055, 0.065, 0.4, 14), sleeve, -0.12, -0.2, -0.12, 0.9, 0, -0.75);
   gun.position.set(0.25, -0.25, -0.52); gun.rotation.y = 0.05; vm.add(gun);
-  const knife = new THREE.Group(), K = fKnife(THREE).g; K.scale.setScalar(1.15); knife.add(K);
+  const knife = new THREE.Group(), K = fKnife(THREE, ki && ki.c).g; K.scale.setScalar(1.15); knife.add(K);
   fPart(knife, new THREE.SphereGeometry(0.036, 14, 10), skin, 0, -0.008, 0.08, 0, 0, 0, 1, 1.1, 1.6);
   fPart(knife, new THREE.CylinderGeometry(0.045, 0.055, 0.34, 14), sleeve, 0.015, -0.05, 0.27, 1.35, 0, 0);
   knife.position.set(0.26, -0.24, -0.5); knife.rotation.set(0.15, 0.25, 0.2); knife.visible = false; vm.add(knife);
@@ -8912,8 +9005,8 @@ async function fBuild3(seed, meta) {
   // hộp đạn
   const picks = F_PICKS.map(([x, y]) => { const p = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.36), new THREE.MeshLambertMaterial({ color: "#3d8b3d" })); p.add(b); const s = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.08, 0.37), new THREE.MeshLambertMaterial({ color: "#ffd23f" })); p.add(s); const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 24), new THREE.MeshBasicMaterial({ color: "#ffd23f", transparent: true, opacity: 0.55, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = -0.38; p.add(ring); p.position.set((x + 0.5) * FC.S, 0.45, (y + 0.5) * FC.S); scene.add(p); return p; });
   const cam = new THREE.PerspectiveCamera(72, 16 / 9, 0.05, 140); scene.add(cam);
-  const mySlot = fMySlot(), mySkin = mySlot >= 0 ? fSkin(meta[mySlot], FM.mode) : null, view = fViewModel(THREE, mySlot >= 0 ? fCol({ ...meta[mySlot], mode: FM.mode }) : null, mySkin); cam.add(view.vm);
-  const chars = meta.map((m) => { const c = fChar(THREE, fCol({ ...m, mode: FM.mode }), m.name || "Người chơi", m.slot, fSkin(m, FM.mode)); scene.add(c.g); return c; });
+  const mySlot = fMySlot(), mySkin = mySlot >= 0 ? fSkin(meta[mySlot], FM.mode) : null, view = fViewModel(THREE, mySlot >= 0 ? fCol({ ...meta[mySlot], mode: FM.mode }) : null, mySkin, mySlot >= 0 ? meta[mySlot].cos : null); cam.add(view.vm);
+  const chars = meta.map((m) => { const c = fChar(THREE, fCol({ ...m, mode: FM.mode }), m.name || "Người chơi", m.slot, fSkin(m, FM.mode), m.cos); scene.add(c.g); return c; });
   // vệt đạn và vết sơn
   const tracers = Array.from({ length: 36 }, () => { const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3)); const l = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: "#fff", transparent: true, opacity: 0 })); l.frustumCulled = false; scene.add(l); return { l, t: 0 }; });
   const splats = Array.from({ length: 30 }, () => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: "#fff", transparent: true, opacity: 0 })); scene.add(s); return { s, t: 0 }; });
@@ -8933,7 +9026,7 @@ function fSplat(x, y, z, col) { if (!F3) return; const S = F3.splats[F3.si++ % F
 
 /* ---- màn chơi ---- */
 function fShowStage(on) {
-  $("fWrap").hidden = !on; $("gLobby").hidden = on; $("fRoom").hidden = true;
+  $("fWrap").hidden = !on; $("funLobby").hidden = on; $("fRoom").hidden = true;
   if (on) $("fWrap").scrollIntoView({ block: "start", behavior: "smooth" });
 }
 /* iPhone/iPad: Safari không có toàn màn hình thật cho trang web, tự phóng to khi xoay, và chạm giữ lâu sẽ mở kính lúp/chọn chữ.
@@ -8964,13 +9057,15 @@ function fDayKey() { const d = new Date(); return "gquiz-fps-time:" + (auth.id |
 function fUsed() { try { return +localStorage.getItem(fDayKey()) || 0; } catch (e) { return 0; } }
 function fAddUsed(ms) { if (!(ms > 0)) return; try { localStorage.setItem(fDayKey(), String(Math.round(fUsed() + ms))); } catch (e) {} }
 const fNoLimit = () => typeof isTeacher === "function" && isTeacher();
-function fLimited() { return !fNoLimit() && fUsed() >= F_LIMIT; }
-function fLeftMin() { return Math.max(0, Math.ceil((F_LIMIT - fUsed()) / 60000)); }
-function fLimitMsg() { toast("Hôm nay bạn đã chơi Đấu súng 3D đủ 2 giờ. Hãy nghỉ ngơi, ngày mai chơi tiếp nhé!"); }
+const fLimitMs = () => F_LIMIT + (typeof tokExtraMs === "function" ? tokExtraMs() : 0);
+function fLimited() { return !fNoLimit() && fUsed() >= fLimitMs(); }
+function fLeftMin() { return Math.max(0, Math.ceil((fLimitMs() - fUsed()) / 60000)); }
+function fLimitMsg() { toast("Hôm nay bạn đã hết giờ chơi Đấu súng 3D. Mua thêm 30 phút bằng 30 token ở Cửa hàng, hoặc ngày mai chơi tiếp nhé!"); }
 function fFlushTime() { if (FM && FM.acc) { fAddUsed(FM.acc); FM.acc = 0; } }
 function fStartView(opts) {
-  if (!opts.spec && fLimited()) { fLimitMsg(); if (FR) fLeaveRoom(true); $("fRoom").hidden = true; $("gLobby").hidden = false; fLobbyUi(); return; }
+  if (!opts.spec && fLimited()) { fLimitMsg(); if (FR) fLeaveRoom(true); $("fRoom").hidden = true; $("funLobby").hidden = false; fLobbyUi(); return; }
   fStopView();
+  if (!opts.spec && typeof tokMatchStart === "function") { const mi = (opts.meta || []).find((m) => m.id === (opts.local ? bMe() : auth.id)); if (mi && mi.cos && mi.cos.ammo) tokMatchStart(); }
   FM = { ...opts, snaps: [], last: null, ev: 0, me: null, myRs: -1, joy: { x: 0, y: 0 }, keys: new Set(), lmag: FC.MAG, lres: FC.RES0, lcd: 0, lastSend: 0, raf: 0, over: false, deadAt: 0, specMode: "over", specIdx: 0, hpPrev: FC.HP, lastT: 0, hud: 0, mini: 0 };
   fShowStage(true); $("fOver").hidden = true; $("fDead").hidden = true;
   const w = $("fWrap"); w.classList.toggle("spec", !!opts.spec); $("fSpecBar").hidden = !opts.spec; $("fBoard").hidden = !opts.spec; $("fBoard").innerHTML = "";
@@ -9107,8 +9202,8 @@ function fFrame(t) {
     FM.acc = (FM.acc || 0) + dt * 1000;
     if (FM.acc > 5000) {
       const before = fUsed(); fFlushTime(); const used = fUsed();
-      for (const [m, txt] of [[10, "Còn 10 phút chơi của hôm nay"], [1, "Còn 1 phút chơi của hôm nay"]]) if (before < F_LIMIT - m * 60000 && used >= F_LIMIT - m * 60000) fToast(txt);
-      if (used >= F_LIMIT) { FM.limitHit = true; fToast("Đã đủ 2 giờ hôm nay: chơi nốt trận này, sau đó nghỉ nhé!"); } // không ngắt trận đang chơi
+      for (const [m, txt] of [[10, "Còn 10 phút chơi của hôm nay"], [1, "Còn 1 phút chơi của hôm nay"]]) if (before < fLimitMs() - m * 60000 && used >= fLimitMs() - m * 60000) fToast(txt);
+      if (used >= fLimitMs() && !FM.limitHit) { FM.limitHit = true; fToast("Đã hết giờ chơi hôm nay: chơi nốt trận này, sau đó nghỉ nhé!"); } // không ngắt trận đang chơi
     }
   }
   const P = fInterp(t), me = fMySlot(), S = FM.last;
@@ -9205,7 +9300,7 @@ function fShowEnd(s) {
   o.innerHTML = `<div class="f-end"><h2></h2>${FM.mode === "team" && r.sc ? `<div class="f-end-sc"><b style="color:${F_TEAMCOL[0]}">Đỏ ${r.sc[0]}</b> – <b style="color:${F_TEAMCOL[1]}">${r.sc[1]} Xanh</b></div>` : ""}<table class="f-tab"><thead><tr><th>#</th><th>Người chơi</th><th>Hạ</th><th>Bị hạ</th></tr></thead><tbody>${rows.map((x, k) => `<tr${x.i === me ? ' class="me"' : ""}><td>${k + 1}</td><td><i style="background:${fCol(x.m)}"></i>${esc(x.m.name || "?")}${x.m.bot ? " (máy)" : ""}</td><td><b>${x.k}</b></td><td>${x.d}</td></tr>`).join("")}</tbody></table><div class="row f-end-b"></div></div>`;
   o.querySelector("h2").textContent = title;
   const box = o.querySelector(".f-end-b"), mk = (t, pri, fn) => { const b = document.createElement("button"); b.className = "btn" + (pri ? " primary" : ""); b.textContent = t; b.onclick = fn; box.appendChild(b); };
-  if (!FM.spec && fLimited()) { const n = document.createElement("div"); n.className = "notice warn"; n.style.width = "100%"; n.textContent = "⏳ Hôm nay bạn đã chơi đủ 2 giờ nên không vào được trận tiếp theo. Ngày mai chơi tiếp nhé!"; box.appendChild(n); }
+  if (!FM.spec && fLimited()) { const n = document.createElement("div"); n.className = "notice warn"; n.style.width = "100%"; n.textContent = "⏳ Hôm nay bạn đã hết giờ chơi nên không vào được trận tiếp theo. Mua thêm 30 phút ở Cửa hàng (30 token) hoặc ngày mai chơi tiếp nhé!"; box.appendChild(n); }
   else if (FM.local) mk("Chơi lại", true, () => fPlayBots());
   else if (FR) mk(FR.host ? "Về phòng chờ, chơi tiếp" : "Về phòng chờ", true, () => fBackToRoom());
   mk("Về sảnh", false, () => fQuit(true));
@@ -9215,11 +9310,11 @@ function fQuit(force) {
   if (FM && !FM.over && !force) { askConfirm(FM.local ? "Thoát trận này?" : FR && FR.host ? "Bạn là chủ phòng. Thoát sẽ kết thúc trận của mọi người. Thoát?" : "Thoát khỏi trận?", "Thoát").then((ok) => { if (ok) fQuit(true); }); return; }
   fullExit(); fStopView(); $("fWrap").hidden = true;
   if (FR) fLeaveRoom(true);
-  $("gLobby").hidden = false; fLobbyUi();
+  $("funLobby").hidden = false; fLobbyUi();
 }
 function fPlayBots() {
   if (fLimited()) { fLimitMsg(); fLobbyUi(); return; }
-  const team = fSelMode === "team", n = team ? 8 : 6, slots = [{ id: bMe(), name: bMyName(), team: 0 }];
+  const team = fSelMode === "team", n = team ? 8 : 6, slots = [{ id: bMe(), name: bMyName(), team: 0, cos: fMyCos() }];
   for (let i = 1; i < n; i++) slots.push({ id: "bot" + i, name: F_BOTNAMES[i - 1], bot: true, team: team ? (i < 4 ? 0 : 1) : i });
   const seed = (Math.random() * 1e9) | 0, sim = fNewSim(slots, fSelMode, seed);
   fStartView({ host: true, local: true, sim, seed, meta: fMeta(sim), mode: fSelMode });
@@ -9303,11 +9398,11 @@ function fPlayBots() {
 function fSpecLabel() { if (!FM) return; const n = (FM.meta || []).length; const i = ((FM.specIdx % n) + n) % n; $("fSpecWho").textContent = FM.specMode === "follow" ? "Đang theo: " + fNm(i) : "Toàn cảnh"; }
 document.querySelectorAll("#fModes .rcard").forEach((b) => b.addEventListener("click", () => { fSelMode = b.dataset.mode; fLobbyUi(); }));
 function fLobbyUi() {
-  const on = selGame === "fps"; $("fLobby").hidden = !on; if (!on) return;
+  $("fLobby").hidden = false;
   const online = bOnline();
   ["fRandom", "fCreate", "fJoinBtn", "fCode"].forEach((id) => { $(id).disabled = !online; });
   $("fOnlineNote").hidden = online;
-  const tn = $("fTimeNote"); if (tn) { const lim = fLimited(), left = fLeftMin(); tn.hidden = fNoLimit(); tn.className = "notice section-gap" + (lim ? " warn" : ""); tn.textContent = lim ? "⏳ Hôm nay bạn đã chơi đủ 2 giờ. Ngày mai quay lại chơi tiếp nhé!" : `⏳ Mỗi ngày chơi tối đa 2 giờ · hôm nay còn ${left >= 60 ? Math.floor(left / 60) + " giờ" + (left % 60 ? " " + (left % 60) + " phút" : "") : left + " phút"}.`; ["fBots", "fRandom", "fCreate", "fJoinBtn"].forEach((id) => { if (lim) $(id).disabled = true; }); if (!lim) $("fBots").disabled = false; }
+  const tn = $("fTimeNote"); if (tn) { const lim = fLimited(), left = fLeftMin(); tn.hidden = fNoLimit(); tn.className = "notice section-gap" + (lim ? " warn" : ""); tn.textContent = lim ? "⏳ Hôm nay bạn đã hết giờ chơi. Mua thêm 30 phút ở Cửa hàng bên dưới (30 token) hoặc ngày mai quay lại nhé!" : `⏳ Mỗi ngày chơi tối đa 2 giờ${typeof tokExtraMs === "function" && tokExtraMs() ? " (+" + Math.round(tokExtraMs() / 60000) + " phút đã mua)" : ""} · hôm nay còn ${left >= 60 ? Math.floor(left / 60) + " giờ" + (left % 60 ? " " + (left % 60) + " phút" : "") : left + " phút"}.`; ["fBots", "fRandom", "fCreate", "fJoinBtn"].forEach((id) => { if (lim) $(id).disabled = true; }); if (!lim) $("fBots").disabled = false; }
   document.querySelectorAll("#fModes .rcard").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === fSelMode)));
 }
 $("fBots").addEventListener("click", fPlayBots);
@@ -9319,7 +9414,7 @@ async function fCreateRoom(isPublic) {
   let code = "";
   for (let k = 0; k < 6; k++) { code = String(10000 + Math.floor(Math.random() * 90000)); const d = await withTimeout(db.doc("bomb/" + code).get(), 8000).catch(() => null); if (!d || !d.exists || ["closed", "end"].includes((d.data() || {}).status) && Date.now() - ((d.data() || {}).hb || 0) > 3600e3) break; }
   const spec = isTeacher();
-  const room = { game: "fps", code, host: auth.id, hostName: bMyName(), mode: fSelMode, public: !!isPublic, status: "lobby", spec, slots: spec ? [] : [{ id: auth.id, name: bMyName(), team: 0, bot: false }], createdAt: Date.now(), hb: Date.now(), v: 1 };
+  const room = { game: "fps", code, host: auth.id, hostName: bMyName(), mode: fSelMode, public: !!isPublic, status: "lobby", spec, slots: spec ? [] : [{ id: auth.id, name: bMyName(), team: 0, bot: false, ...(fMyCos() ? { cos: fMyCos() } : {}) }], createdAt: Date.now(), hb: Date.now(), v: 1 };
   try { await db.doc("bomb/" + code).set(room); } catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền tạo phòng." : "Không tạo được phòng, kiểm tra mạng"); return; }
   fEnterRoom(code, room, true);
 }
@@ -9342,19 +9437,19 @@ async function fJoin(code) {
   if (!bOnline()) { toast("Hãy đăng nhập để vào phòng"); return; }
   if (fLimited()) { fLimitMsg(); fLobbyUi(); return; }
   let d; try { const s = await withTimeout(db.doc("bomb/" + code).get(), 10000); if (!s.exists) throw { code: "nf" }; d = s.data(); } catch (e) { toast(e?.code === "nf" ? "Không tìm thấy phòng " + code : "Chưa kết nối được phòng"); return; }
-  if (d.game !== "fps") { gOpenPanel("bomb"); return bJoin(code); }
+  if (d.game !== "fps") { location.hash = "game"; show("game"); gOpenPanel("bomb"); return bJoin(code); }
   if (d.host === auth.id) { fEnterRoom(code, d, true); return; }
   if (roomKicked(d, auth.id)) { toast("Chủ phòng đã mời bạn ra khỏi phòng này nên bạn không vào lại được"); return; }
   if (d.status !== "lobby") { toast(d.status === "play" ? "Phòng đang trong trận, chờ ván sau nhé" : "Phòng đã đóng"); return; }
   if ((d.slots || []).filter((s) => !s.bot).length >= FC.MAX) { toast("Phòng đã đủ 8 người"); return; }
-  try { await db.doc("bombp/" + bPid(code, auth.id)).set({ code, uid: auth.id, name: bMyName(), ...bMyInfo(), at: Date.now() }); }
+  try { await db.doc("bombp/" + bPid(code, auth.id)).set({ code, uid: auth.id, name: bMyName(), ...bMyInfo(), ...(fMyCos() ? { cos: fMyCos() } : {}), at: Date.now() }); }
   catch (e) { toast(permErr(e) ? "Tài khoản của bạn chỉ có quyền xem nên chưa vào được phòng." : "Không vào được phòng"); return; }
   fEnterRoom(code, d, false);
 }
 function fEnterRoom(code, room, host) {
   fLeaveRoom(true); if (typeof bLeaveRoom === "function" && BR) bLeaveRoom(true);
   FR = { code, room, host, unsubs: [], peers: new Map(), members: new Map(), sigSeen: new Set(), relayIn: new Map(), hbTimer: null, joinT: Date.now() };
-  $("gLobby").hidden = true; $("fRoom").hidden = false; $("fWrap").hidden = true;
+  $("funLobby").hidden = true; $("fRoom").hidden = false; $("fWrap").hidden = true;
   FR.unsubs.push(db.doc("bomb/" + code).onSnapshot((s) => { if (!FR || FR.code !== code) return; if (!s.exists) { fRoomGone("Phòng đã bị xoá"); return; } FR.room = s.data(); fOnRoom(); }, () => {}));
   if (host) {
     FR.unsubs.push(db.collection("bombp").where("code", "==", code).onSnapshot((snap) => { if (FR) fHostMembers(snap.docs.map((d) => ({ id: d.id, ...d.data() }))); }, () => {}));
@@ -9372,9 +9467,9 @@ function fLeaveRoom(silent) {
   if (fr.host) { db.doc("bomb/" + fr.code).update({ status: "closed", hb: Date.now() }).catch(() => {}); writeMany([...fr.members.keys()].flatMap((uid) => [{ path: "bombp/" + bPid(fr.code, uid), op: "delete" }, { path: "bombsig/" + bPid(fr.code, uid), op: "delete" }])).catch(() => {}); }
   else db.doc("bombp/" + bPid(fr.code, auth.id)).delete().catch(() => {});
   $("fRoom").hidden = true;
-  if (!silent) { $("gLobby").hidden = false; fLobbyUi(); }
+  if (!silent) { $("funLobby").hidden = false; fLobbyUi(); }
 }
-function fRoomGone(msg) { const playing = FM && !FM.local; fLeaveRoom(true); if (playing) { fullExit(); fStopView(); $("fWrap").hidden = true; } $("gLobby").hidden = false; fLobbyUi(); toast(msg); }
+function fRoomGone(msg) { const playing = FM && !FM.local; fLeaveRoom(true); if (playing) { fullExit(); fStopView(); $("fWrap").hidden = true; } $("funLobby").hidden = false; fLobbyUi(); toast(msg); }
 function fKick(uid) {
   if (!FR || !FR.host) return;
   const code = FR.code, room = FR.room, kicked = [...new Set([...(room.kicked || []), uid])].slice(-50), slots = (room.slots || []).filter((s) => s.id !== uid);
@@ -9401,7 +9496,7 @@ function fHostMembers(list) {
       if (slots.some((s) => s.id === m.uid)) continue;
       if (slots.length >= FC.MAX) { const bi = slots.map((s) => s.bot).lastIndexOf(true); if (bi < 0) continue; slots.splice(bi, 1); }
       const t0 = slots.filter((s) => s.team === 0).length, t1 = slots.filter((s) => s.team === 1).length;
-      slots.push({ id: m.uid, name: String(m.name || "Người chơi").slice(0, 24), who: roomWho(m).slice(0, 90), team: room.mode === "team" ? (t0 <= t1 ? 0 : 1) : slots.length, bot: false });
+      slots.push({ id: m.uid, name: String(m.name || "Người chơi").slice(0, 24), who: roomWho(m).slice(0, 90), team: room.mode === "team" ? (t0 <= t1 ? 0 : 1) : slots.length, bot: false, ...(fCosClean(m.cos) ? { cos: fCosClean(m.cos) } : {}) });
       changed = true; sfx("ok");
     }
   }
@@ -9468,7 +9563,7 @@ async function fHostStart() {
 }
 function fBackToRoom() {
   fStopView(); $("fWrap").hidden = true; fullExit();
-  if (!FR) { $("gLobby").hidden = false; return; }
+  if (!FR) { $("funLobby").hidden = false; return; }
   if (FR.host) db.doc("bomb/" + FR.code).update({ status: "lobby", s: null, hb: Date.now() }).catch(() => {});
   $("fRoom").hidden = false; fRoomUi();
 }
@@ -9571,6 +9666,7 @@ function fThumb(c) {
 }
 try { thumb($("thumbFps"), "fps"); } catch (e) {}
 
+try { thumb($("thumbFps"), "fps"); } catch (e) {}
 function bThumb(c) {
   c.save(); c.scale(1.6, 1.6); const C = BB.CELL;
   for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) { c.fillStyle = (x + y) % 2 ? "#9edc7a" : "#b2e68f"; c.fillRect(x * C, y * C, C, C); }
@@ -9679,9 +9775,10 @@ async function rCreate(isPublic) {
       const d = await withTimeout(db.doc("racer/" + code).get(), 8000).catch(() => null);
       if (!d || !d.exists || ((d.data() || {}).status === "closed" && Date.now() - ((d.data() || {}).hb || 0) > 3600e3)) break;
     }
+    const tokQ = await tokRoomQids(pool, 150, "Mở phòng chơi"); if (!tokQ) return;
     const now = Date.now();
     const room = { code, game: selGame, host: auth.id, hostName: bMyName(), spec: isTeacher(), public: !!isPublic, status: "lobby", round: selRound, subject: curSubject, topic: $("gTopic").value || "",
-      qids: shuffle(pool).slice(0, 150).map((q) => q.id), run: 0, startAt: 0, n: 1, teams: {}, createdAt: now, hb: now };
+      qids: tokQ, run: 0, startAt: 0, n: 1, teams: {}, createdAt: now, hb: now };
     try { await db.doc("racer/" + code).set(room); } catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền tạo phòng." : "Không tạo được phòng, kiểm tra mạng"); return; }
     await rEnter(code, room, true);
   } finally { $("rCreate").disabled = false; rOnlineUi(); }
@@ -9707,7 +9804,7 @@ async function rJoin(code, quiet) {
   try { const s = await withTimeout(db.doc("racer/" + code).get(), 10000); if (!s.exists) throw { code: "nf" }; d = s.data(); }
   catch (e) {
     // mã phòng của Đấu bom nước / Đấu súng 3D nhập nhầm ô: chuyển sang đúng trò
-    if (e?.code === "nf") { try { const b = await withTimeout(db.doc("bomb/" + code).get(), 8000); if (b.exists) { const g = (b.data() || {}).game === "fps" ? "fps" : "bomb"; gOpenPanel(g); return g === "fps" ? fJoin(code) : bJoin(code); } } catch (er) {} }
+    if (e?.code === "nf") { try { const b = await withTimeout(db.doc("bomb/" + code).get(), 8000); if (b.exists) { const g = (b.data() || {}).game === "fps" ? "fps" : "bomb"; if (g === "fps") { location.hash = "fun"; show("fun"); } else gOpenPanel(g); return g === "fps" ? fJoin(code) : bJoin(code); } } catch (er) {} }
     if (!quiet) toast(e?.code === "nf" ? "Không tìm thấy phòng " + code : "Chưa kết nối được phòng"); return false;
   }
   if (rGame(d) !== selGame && GAME_KEYS.includes(rGame(d))) gOpenPanel(rGame(d));
@@ -10433,8 +10530,9 @@ async function liveCreate() {
       const d = await withTimeout(db.doc("live/" + code).get(), 8000).catch(() => null);
       if (!d || !d.exists || (d.data() || {}).status === "closed" && Date.now() - ((d.data() || {}).createdAt || 0) > 864e5) break;
     }
+    const tokQ = await tokRoomQids(pool, 300, "Mở phòng thi đấu trực tiếp"); if (!tokQ) return;
     const doc = { code, host: auth.id, hostName: auth.name || "", subject: curSubject, game: selGame, round: $("liveRound").value, topic: $("gTopic").value || "",
-      qids: shuffle(pool).slice(0, 300).map((q) => q.id), dur: +$("liveDur").value * 60000, status: "lobby", startAt: 0, endAt: 0, createdAt: Date.now(), rank: {}, top: [], n: 0, v: 1 };
+      qids: tokQ, dur: +$("liveDur").value * 60000, status: "lobby", startAt: 0, endAt: 0, createdAt: Date.now(), rank: {}, top: [], n: 0, v: 1 };
     await db.doc("live/" + code).set(doc);
     try { localStorage.setItem("gquiz-live-host:" + auth.id, code); } catch (e) {}
     liveHostOpen(code, doc);
@@ -11096,8 +11194,8 @@ function roomPending() {
   let v = null; try { v = localStorage.getItem("gquiz-room-join"); localStorage.removeItem("gquiz-room-join"); } catch (e) {}
   const m = v && v.match(/^(bom|dua|sung):(\d{5})$/); if (!m) return;
   if (!bOnline()) { toast("Hãy đăng nhập để vào phòng"); return; }
-  location.hash = "game"; show("game");
-  const card = document.querySelector(`.gcard[data-game="${ROOM_KIND[m[1]]}"]`); if (card && selGame !== ROOM_KIND[m[1]]) card.click();
+  if (m[1] === "sung") { location.hash = "fun"; show("fun"); } else { location.hash = "game"; show("game");
+  const card = document.querySelector(`.gcard[data-game="${ROOM_KIND[m[1]]}"]`); if (card && selGame !== ROOM_KIND[m[1]]) card.click(); }
   const join = () => m[1] === "bom" ? bJoin(m[2]) : m[1] === "sung" ? fJoin(m[2]) : rJoin(m[2]);
   const inRoom = () => m[1] === "bom" ? !!(BR && BR.code === m[2]) : m[1] === "sung" ? !!(FR && FR.code === m[2]) : !!(RR && RR.code === m[2]);
   // mạng chậm lúc vừa mở trang: thử lại một lần nếu chưa vào được
@@ -11970,7 +12068,7 @@ function exOpenForm(e) {
   const classes = [...new Set(profilesAll.concat(accountsAll || []).map((p) => p.cls).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
   $("exClsList").innerHTML = classes.map((c) => `<option value="${esc(c)}">`).join("");
   exClsKnown = classes.filter((c, i) => classes.findIndex((x) => exClsKey(x) === exClsKey(c)) === i); exClsRender();
-  fillSelect($("exFTopic"), topicsFor("", vis()), "Mọi chủ đề"); fillSelect($("exFGrade"), grades(), "Mọi lớp", (g) => "Lớp " + g);
+  $("exFSrc").value = ""; fillSelect($("exFTopic"), topicsFor("", vis()), "Mọi chủ đề"); fillSelect($("exFGrade"), grades(), "Mọi lớp", (g) => "Lớp " + g);
   $("exFormErr").textContent = "";
   if (e && attempts.some((a) => a.examId === e.id)) $("exFormErr").textContent = "Đề đã có học sinh làm. Đổi câu hỏi hoặc cách tính điểm sẽ làm thay đổi điểm các bài đã nộp.";
   exShowPane("form"); exRenderPick();
@@ -11979,13 +12077,15 @@ $("exNew").addEventListener("click", () => exOpenForm(null));
 $("exFormBack").addEventListener("click", () => { exShowPane("list"); exRenderList(); });
 function exPool() {
   const t = $("exFTopic").value, g = $("exFGrade").value, ty = $("exFType").value, lv = $("exFLevel").value;
-  return vis().filter((q) => (!t || (q.topic || "Chung") === t) && (!g || q.grade === g) && (!ty || qType(q) === ty) && (!lv || q.level === lv));
+  return (($("exFSrc") || {}).value === "common" ? visCommon() : vis()).filter((q) => (!t || (q.topic || "Chung") === t) && (!g || q.grade === g) && (!ty || qType(q) === ty) && (!lv || q.level === lv));
 }
 function exPickSummary() {
   const qs = exPicked.map((id) => bank.find((q) => q.id === id)).filter(Boolean);
   const cnt = { mc: 0, tf: 0, short: 0, essay: 0 }; qs.forEach((q) => cnt[qType(q)]++);
   const sc = $("exScoring").value, raw = qs.reduce((s, q) => s + exWeight({ scoring: sc }, q), 0);
   $("exPickSum").textContent = qs.length ? `· Đã chọn ${qs.length} câu (${cnt.mc} TN, ${cnt.tf} Đ/S, ${cnt.short} TLN${cnt.essay ? ", " + cnt.essay + " tự luận" : ""})` + (sc !== "equal" ? ` · tổng ${exNum(raw)} điểm thô, quy về thang 10` : "") : "· Chưa chọn câu nào";
+  const old = exEditId ? exams.find((x) => x.id === exEditId) : null, paid = new Set((old && old.paidQ) || []), cq = qs.filter((q) => tokChargeable(q) && !paid.has(q.id));
+  if (cq.length && isTeacher()) $("exPickSum").textContent += ` · ${cq.length} câu của GV khác trên ngân hàng chung: ${cq.reduce((s, q) => s + tokCostOf(q), 0)} token khi lưu`;
 }
 function exRenderPick() {
   const box = $("exPick"), pool = exPool(), sel = new Set(exPicked);
@@ -11996,7 +12096,7 @@ function exRenderPick() {
     l.innerHTML = `<input type="checkbox"><span class="ct"></span><span class="ex-meta"><span class="chip grey"></span>${q.level ? `<span class="chip ${q.level === "Dễ" ? "lv-de" : q.level === "Khó" ? "lv-kho" : "lv-tb"}"></span>` : ""}</span>`;
     const cb = l.querySelector("input"); cb.checked = sel.has(q.id);
     rich(l.querySelector(".ct"), q.q || "(câu hỏi bằng hình)");
-    l.querySelector(".chip.grey").textContent = EX_TYPE_NAME[qType(q)] + (q.topic ? " · " + q.topic : "");
+    l.querySelector(".chip.grey").textContent = EX_TYPE_NAME[qType(q)] + (q.topic ? " · " + q.topic : "") + (tokChargeable(q) ? ` · 🪙 ${tokCostOf(q)} token · ${q.byName || "GV khác"}` : "");
     if (q.level) l.querySelectorAll(".chip")[1].textContent = q.level;
     cb.addEventListener("change", () => { if (cb.checked) { if (!exPicked.includes(q.id)) exPicked.push(q.id); } else exPicked = exPicked.filter((x) => x !== q.id); exPickSummary(); });
     box.appendChild(l);
@@ -12004,6 +12104,7 @@ function exRenderPick() {
   exPickSummary();
 }
 ["exFTopic", "exFGrade", "exFType", "exFLevel"].forEach((id) => $(id).addEventListener("change", exRenderPick));
+$("exFSrc").addEventListener("change", () => { fillSelect($("exFTopic"), topicsFor("", $("exFSrc").value === "common" ? visCommon() : vis()), "Mọi chủ đề"); exRenderPick(); });
 $("exScoring").addEventListener("change", exPickSummary);
 $("exPickAll").addEventListener("click", () => { for (const q of exPool()) if (!exPicked.includes(q.id)) exPicked.push(q.id); exRenderPick(); });
 $("exPickNone").addEventListener("click", () => { exPicked = []; exRenderPick(); });
@@ -12020,6 +12121,7 @@ async function exSave(open) {
   if (!(dur >= 1 && dur <= 240)) return err("Thời gian làm bài từ 1 đến 240 phút.");
   const qs = exPicked.map((id) => bank.find((q) => q.id === id)).filter(Boolean);
   if (!qs.length) return err("Chọn ít nhất 1 câu hỏi.");
+  const tokOld = exEditId ? exams.find((x) => x.id === exEditId) : null, tokNew = qs.filter((q) => tokChargeable(q) && !((tokOld && tokOld.paidQ) || []).includes(q.id));
   const openAt = exFromLocal($("exOpenAt").value), closeAt = exFromLocal($("exCloseAt").value);
   if (openAt && closeAt && closeAt <= openAt) return err("Giờ đóng đề phải sau giờ mở đề.");
   const rank = { mc: 0, tf: 1, short: 2, essay: 3 };
@@ -12028,6 +12130,8 @@ async function exSave(open) {
   exClsAddText(); const clsList = exClsSel.slice(), proc = { proctor: $("exProctor").checked, proctorMax: $("exProctor").checked ? +$("exProctorMax").value || 0 : 0, proctorFull: $("exProctor").checked && $("exProctorFull").checked };
   const doc = { title, kind: $("exKind").value, subject: old?.subject || curSubject, cls: clsList.join(", "), classes: clsList, ...proc, school: old && old.school ? old.school : teacherKey(), schoolName: old && old.school ? old.schoolName || "" : mySchoolName(), duration: dur, maxAttempts: +$("exMax").value || 0, openAt, closeAt, scoring: $("exScoring").value, review: $("exReview").value, essayMode: $("exEssay").value === "auto" ? "auto" : "teacher", shuffle: $("exShuffle").checked, showRank: $("exShowRank").checked, qids, open: !!open, by: auth.id, byName: auth.name, createdAt: old?.createdAt || Date.now(), updatedAt: Date.now() };
   const b1 = $("exSaveDraft"), b2 = $("exSaveOpen"); b1.disabled = b2.disabled = true;
+  if (tokNew.length && !(await tokPayQs(tokNew, "Đưa câu hỏi vào đề kiểm tra"))) { b1.disabled = b2.disabled = false; return err("Chưa lưu: cần đủ token cho câu hỏi của giáo viên khác, hoặc bỏ bớt các câu đó."); }
+  doc.paidQ = [...new Set([...((tokOld && tokOld.paidQ) || []), ...tokNew.map((q) => q.id)])];
   try {
     if (exEditId) await db.doc("exams/" + exEditId).set(doc); else await db.collection("exams").add(doc);
     toast(open ? "Đã lưu và mở đề cho học sinh" : "Đã lưu nháp"); exShowPane("list"); exRenderList();
@@ -12248,6 +12352,7 @@ async function exSubmit(auto, reason) {
   if (!c.att.preview) { const i = attempts.findIndex((x) => x.id === c.att.id); if (i >= 0) attempts[i] = { ...attempts[i], ...fin }; else attempts.push({ ...c.att, ...fin }); exBadge(); }
   try { localStorage.removeItem("gquiz-exam-" + c.att.id); } catch (er) {}
   if (auto && reason !== "away") toast("Hết giờ, bài đã được nộp tự động");
+  if (!c.att.preview) tokEarn(10 + (g.score >= 8 ? 5 : 0), "Nộp bài kiểm tra" + (g.score >= 8 ? " (điểm cao)" : ""));
   exShowResult(c.e, { ...c.att, ...fin });
 }
 
@@ -12627,11 +12732,402 @@ $("srcSel").addEventListener("change", (e) => {
   playCommon = e.target.value === "*chung"; try { localStorage.setItem("gquiz-play-common", playCommon ? "1" : "0"); } catch (er) {}
   if (playCommon) { refreshAll(); renderSrc(); renderRank(); updateLobby(); } else setSrc(e.target.value); toast("Đang dùng câu hỏi của " + e.target.selectedOptions[0].textContent.replace(/^Câu hỏi: /, "")); });
 
+/* ================= TOKEN: ví miễn phí mỗi ngày + tự kiếm thêm + nạp, tiêu token và chia 80/20 =================
+   wallets/{uid}   { free (miễn phí, đặt lại lúc 0h giờ Việt Nam), bonus (tự kiếm thêm, giữ lại), paid (nạp, giữ lại), day, earnDay, earnToday,
+                     items[], equip{skin,gun,knife}, ammo, useAmmo, xday, xmin, log[] }
+   tokentx/{id}    phần chia cho người đăng câu hỏi (80%) và quản trị ("__admin", 20%); người nhận tự cộng vào ví khi mở ứng dụng
+   topups/{id}     yêu cầu nạp bằng chuyển khoản, quản trị duyệt
+   tcodes/{CODE}   mã nạp do quản trị tạo, dùng một lần
+   Thứ tự tiêu: miễn phí → tự kiếm thêm → nạp. */
+const TOK_FREE_T = 200, TOK_FREE_S = 100, TOK_EARN_CAP = 100, TOK_VND = 10000, TOK_PER = 200, TOK_SHARE = 0.8, TOK_ROOM_MAX = 30;
+const TOK_TIME_MAX = 2;   // mỗi ngày mua thêm giờ tối đa 2 lần (2 × 30 phút)
+const TOK_PACKS = [10000, 20000, 50000, 100000, 200000];
+const tokR1 = (x) => Math.round((+x || 0) * 10) / 10;
+const tokFmt = (x) => tokR1(x).toLocaleString("vi-VN");
+const TK = { uid: null, w: null, unsub: null, txUnsub: null, admUnsub: null, ready: null, readyRes: null, claiming: false, again: false, done: new Set(), admBusy: false, admAgain: false, adm: null, bank: null, mine: [], pend: [], codes: [] };
+TK.ready = new Promise((r) => { TK.readyRes = r; });
+function tokToday() { const d = new Date(Date.now() + 7 * 3600e3); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); }
+const tokOn = () => !!(db && auth && auth.id && auth.role !== "guest" && auth.kind !== "offline" && !localMode);
+const tokAdmin = () => { try { return amAdmin(); } catch (e) { return false; } };
+const tokQuota = () => (isTeacher() ? TOK_FREE_T : TOK_FREE_S);
+function tokNorm(w) {
+  const t = tokToday(); w = { free: 0, bonus: 0, paid: 0, ...(w || {}) };
+  if (w.day !== t) { w.day = t; w.free = tokQuota(); }
+  return w;
+}
+const tokBal = (w) => tokR1((+w.free || 0) + (+w.bonus || 0) + (+w.paid || 0));
+const tokLog = (w, d, why) => [{ t: Date.now(), d: tokR1(d), why: String(why || "").slice(0, 80) }, ...((w && w.log) || [])].slice(0, 40);
+function tokPath() { return "wallets/" + auth.id; }
+async function tokWrite(patch, extraOps) {
+  const ops = [{ path: tokPath(), op: "update", data: { ...patch, at: Date.now() } }, ...(extraOps || [])];
+  await writeMany(ops);
+  TK.w = { ...TK.w, ...patch }; tokUi();
+}
+
+/* ---- khởi động sau đăng nhập ---- */
+async function tokInit() {
+  tokUi();
+  if (!tokOn()) return;
+  if (TK.uid === auth.id && TK.unsub) return;
+  tokStop(); TK.uid = auth.id;
+  const ref = db.doc(tokPath());
+  let first = true;
+  TK.unsub = ref.onSnapshot((s) => {
+    if (TK.uid !== auth.id) return;
+    if (!s.exists) {
+      if (!first) return; first = false;
+      const t = tokToday(), w = { uid: auth.id, name: auth.name || "", role: isTeacher() ? "teacher" : "student", day: t, free: tokQuota(), bonus: 0, paid: 0, earnDay: t, earnToday: 0, items: [], equip: {}, ammo: 0, useAmmo: false, xday: 0, xmin: 0, log: [], createdAt: Date.now(), at: Date.now() };
+      TK.w = w; tokUi(); TK.readyRes();
+      ref.set(w).catch(() => {});
+      return;
+    }
+    first = false;
+    TK.w = s.data() || {};
+    if (TK.w.day !== tokToday()) { const n = tokNorm(TK.w); TK.w = n; ref.update({ day: n.day, free: n.free, at: Date.now() }).catch(() => {}); }
+    tokUi(); TK.readyRes();
+  }, () => { TK.readyRes(); });
+  // phần token được chia khi giáo viên khác dùng câu hỏi của mình: tự cộng vào ô "tự kiếm thêm"
+  TK.txUnsub = db.collection("tokentx").where("to", "==", auth.id).onSnapshot((snap) => { tokClaim(snap.docs.map((d) => ({ id: d.id, ...d.data() }))); }, () => {});
+  setTimeout(tokAdminWatch, 1500);
+  db.doc("meta/bank").onSnapshot((s) => { TK.bank = s.exists ? s.data() : null; if (!$("tokModal").hidden) tokModalRender(); }, () => {});
+}
+function tokStop() {
+  [TK.unsub, TK.txUnsub, TK.admUnsub, TK.mineUnsub, TK.pendUnsub, TK.codeUnsub].forEach((u) => { try { u && u(); } catch (e) {} });
+  TK.unsub = TK.txUnsub = TK.admUnsub = TK.mineUnsub = TK.pendUnsub = TK.codeUnsub = null; TK.w = null; TK.uid = null;
+}
+// quản trị: 20% của mọi lần tiêu tự động cộng vào ví quản trị (wallets/__admin)
+function tokAdminWatch() {
+  if (!tokOn() || !tokAdmin() || TK.admUnsub) return;
+  TK.admUnsub = db.collection("tokentx").where("to", "==", "__admin").onSnapshot((snap) => tokAdminClaim(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {});
+}
+async function tokAdminClaim(all) {
+  if (TK.admBusy) { TK.admAgain = all; return; }
+  TK.admBusy = true;
+  try {
+    const list = all.filter((x) => !x.claimed && +x.amount > 0 && !TK.done.has(x.id));
+    try { const a = await db.doc("wallets/__admin").get(); TK.adm = a.exists ? a.data() : { bonus: 0 }; } catch (e) { TK.adm = TK.adm || { bonus: 0 }; }
+    if (list.length) {
+      const sum = tokR1(list.reduce((s, x) => s + (+x.amount || 0), 0)), now = Date.now();
+      const next = { uid: "__admin", name: "Quản trị", bonus: tokR1((+TK.adm.bonus || 0) + sum), total: tokR1((+TK.adm.total || 0) + sum), at: now, log: tokLog(TK.adm, sum, `Nhận 20% từ ${list.length} lần dùng câu hỏi`) };
+      const use = list.slice(0, 300); if (use.length < list.length) { const s2 = tokR1(use.reduce((s, x) => s + (+x.amount || 0), 0)); next.bonus = tokR1((+TK.adm.bonus || 0) + s2); next.total = tokR1((+TK.adm.total || 0) + s2); }
+      try { await writeMany([...use.map((x) => ({ path: "tokentx/" + x.id, op: "update", data: { claimed: true, claimedAt: now } })), { path: "wallets/__admin", op: "set", data: { ...TK.adm, ...next } }]); use.forEach((x) => TK.done.add(x.id)); TK.adm = { ...TK.adm, ...next }; } catch (e) {}
+    }
+    tokUi(); if (!$("tokModal").hidden) tokModalRender();
+  } finally {
+    TK.admBusy = false;
+    if (TK.admAgain) { const l = TK.admAgain; TK.admAgain = false; tokAdminClaim(l); }
+  }
+}
+async function tokClaim(list) {
+  list = list.filter((x) => !x.claimed && +x.amount > 0 && !TK.done.has(x.id));
+  if (!list.length) return;
+  if (TK.claiming) { TK.again = list; return; }
+  TK.claiming = true;
+  try {
+    await TK.ready;
+    let got = 0;
+    for (const x of list.slice(0, 60)) {
+      if (TK.done.has(x.id)) continue;
+      const w = tokNorm(TK.w), amt = tokR1(x.amount);
+      try {
+        await tokWrite({ day: w.day, free: w.free, bonus: tokR1((+w.bonus || 0) + amt), lastTx: x.id, earned: tokR1((+w.earned || 0) + amt), log: tokLog(w, amt, `${x.fromName || "Giáo viên"} dùng ${x.n || ""} token câu hỏi của bạn (80%)`) },
+          [{ path: "tokentx/" + x.id, op: "update", data: { claimed: true, claimedAt: Date.now() } }]);
+        TK.done.add(x.id); got = tokR1(got + amt);
+      } catch (e) { break; }
+    }
+    if (got > 0) toast(`+${tokFmt(got)} token: giáo viên khác đã dùng câu hỏi bạn đăng lên ngân hàng chung`);
+  } finally {
+    TK.claiming = false;
+    if (TK.again) { const l = TK.again; TK.again = false; tokClaim(l); }
+  }
+}
+
+/* ---- tiêu token ---- */
+function tokNeed(n, why) {
+  const bal = TK.w ? tokBal(tokNorm(TK.w)) : 0;
+  askConfirm(`Không đủ token để ${why}: cần ${tokFmt(n)} token, bạn còn ${tokFmt(bal)} token. Token miễn phí sẽ được cấp lại sau 0 giờ. Mở ví để nạp thêm?`, "Mở ví token", "Để sau").then((ok) => { if (ok) tokOpen("topup"); });
+}
+/* trừ n token theo thứ tự miễn phí → tự kiếm thêm → nạp; shares = Map(uid → {n, name}) để chia 80% cho người đăng, 20% cho quản trị */
+async function tokSpend(n, why, shares, extra) {
+  n = tokR1(n);
+  if (!(n > 0)) return true;
+  if (!tokOn()) return true;
+  if (tokAdmin()) { if (extra) await tokWrite({ ...extra }); return true; }
+  await Promise.race([TK.ready, new Promise((r) => setTimeout(r, 6000))]);
+  if (!TK.w) { toast("Chưa tải được ví token, kiểm tra mạng rồi thử lại"); return false; }
+  const w = tokNorm(TK.w);
+  if (tokBal(w) < n) { tokNeed(n, why); return false; }
+  let left = n; const take = (k) => { const t = Math.min(+w[k] || 0, left); w[k] = tokR1((+w[k] || 0) - t); left = tokR1(left - t); };
+  take("free"); take("bonus"); take("paid");
+  const sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ops = [];
+  if (shares && shares.size) {
+    let given = 0, i = 0;
+    for (const [uid, sh] of shares) {
+      const amt = tokR1(sh.n * TOK_SHARE); given = tokR1(given + amt);
+      if (amt > 0) ops.push({ path: `tokentx/${sid}_${i++}`, op: "set", data: { sid, to: uid, toName: sh.name || "", from: auth.id, fromName: auth.name || "", n: sh.n, amount: amt, why: String(why).slice(0, 80), claimed: false, at: Date.now() } });
+    }
+    const adm = tokR1(n - given);
+    if (adm > 0) ops.push({ path: `tokentx/${sid}_m`, op: "set", data: { sid, to: "__admin", from: auth.id, fromName: auth.name || "", n, amount: adm, why: String(why).slice(0, 80), claimed: false, at: Date.now() } });
+  }
+  try {
+    await tokWrite({ day: w.day, free: w.free, bonus: w.bonus, paid: w.paid, lastSpend: sid, lastSpendAmt: n, spent: tokR1((+w.spent || 0) + n), log: tokLog(w, -n, why), ...(extra || {}) }, ops);
+  } catch (e) { toast(permErr(e) ? "Tài khoản này chưa được phép dùng token" : "Không trừ được token, kiểm tra mạng rồi thử lại"); return false; }
+  return true;
+}
+/* ---- giáo viên dùng câu hỏi của giáo viên khác trên ngân hàng chung ---- */
+const tokChargeable = (q) => !!(q && q.common && q.by && q.by !== auth.id);
+const tokCostOf = (q) => (qType(q) === "essay" ? 2 : 1);
+function tokSharesOf(list) {
+  const m = new Map();
+  for (const q of list) { const s = m.get(q.by) || { n: 0, name: q.byName || "" }; s.n += tokCostOf(q); m.set(q.by, s); }
+  return m;
+}
+async function tokPayQs(qs, why) {
+  if (!isTeacher() || !tokOn()) return true;
+  const list = (qs || []).filter(tokChargeable);
+  if (!list.length) return true;
+  const n = list.reduce((s, q) => s + tokCostOf(q), 0);
+  if (tokAdmin()) return true;
+  await Promise.race([TK.ready, new Promise((r) => setTimeout(r, 6000))]);
+  const bal = TK.w ? tokBal(tokNorm(TK.w)) : 0;
+  if (bal < n) { tokNeed(n, why); return false; }
+  const ess = list.filter((q) => qType(q) === "essay").length;
+  const ok = await askConfirm(`${why}: có ${list.length} câu hỏi của giáo viên khác trên ngân hàng chung${ess ? ` (${ess} câu tự luận)` : ""}, cần ${tokFmt(n)} token (trắc nghiệm 1 token/câu, tự luận 2 token/câu). 80% chuyển cho giáo viên đã đăng câu hỏi. Bạn còn ${tokFmt(bal)} token. Tiếp tục?`, `Dùng ${tokFmt(n)} token`);
+  if (!ok) return false;
+  return tokSpend(n, why, tokSharesOf(list));
+}
+// phòng chơi / thi đấu trực tiếp từ ngân hàng chung: tối đa 30 câu của giáo viên khác mỗi phòng, câu đã trả trong ngày không tính lại
+const tokPaidKey = () => "gquiz-tokpaid:" + auth.id + ":" + tokToday();
+function tokPaidToday() { try { return new Set(JSON.parse(localStorage.getItem(tokPaidKey()) || "[]")); } catch (e) { return new Set(); } }
+function tokMarkPaid(ids) { try { const s = tokPaidToday(); ids.forEach((id) => s.add(id)); localStorage.setItem(tokPaidKey(), JSON.stringify([...s].slice(-3000))); } catch (e) {} }
+async function tokRoomQids(pool, max, why) {
+  const sh = shuffle(pool.slice());
+  if (!isTeacher() || !tokOn() || tokAdmin()) return sh.slice(0, max).map((q) => q.id);
+  const paid = tokPaidToday();
+  const free = sh.filter((q) => !tokChargeable(q) || paid.has(q.id)), cost = sh.filter((q) => tokChargeable(q) && !paid.has(q.id));
+  const pick = cost.slice(0, Math.min(TOK_ROOM_MAX, Math.max(0, max - free.length)));   // ưu tiên câu không tốn token, chỉ bù thêm khi thiếu
+  const ids = shuffle(free.slice(0, max - pick.length).concat(pick)).map((q) => q.id);
+  if (!pick.length) return ids;
+  if (!(await tokPayQs(pick, why))) return null;
+  tokMarkPaid(pick.map((q) => q.id));
+  return ids;
+}
+
+/* ---- học sinh kiếm thêm token (giữ lại, không bị đặt lại mỗi ngày) ---- */
+async function tokEarn(n, why) {
+  n = Math.floor(+n || 0);
+  if (!(n > 0) || !tokOn() || isTeacher() || tokAdmin()) return 0;
+  await Promise.race([TK.ready, new Promise((r) => setTimeout(r, 6000))]);
+  if (!TK.w) return 0;
+  const w = tokNorm(TK.w), t = tokToday(), today = w.earnDay === t ? +w.earnToday || 0 : 0;
+  const add = Math.min(n, TOK_EARN_CAP - today);
+  if (add <= 0) { if (!tokEarn.capMsg) { tokEarn.capMsg = 1; toast(`Hôm nay em đã nhận đủ ${TOK_EARN_CAP} token thưởng, mai nhận tiếp nhé`); } return 0; }
+  try { await tokWrite({ day: w.day, free: w.free, bonus: tokR1((+w.bonus || 0) + add), earnDay: t, earnToday: today + add, earned: tokR1((+w.earned || 0) + add), log: tokLog(w, add, why) }); }
+  catch (e) { return 0; }
+  setTimeout(() => toast(`🪙 +${add} token thưởng · ${why}`), 900);
+  return add;
+}
+
+/* ---- cửa hàng Đấu súng 3D ---- */
+const tokHas = (id) => !!(TK.w && (TK.w.items || []).includes(id));
+function tokCos() {
+  const w = TK.w; if (!w) return null;
+  const e = w.equip || {}, o = {};
+  if (e.skin && tokHas(e.skin)) o.skin = e.skin;
+  if (e.gun && tokHas(e.gun)) o.gun = e.gun;
+  if (e.knife && tokHas(e.knife)) o.knife = e.knife;
+  if (w.useAmmo && (+w.ammo || 0) > 0) o.ammo = true;
+  return o;
+}
+function tokExtraMs() { const w = TK.w; return w && w.xday === tokToday() ? (+w.xmin || 0) * 60000 : 0; }
+function tokMatchStart() { const w = TK.w; if (!w || !w.useAmmo || !(+w.ammo > 0)) return; tokWrite({ ammo: (+w.ammo || 0) - 1, useAmmo: (+w.ammo || 0) - 1 > 0 }).catch(() => {}); fToastLater("🎒 Đã dùng 1 gói đạn: +" + F_SHOP.ammo.n + " viên dự trữ"); }
+function fToastLater(t) { setTimeout(() => { try { fToast(t); } catch (e) {} }, 2500); }
+async function tokBuy(kind, id) {
+  if (!tokOn()) { toast("Hãy đăng nhập để dùng token"); return; }
+  const w = TK.w; if (!w) { toast("Đang tải ví token…"); return; }
+  if (kind === "ammo") {
+    const it = F_SHOP.ammo;
+    if (await tokSpend(it.price, "Mua " + it.name.toLowerCase(), null, { ammo: (+w.ammo || 0) + 1, useAmmo: true })) toast("Đã mua 1 gói đạn, tự dùng ở trận tới");
+  } else if (kind === "time") {
+    if (fNoLimit()) { toast("Giáo viên không bị giới hạn giờ chơi"); return; }
+    const it = F_SHOP.time, t = tokToday(), cur = w.xday === t ? +w.xmin || 0 : 0;
+    if (cur >= TOK_TIME_MAX * it.min) { toast(`Mỗi ngày chỉ mua thêm giờ tối đa ${TOK_TIME_MAX} lần. Hôm nay bạn đã mua đủ, mai mua tiếp nhé!`); return; }
+    if (await tokSpend(it.price, "Thêm 30 phút chơi Đấu súng 3D", null, { xday: t, xmin: cur + it.min })) { toast("Đã thêm 30 phút chơi hôm nay"); fLobbyUi(); }
+  } else {
+    const it = fShopItem(kind, id); if (!it) return;
+    if (tokHas(id)) { await tokEquip(kind, id); return; }
+    const ok = await askConfirm(`Mua “${it.name}” với ${it.price} token?`, `Mua ${it.price} token`); if (!ok) return;
+    if (await tokSpend(it.price, "Mua " + it.name, null, { items: [...(w.items || []), id], equip: { ...(w.equip || {}), [kind]: id } })) toast(`Đã mua ${it.name} và trang bị ngay`);
+  }
+  tokShopRender();
+}
+async function tokEquip(kind, id) {
+  const w = TK.w; if (!w) return;
+  const e = { ...(w.equip || {}) }; if (e[kind] === id) delete e[kind]; else e[kind] = id;
+  try { await tokWrite({ equip: e }); } catch (er) { toast("Không lưu được, kiểm tra mạng"); }
+  tokShopRender();
+}
+const tokHex = (n) => "#" + (+n).toString(16).padStart(6, "0");
+function tokShopRender() {
+  const box = $("tokShop"); if (!box) return;
+  if (!tokOn()) { box.innerHTML = `<div class="notice">🪙 Đăng nhập để nhận token miễn phí mỗi ngày và mua trang phục, màu súng, gói đạn trong Cửa hàng.</div>`; return; }
+  const w = TK.w ? tokNorm(TK.w) : null, eq = (w && w.equip) || {}, t = tokToday();
+  const card = (kind, it, sw) => {
+    const own = tokHas(it.id), on = eq[kind] === it.id;
+    return `<div class="tok-item${on ? " on" : ""}"><span class="tok-sw" style="${sw}"></span><b>${esc(it.name)}</b><span class="hint">${own ? (on ? "Đang dùng" : "Đã có") : it.price + " token"}</span><button class="btn small${own ? "" : " primary"}" data-buy="${kind}:${it.id}">${own ? (on ? "Bỏ dùng" : "Dùng") : "Mua"}</button></div>`;
+  };
+  const xm = w && w.xday === t ? +w.xmin || 0 : 0;
+  box.innerHTML = `<div class="tok-shop">
+    <div class="row tok-shop-h"><h3 style="margin:0">🛒 Cửa hàng</h3><span class="spacer"></span><span class="tok-chip">🪙 ${w ? (tokAdmin() ? "Quản trị · không giới hạn" : tokFmt(tokBal(w)) + " token") : "…"}</span><button class="btn small" data-tok="open">Ví token</button></div>
+    <p class="hint">Mua bằng token: miễn phí mỗi ngày, tự kiếm thêm khi làm bài kiểm tra, luyện nhanh, chơi Đấu trường, hoặc nạp thêm. Vật phẩm đã mua giữ mãi, bạn bè trong phòng cũng thấy.</p>
+    <div class="label">Trang phục nhân vật · 50 token</div>
+    <div class="tok-grid">${F_SHOP.skin.map((it) => card("skin", it, `background:linear-gradient(135deg, ${tokHex(it.c.light)}, ${tokHex(it.c.body)} 55%, ${tokHex(it.c.cape)})`)).join("")}</div>
+    <div class="label section-gap">Màu súng · 40 token</div>
+    <div class="tok-grid">${F_SHOP.gun.map((it) => card("gun", it, `background:${it.c}`)).join("")}</div>
+    <div class="label section-gap">Màu dao · 40 token</div>
+    <div class="tok-grid">${F_SHOP.knife.map((it) => card("knife", it, `background:linear-gradient(90deg, #3b2618 30%, ${it.c} 30%)`)).join("")}</div>
+    <div class="label section-gap">Dùng trong ngày</div>
+    <div class="tok-grid">
+      <div class="tok-item"><span class="tok-sw tok-ic">🎒</span><b>${esc(F_SHOP.ammo.name)}</b><span class="hint">+${F_SHOP.ammo.n} viên dự trữ khi vào trận · ${F_SHOP.ammo.price} token · đang có ${w ? +w.ammo || 0 : 0} gói</span>
+        <label class="check" style="font-size:.85em"><input type="checkbox" id="tokUseAmmo" ${w && w.useAmmo && +w.ammo > 0 ? "checked" : ""} ${w && +w.ammo > 0 ? "" : "disabled"}> Dùng ở trận tới</label>
+        <button class="btn small primary" data-buy="ammo:">Mua 1 gói</button></div>
+      ${fNoLimit() ? "" : `<div class="tok-item"><span class="tok-sw tok-ic">⏱️</span><b>Thêm 30 phút chơi</b><span class="hint">${F_SHOP.time.price} token / 30 phút · chỉ trong hôm nay · tối đa ${TOK_TIME_MAX} lần/ngày · đã mua ${Math.round(xm / F_SHOP.time.min)}/${TOK_TIME_MAX}</span><button class="btn small primary" data-buy="time:" ${xm >= TOK_TIME_MAX * F_SHOP.time.min ? "disabled" : ""}>${xm >= TOK_TIME_MAX * F_SHOP.time.min ? "Đã mua đủ hôm nay" : "Mua 30 phút"}</button></div>`}
+    </div>
+  </div>`;
+  box.querySelectorAll("[data-buy]").forEach((b) => b.addEventListener("click", async () => { const [k, id] = b.dataset.buy.split(":"); b.disabled = true; try { await tokBuy(k, id); } finally { b.disabled = false; } }));
+  const ua = $("tokUseAmmo"); if (ua) ua.addEventListener("change", () => tokWrite({ useAmmo: ua.checked }).catch(() => {}));
+  box.querySelector('[data-tok="open"]').addEventListener("click", () => tokOpen());
+}
+
+/* ---- hiển thị số dư trên thanh trên cùng ---- */
+function tokUi() {
+  const p = $("tokPill"); if (!p) return;
+  p.hidden = !tokOn();
+  if (!p.hidden) $("tokBal").textContent = tokAdmin() ? "∞" : TK.w ? tokFmt(tokBal(tokNorm(TK.w))) : "…";
+  if (!$("view-fun").hidden) tokShopRender();
+  if (!$("tokModal").hidden) tokModalRender();
+}
+
+/* ---- ví token: số dư, nạp, mã nạp, lịch sử; quản trị duyệt nạp và tạo mã ---- */
+let tokTab = "wallet";
+function tokOpen(tab) {
+  if (!tokOn()) { toast("Hãy đăng nhập để dùng token"); return; }
+  tokTab = tab || "wallet"; $("tokModal").hidden = false;
+  if (!TK.mineUnsub) TK.mineUnsub = db.collection("topups").where("uid", "==", auth.id).onSnapshot((s) => { TK.mine = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0)); if (!$("tokModal").hidden) tokModalRender(); }, () => {});
+  if (tokAdmin()) {
+    if (!TK.pendUnsub) TK.pendUnsub = db.collection("topups").where("status", "==", "pending").onSnapshot((s) => { TK.pend = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at || 0) - (b.at || 0)); if (!$("tokModal").hidden) tokModalRender(); }, () => {});
+    if (!TK.codeUnsub) TK.codeUnsub = db.collection("tcodes").where("by", "==", auth.id).onSnapshot((s) => { TK.codes = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0)); if (!$("tokModal").hidden) tokModalRender(); }, () => {});
+    tokAdminWatch();
+  }
+  tokModalRender();
+}
+function tokModalRender() {
+  const box = $("tokBody"); if (!box) return;
+  const w = TK.w ? tokNorm(TK.w) : { free: 0, bonus: 0, paid: 0 }, adm = tokAdmin(), q = tokQuota(), t = tokToday();
+  const tabs = [["wallet", "Số dư"], ["topup", "Nạp token"], ["log", "Lịch sử"], ...(adm ? [["admin", "Quản trị"]] : [])];
+  const head = `<div class="tok-tabs">${tabs.map(([k, l]) => `<button class="btn small" data-tt="${k}" aria-pressed="${tokTab === k}">${l}${k === "admin" && TK.pend.length ? ` (${TK.pend.length})` : ""}</button>`).join("")}</div>`;
+  let body = "";
+  if (tokTab === "wallet") {
+    const et = w.earnDay === t ? +w.earnToday || 0 : 0;
+    body = adm ? `<div class="notice good">Tài khoản quản trị dùng token không giới hạn, không cần nạp.</div>
+      <div class="tok-bals"><div class="tok-bal"><span>Token quản trị (tự động cộng 20%)</span><b>${tokFmt(TK.adm ? TK.adm.bonus : 0)}</b><small>Cộng tự động mỗi khi giáo viên dùng câu hỏi của giáo viên khác</small></div>
+      <div class="tok-bal"><span>Tự kiếm thêm (80% câu hỏi của bạn)</span><b>${tokFmt(w.bonus)}</b><small>Giữ lại, không bị đặt lại</small></div></div>`
+    : `<div class="tok-bals">
+        <div class="tok-bal"><span>① Miễn phí hôm nay</span><b>${tokFmt(w.free)}<small> / ${q}</small></b><small>Cấp lại ${q} token sau 0 giờ mỗi ngày</small></div>
+        <div class="tok-bal"><span>② Tự kiếm thêm</span><b>${tokFmt(w.bonus)}</b><small>Được giữ lại, không bị đặt lại${isTeacher() ? "" : ` · hôm nay đã nhận ${et}/${TOK_EARN_CAP}`}</small></div>
+        <div class="tok-bal"><span>③ Đã nạp</span><b>${tokFmt(w.paid)}</b><small>Được giữ lại, không bị đặt lại</small></div>
+      </div>
+      <p class="hint" style="margin-top:10px"><b>Tổng: ${tokFmt(tokBal(w))} token.</b> Khi dùng, token được trừ theo thứ tự: miễn phí → tự kiếm thêm → đã nạp.</p>`;
+    body += isTeacher()
+      ? `<ul class="tok-rules"><li>Dùng câu hỏi <b>của giáo viên khác</b> trên ngân hàng chung: <b>1 token</b>/câu trắc nghiệm (TN, Đ/S, trả lời ngắn), <b>2 token</b>/câu tự luận — khi đưa vào đề kiểm tra, lấy về ngân hàng trường hoặc mở phòng chơi/thi đấu.</li><li>80% số token chuyển cho giáo viên đã đăng câu hỏi (vào ô Tự kiếm thêm của họ), 20% cho quản trị.</li><li>Câu hỏi bạn tự đăng hoặc câu trong ngân hàng trường: không tốn token.</li><li>Phòng chơi/thi đấu: mỗi phòng tối đa ${TOK_ROOM_MAX} câu của giáo viên khác; câu đã trả trong ngày không tính lại.</li></ul>`
+      : `<ul class="tok-rules"><li>Kiếm thêm: nộp bài kiểm tra +10 (điểm từ 8 trở lên +5 nữa), Luyện nhanh và các trò Đấu trường: cứ 2 câu đúng +1 token (tối đa 20 mỗi lượt). Mỗi ngày nhận tối đa ${TOK_EARN_CAP} token thưởng.</li><li>Dùng token mua trang phục, màu súng, màu dao, gói đạn và thêm giờ chơi ở tab <a href="#fun">Giải trí</a>.</li></ul>`;
+  } else if (tokTab === "topup") {
+    const b = TK.bank || {}, hasBank = !!(b.bank && b.acct);
+    body = `<h3>Nạp bằng chuyển khoản</h3><p class="hint">Mỗi ${TOK_VND.toLocaleString("vi-VN")} đ = ${TOK_PER} token. Token nạp nằm ở ô riêng và không bị đặt lại.</p>
+      ${hasBank ? `<div class="tok-bank"><div>Ngân hàng: <b>${esc(b.bank)}</b></div><div>Số tài khoản: <b>${esc(b.acct)}</b></div>${b.holder ? `<div>Chủ tài khoản: <b>${esc(b.holder)}</b></div>` : ""}${b.note ? `<div class="hint">${esc(b.note)}</div>` : ""}</div>` : `<div class="notice warn">Quản trị chưa nhập thông tin chuyển khoản. Bạn có thể dùng mã nạp do quản trị cấp ở bên dưới.</div>`}
+      <div class="row section-gap" style="gap:8px;flex-wrap:wrap"><select id="tokPack">${TOK_PACKS.map((v) => `<option value="${v}">${v.toLocaleString("vi-VN")} đ → ${(v / TOK_VND) * TOK_PER} token</option>`).join("")}</select><button class="btn primary" id="tokReq" ${hasBank ? "" : "disabled"}>Tạo yêu cầu nạp</button></div>
+      <p class="hint">Sau khi tạo yêu cầu, chuyển khoản đúng số tiền và ghi <b>nội dung chuyển khoản là mã yêu cầu</b> (ví dụ GQ7K2M9P). Quản trị kiểm tra rồi duyệt, token tự cộng vào ô Đã nạp.</p>
+      ${TK.mine.length ? `<div class="tok-list">${TK.mine.slice(0, 10).map((x) => `<div class="tok-row"><b>${esc(x.ref)}</b><span>${(+x.vnd).toLocaleString("vi-VN")} đ → ${x.tokens} token</span><span class="tok-st ${x.status}">${x.status === "ok" ? "Đã duyệt" : x.status === "no" ? "Từ chối" : "Chờ duyệt"}</span></div>`).join("")}</div>` : ""}
+      <h3 class="section-gap">Nhập mã nạp</h3>
+      <div class="row" style="gap:8px;flex-wrap:nowrap"><input id="tokCode" type="text" maxlength="14" placeholder="VD: AB7K-29QX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn primary" id="tokRedeem">Nạp mã</button></div>`;
+  } else if (tokTab === "log") {
+    const lg = (adm && TK.adm ? (TK.adm.log || []).map((x) => ({ ...x, why: "Quản trị · " + x.why })) : []).concat(w.log || []).sort((a, b) => b.t - a.t);
+    body = lg.length ? `<div class="tok-list">${lg.slice(0, 40).map((x) => `<div class="tok-row"><span class="hint">${new Date(x.t).toLocaleString("vi-VN")}</span><span>${esc(x.why)}</span><b class="${x.d >= 0 ? "tok-plus" : "tok-minus"}">${x.d >= 0 ? "+" : ""}${tokFmt(x.d)}</b></div>`).join("")}</div>` : `<div class="empty"><b>Chưa có giao dịch</b></div>`;
+  } else if (tokTab === "admin" && adm) {
+    const b = TK.bank || {};
+    body = `<h3>Yêu cầu nạp chờ duyệt</h3>
+      ${TK.pend.length ? `<div class="tok-list">${TK.pend.map((x) => `<div class="tok-row"><b>${esc(x.ref)}</b><span>${esc(x.name || "")} · ${(+x.vnd).toLocaleString("vi-VN")} đ → ${x.tokens} token<br><small class="hint">${new Date(x.at || 0).toLocaleString("vi-VN")}</small></span><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn small primary" data-ok="${esc(x.id)}">Duyệt</button><button class="btn small" data-no="${esc(x.id)}">Từ chối</button></span></div>`).join("")}</div>` : `<p class="hint">Không có yêu cầu nào.</p>`}
+      <p class="hint">Chỉ bấm Duyệt sau khi đã thấy tiền về tài khoản với nội dung đúng mã yêu cầu.</p>
+      <h3 class="section-gap">Tạo mã nạp</h3>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><label>Giá trị <select id="tokCVal">${[200, 400, 1000, 2000, 4000].map((v) => `<option value="${v}">${v} token (${((v / TOK_PER) * TOK_VND).toLocaleString("vi-VN")} đ)</option>`).join("")}</select></label><label>Số mã <input id="tokCNum" type="number" min="1" max="50" value="5" style="width:70px"></label><button class="btn primary" id="tokCGen">Tạo mã</button></div>
+      ${TK.codes.length ? `<div class="tok-list">${TK.codes.slice(0, 60).map((c) => `<div class="tok-row"><b class="tok-code">${esc(c.id)}</b><span>${c.value} token</span><span class="tok-st ${c.usedBy ? "ok" : "pending"}">${c.usedBy ? "Đã dùng · " + esc(c.usedName || "") : "Chưa dùng"}</span></div>`).join("")}</div><button class="btn small section-gap" id="tokCCopy">Chép các mã chưa dùng</button>` : ""}
+      <h3 class="section-gap">Thông tin chuyển khoản</h3>
+      <div class="grid"><div class="field"><label class="label" for="tokBk">Ngân hàng</label><input id="tokBk" maxlength="60" value="${esc(b.bank || "")}"></div><div class="field"><label class="label" for="tokAc">Số tài khoản</label><input id="tokAc" maxlength="30" value="${esc(b.acct || "")}"></div><div class="field"><label class="label" for="tokHo">Chủ tài khoản</label><input id="tokHo" maxlength="60" value="${esc(b.holder || "")}"></div><div class="field"><label class="label" for="tokNo">Ghi chú</label><input id="tokNo" maxlength="160" value="${esc(b.note || "")}"></div></div>
+      <div class="row"><button class="btn primary" id="tokBkSave">Lưu thông tin</button></div>`;
+  }
+  box.innerHTML = head + `<div class="tok-pane">${body}</div>`;
+  box.querySelectorAll("[data-tt]").forEach((x) => x.addEventListener("click", () => { tokTab = x.dataset.tt; tokModalRender(); }));
+  const on = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", async () => { el.disabled = true; try { await fn(); } catch (e) { toast(e?.message || "Không thực hiện được"); } finally { el.disabled = false; } }); };
+  on("tokReq", tokRequest); on("tokRedeem", tokRedeem); on("tokCGen", tokGenCodes); on("tokBkSave", tokSaveBank);
+  on("tokCCopy", async () => { const t = TK.codes.filter((c) => !c.usedBy).map((c) => `${c.id} (${c.value} token)`).join("\n"); try { await navigator.clipboard.writeText(t); toast("Đã chép"); } catch (e) { toast("Không chép được"); } });
+  box.querySelectorAll("[data-ok]").forEach((x) => x.addEventListener("click", () => tokDecide(x.dataset.ok, true)));
+  box.querySelectorAll("[data-no]").forEach((x) => x.addEventListener("click", () => tokDecide(x.dataset.no, false)));
+  const ci = $("tokCode"); if (ci) ci.addEventListener("keydown", (e) => { if (e.key === "Enter") $("tokRedeem").click(); });
+}
+const TOK_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const tokRand = (n) => { const a = new Uint32Array(n); crypto.getRandomValues(a); return [...a].map((x) => TOK_ABC[x % TOK_ABC.length]).join(""); };
+async function tokRequest() {
+  const vnd = +$("tokPack").value; if (!TOK_PACKS.includes(vnd)) return;
+  if (TK.mine.filter((x) => x.status === "pending").length >= 3) { toast("Bạn đang có 3 yêu cầu chờ duyệt, đợi quản trị duyệt nhé"); return; }
+  const ref = "GQ" + tokRand(6);
+  await db.collection("topups").add({ uid: auth.id, name: auth.name || "", vnd, tokens: (vnd / TOK_VND) * TOK_PER, ref, status: "pending", at: Date.now() });
+  toast(`Đã tạo yêu cầu ${ref}. Chuyển khoản ${vnd.toLocaleString("vi-VN")} đ với nội dung ${ref}`);
+}
+async function tokRedeem() {
+  const code = String($("tokCode").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length !== 8) { toast("Mã nạp gồm 8 ký tự, ví dụ AB7K-29QX"); return; }
+  const id = code.slice(0, 4) + "-" + code.slice(4);
+  let s; try { s = await withTimeout(db.doc("tcodes/" + id).get(), 8000); } catch (e) { toast("Chưa kiểm tra được mã, kiểm tra mạng"); return; }
+  if (!s.exists) { toast("Mã nạp không đúng"); return; }
+  const c = s.data() || {};
+  if (c.usedBy) { toast("Mã này đã được dùng"); return; }
+  await TK.ready; const w = tokNorm(TK.w), v = +c.value || 0;
+  try {
+    await tokWrite({ day: w.day, free: w.free, paid: tokR1((+w.paid || 0) + v), lastCode: id, log: tokLog(w, v, "Nạp mã " + id) }, [{ path: "tcodes/" + id, op: "update", data: { usedBy: auth.id, usedName: auth.name || "", usedAt: Date.now() } }]);
+  } catch (e) { toast("Không nạp được mã này"); return; }
+  $("tokCode").value = ""; toast(`Đã nạp ${v} token vào ô Đã nạp`);
+}
+async function tokGenCodes() {
+  const v = +$("tokCVal").value, n = Math.max(1, Math.min(50, Math.round(+$("tokCNum").value || 1)));
+  const ops = []; for (let i = 0; i < n; i++) { const c = tokRand(8); ops.push({ path: "tcodes/" + c.slice(0, 4) + "-" + c.slice(4), op: "set", data: { value: v, by: auth.id, at: Date.now() + i, usedBy: "" } }); }
+  await writeMany(ops); toast(`Đã tạo ${n} mã nạp ${v} token`);
+}
+async function tokSaveBank() {
+  await db.doc("meta/bank").set({ bank: $("tokBk").value.trim(), acct: $("tokAc").value.trim(), holder: $("tokHo").value.trim(), note: $("tokNo").value.trim(), by: auth.id, at: Date.now() });
+  toast("Đã lưu thông tin chuyển khoản");
+}
+async function tokDecide(id, ok) {
+  const x = TK.pend.find((p) => p.id === id); if (!x) return;
+  if (!ok) { await db.doc("topups/" + id).update({ status: "no", doneBy: auth.id, doneAt: Date.now() }); toast("Đã từ chối yêu cầu " + x.ref); return; }
+  if (!(await askConfirm(`Duyệt ${x.ref}: cộng ${x.tokens} token cho ${x.name || "người dùng"}? Hãy chắc chắn đã nhận ${(+x.vnd).toLocaleString("vi-VN")} đ.`, "Duyệt"))) return;
+  try {
+    const s = await db.doc("wallets/" + x.uid).get(), w = s.exists ? s.data() : { uid: x.uid, name: x.name || "", day: 0, free: 0, bonus: 0, paid: 0, log: [] };
+    const tk = +x.tokens || 0;
+    await writeMany([{ path: "topups/" + id, op: "update", data: { status: "ok", doneBy: auth.id, doneAt: Date.now() } },
+      { path: "wallets/" + x.uid, op: "set", data: { ...w, paid: tokR1((+w.paid || 0) + tk), lastTopup: id, log: tokLog(w, tk, `Nạp ${(+x.vnd).toLocaleString("vi-VN")} đ (${x.ref})`), at: Date.now() } }]);
+    toast(`Đã duyệt, cộng ${tk} token cho ${x.name || "người dùng"}`);
+  } catch (e) { toast("Không duyệt được: " + (e?.code || e?.message || "lỗi")); }
+}
+$("tokPill").addEventListener("click", () => tokOpen());
+$("tokClose").addEventListener("click", () => { $("tokModal").hidden = true; });
+$("tokModal").addEventListener("click", (e) => { if (e.target === $("tokModal")) $("tokModal").hidden = true; });
+document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('#tokBody a[href="#fun"]'); if (a) $("tokModal").hidden = true; });
+
 function enterApp() {
   const p = auth.profile;
   auth.role = auth.canEdit && (!p || p.role !== "student") ? "teacher" : "student";
   auth.name = (p && p.name) || auth.acctName || "Bạn";
-  applyRole(); authShow(null);
+  applyRole(); authShow(null); tokInit(); setTimeout(tokAdminWatch, 5000);
   exSubscribe(); exRender(); refreshAll(); renderSrc(); codesSubscribe(); joinPending(); liveUpdateBox(); setTimeout(livePending, 300); setTimeout(roomPending, 450); setTimeout(() => rwLoad().catch(() => {}), 2500);
   if (isTeacher() && !$("rosterSchool").value) $("rosterSchool").value = mySchoolName();
   if (FB && p && p.schoolKey !== schKey(p.school)) { p.schoolKey = schKey(p.school); db.doc("profiles/" + auth.id).update({ schoolKey: p.schoolKey }).catch(() => {}); }
@@ -12691,6 +13187,7 @@ function applyRole() {
   $("acctEdit").textContent = auth.role === "guest" ? "Đăng nhập" : "Hồ sơ";
   $("acctEdit").hidden = false;
   $("acctLogout").hidden = auth.role === "guest";
+  try { tokUi(); } catch (e) {}
   $("acctPass").hidden = !(auth.kind === "local" || (auth.kind === "fb" && auth.pwUser));
   if (auth.kind === "offline") {
     $("acctName").textContent = "GQUIZ offline"; $("acctRole").textContent = t ? "Chế độ giáo viên" : "Chế độ học sinh";
@@ -12995,7 +13492,7 @@ function instQr() {
   };
   grab(); window.addEventListener("hashchange", grab);
 })();
-window.__quiz = { qr: { handle: (t) => qrHandle(t), scan: () => qrScan(), stop: () => qrStop() }, rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), fps: () => ({ FM, FR, F3, FC }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
+window.__quiz = { qr: { handle: (t) => qrHandle(t), scan: () => qrScan(), stop: () => qrStop() }, rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), fps: () => ({ FM, FR, F3, FC }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  tok: { TK: () => TK, earn: (n, w) => tokEarn(n, w), spend: (n, w) => tokSpend(n, w), bank: () => bank, rq: (p, m) => tokRoomQids(p, m, 'test'), open: (t) => tokOpen(t) }, exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
 initStore();
 })();
