@@ -12772,6 +12772,12 @@ function tokNorm(w) {
 }
 const tokBal = (w) => tokR1((+w.free || 0) + (+w.bonus || 0) + (+w.paid || 0));
 const tokLog = (w, d, why) => [{ t: Date.now(), d: tokR1(d), why: String(why || "").slice(0, 80) }, ...((w && w.log) || [])].slice(0, 40);
+/* máy chủ từ chối ghi ví: thường do luật Firestore (firestore.rules) trên Firebase chưa được cập nhật bản mới */
+function tokDenied() { if (TK.denied) return; TK.denied = true; TK.w = null; tokUi(); }
+function tokDeniedMsg() {
+  if (!FB) return "Tài khoản này chỉ có quyền xem trang nên chưa dùng được token.";
+  return tokAdmin() || isTeacher() ? "Ví token chưa hoạt động: luật bảo mật Firestore trên Firebase chưa được cập nhật. Quản trị cần dán tệp firestore.rules mới vào Firebase Console → Firestore → Rules → Publish." : "Ví token chưa hoạt động. Em báo thầy cô quản trị cập nhật luật Firestore mới nhé.";
+}
 function tokPath() { return "wallets/" + auth.id; }
 // bản công khai các vật phẩm đã mua: người khác (chủ phòng) đọc được, luật Firestore buộc khớp với ví
 const tokInvOp = (w) => ({ path: "inv/" + auth.id, op: "set", data: { uid: auth.id, items: (w && w.items) || [], ammo: +(w && w.ammo) || 0 } });
@@ -12802,21 +12808,21 @@ async function tokInit() {
       if (!first) return; first = false;
       const t = tokToday(), w = { uid: auth.id, name: auth.name || "", role: isTeacher() ? "teacher" : "student", day: t, free: tokQuota(), bonus: 0, paid: 0, earnDay: t, earnToday: 0, items: [], equip: {}, ammo: 0, useAmmo: false, xday: 0, xmin: 0, log: [], createdAt: Date.now(), at: Date.now() };
       TK.w = w; tokUi(); TK.readyRes();
-      ref.set(w).then(() => tokInvSync()).catch(() => {});
+      ref.set(w).then(() => tokInvSync()).catch((e) => { if (permErr(e)) tokDenied(); });
       return;
     }
     first = false;
     TK.w = s.data() || {};
     if (TK.w.day !== tokToday()) { const n = tokNorm(TK.w); TK.w = n; ref.update({ day: n.day, free: n.free, at: Date.now() }).catch(() => {}); }
     tokUi(); TK.readyRes(); tokInvSync();
-  }, () => { TK.readyRes(); });
+  }, (e) => { if (permErr(e)) tokDenied(); TK.readyRes(); });
   // phần token được chia khi giáo viên khác dùng câu hỏi của mình: tự cộng vào ô "tự kiếm thêm"
   TK.txUnsub = db.collection("tokentx").where("to", "==", auth.id).onSnapshot((snap) => { tokClaim(snap.docs.map((d) => ({ id: d.id, ...d.data() }))); }, () => {});
   setTimeout(tokAdminWatch, 1500);
   db.doc("meta/bank").onSnapshot((s) => { TK.bank = s.exists ? s.data() : null; if (!$("tokModal").hidden) tokModalRender(); }, () => {});
 }
 function tokStop() {
-  TK.invOk = false;
+  TK.invOk = false; TK.denied = false;
   [TK.unsub, TK.txUnsub, TK.admUnsub, TK.mineUnsub, TK.pendUnsub, TK.codeUnsub].forEach((u) => { try { u && u(); } catch (e) {} });
   TK.unsub = TK.txUnsub = TK.admUnsub = TK.mineUnsub = TK.pendUnsub = TK.codeUnsub = null; TK.w = null; TK.uid = null;
 }
@@ -12879,6 +12885,7 @@ async function tokSpend(n, why, shares, extra) {
   n = tokR1(n);
   if (!(n > 0)) return true;
   if (!tokOn()) return true;
+  if (TK.denied) { toast(tokDeniedMsg()); return false; }
   if (tokAdmin()) { if (extra) await tokWrite({ ...extra }); return true; }
   await Promise.race([TK.ready, new Promise((r) => setTimeout(r, 6000))]);
   if (!TK.w) { toast("Chưa tải được ví token, kiểm tra mạng rồi thử lại"); return false; }
@@ -12910,7 +12917,7 @@ async function tokSpendOnce(n, why, shares, extra) {
   }
   try {
     await tokWrite({ day: w.day, free: w.free, bonus: w.bonus, paid: w.paid, lastSpend: sid, lastSpendAmt: n, spent: tokR1((+w.spent || 0) + n), log: tokLog(w, -n, why), ...(extra || {}) }, ops);
-  } catch (e) { toast(permErr(e) ? "Tài khoản này chưa được phép dùng token" : "Không trừ được token, kiểm tra mạng rồi thử lại"); return false; }
+  } catch (e) { if (permErr(e)) { tokDenied(); toast(tokDeniedMsg()); } else toast("Không trừ được token, kiểm tra mạng rồi thử lại"); return false; }
   return true;
 }
 /* ---- giáo viên dùng câu hỏi của giáo viên khác trên ngân hàng chung ---- */
@@ -12928,6 +12935,8 @@ async function tokPayQs(qs, why) {
   const n = list.reduce((s, q) => s + tokCostOf(q), 0);
   if (tokAdmin()) return true;
   await Promise.race([TK.ready, new Promise((r) => setTimeout(r, 6000))]);
+  // ví chưa hoạt động (luật Firestore cũ): không chặn việc dạy học, tạm không tính token
+  if (TK.denied) { if (!tokPayQs.warned) { tokPayQs.warned = 1; toast(tokDeniedMsg() + " Tạm thời chưa tính token."); } return true; }
   const bal = TK.w ? tokBal(tokNorm(TK.w)) : 0;
   if (bal < n) { tokNeed(n, why); return false; }
   const ess = list.filter((q) => qType(q) === "essay").length;
@@ -12983,6 +12992,7 @@ function tokMatchStart() { const w = TK.w; if (!w || !w.useAmmo || !(+w.ammo > 0
 function fToastLater(t) { setTimeout(() => { try { fToast(t); } catch (e) {} }, 2500); }
 async function tokBuy(kind, id) {
   if (!tokOn()) { toast("Hãy đăng nhập để dùng token"); return; }
+  if (TK.denied) { toast(tokDeniedMsg()); return; }
   const w = TK.w; if (!w) { toast("Đang tải ví token…"); return; }
   if (kind === "ammo") {
     const it = F_SHOP.ammo;
@@ -13009,6 +13019,7 @@ async function tokEquip(kind, id) {
 const tokHex = (n) => "#" + (+n).toString(16).padStart(6, "0");
 function tokShopRender() {
   const box = $("tokShop"); if (!box) return;
+  if (tokOn() && TK.denied) { box.innerHTML = `<div class="notice warn">⚠️ ${esc(tokDeniedMsg())}</div>`; return; }
   if (!tokOn()) { box.innerHTML = `<div class="notice">🪙 Đăng nhập để nhận token miễn phí mỗi ngày và mua trang phục, màu súng, gói đạn trong Cửa hàng.</div>`; return; }
   const w = TK.w ? tokNorm(TK.w) : null, eq = (w && w.equip) || {}, t = tokToday();
   const card = (kind, it, sw) => {
@@ -13042,6 +13053,7 @@ function tokShopRender() {
 function tokUi() {
   const p = $("tokPill"); if (!p) return;
   p.hidden = !tokOn();
+  if (!p.hidden && TK.denied) { $("tokBal").textContent = "⚠️"; p.title = tokDeniedMsg(); if (!$("tokModal").hidden) tokModalRender(); if (!$("view-fun").hidden) tokShopRender(); return; }
   if (!p.hidden) $("tokBal").textContent = tokAdmin() ? "∞" + (TK.srv && TK.srv.reasons.length ? " ⚠️" : "") : TK.w ? tokFmt(tokBal(tokNorm(TK.w))) : "…";
   p.title = tokAdmin() && TK.srv && TK.srv.reasons.length ? "Có dấu hiệu nên chuyển token lên máy chủ riêng" : "Ví token";
   if (!$("view-fun").hidden) tokShopRender();
@@ -13114,6 +13126,7 @@ function tokOpen(tab) {
 }
 function tokModalRender() {
   const box = $("tokBody"); if (!box) return;
+  if (TK.denied) { box.innerHTML = `<div class="notice warn section-gap">⚠️ ${esc(tokDeniedMsg())}</div>`; return; }
   const w = TK.w ? tokNorm(TK.w) : { free: 0, bonus: 0, paid: 0 }, adm = tokAdmin(), q = tokQuota(), t = tokToday();
   const tabs = [["wallet", "Số dư"], ["topup", "Nạp token"], ["log", "Lịch sử"], ...(adm ? [["admin", "Quản trị" + (TK.srv && TK.srv.reasons.length ? " ⚠️" : "")]] : [])];
   const head = `<div class="tok-tabs">${tabs.map(([k, l]) => `<button class="btn small" data-tt="${k}" aria-pressed="${tokTab === k}">${l}${k === "admin" && TK.pend.length ? ` (${TK.pend.length})` : ""}</button>`).join("")}</div>`;

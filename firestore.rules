@@ -189,50 +189,61 @@ service cloud.firestore {
     function quotaOf(uid) { return exists(/databases/$(database)/documents/teachers/$(uid)) ? 200 : 100; }
     function walletAfter() { return getAfter(/databases/$(database)/documents/wallets/$(request.auth.uid)).data; }
     function walletBefore() { return get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data; }
-    // Chủ ví chỉ được: tiêu (tổng giảm), nhận token miễn phí mỗi ngày một lần, kiếm thêm có giới hạn (học sinh),
-    // nhận phần chia đã ghi trong tokentx, nạp bằng mã chưa dùng. Vật phẩm chỉ tăng khi tổng token giảm tương ứng.
-    function walletOk(uid) {
-      let o = resource.data;
-      let n = request.resource.data;
-      let today = vnDay();
-      let newDay = n.day != o.day;
-      let base = (newDay ? quotaOf(uid) : o.free) + o.bonus + o.paid;
-      let spent = base - (n.free + n.bonus + n.paid);
-      let bonusUp = n.bonus - o.bonus;
-      let paidUp = n.paid - o.paid;
-      let prevEarn = o.get('earnDay', 0) == today ? o.get('earnToday', 0) : 0;
-      let prevX = o.get('xday', 0) == n.get('xday', 0) ? o.get('xmin', 0) : 0;
-      let txId = n.get('lastTx', '');
-      let codeId = n.get('lastCode', '');
+    // (chia thành nhiều hàm nhỏ: Firebase cho mỗi hàm tối đa 10 biến)
+    function spentOf(uid, o, n) {
+      return (n.day != o.day ? quotaOf(uid) : o.free) + o.bonus + o.paid - (n.free + n.bonus + n.paid);
+    }
+    function basicOk(uid, o, n) {
       return n.uid == o.uid
         && n.free >= 0 && n.bonus >= 0 && n.paid >= 0
-        && (n.day == o.day || n.day == today)
-        && (newDay ? n.free <= quotaOf(uid) : n.free <= o.free)
-        && (bonusUp <= 0
-          // học sinh tự kiếm: tối đa 20 mỗi lần, 100 mỗi ngày
-          || (!isTeacher() && bonusUp <= 20 && n.get('earnDay', 0) == today
-              && n.get('earnToday', 0) == prevEarn + bonusUp && n.get('earnToday', 0) <= 100)
-          // nhận phần chia: bản ghi tokentx gửi cho mình, chưa nhận, được đánh dấu đã nhận trong cùng lần ghi
-          || (txId != o.get('lastTx', '')
-              && get(/databases/$(database)/documents/tokentx/$(txId)).data.to == uid
-              && get(/databases/$(database)/documents/tokentx/$(txId)).data.claimed == false
-              && getAfter(/databases/$(database)/documents/tokentx/$(txId)).data.claimed == true
-              && bonusUp <= get(/databases/$(database)/documents/tokentx/$(txId)).data.amount + 0.01))
-        && (paidUp <= 0
-          // nạp bằng mã: mã chưa dùng, được đánh dấu là mình dùng trong cùng lần ghi
-          || (codeId != o.get('lastCode', '')
-              && get(/databases/$(database)/documents/tcodes/$(codeId)).data.usedBy == ''
-              && getAfter(/databases/$(database)/documents/tcodes/$(codeId)).data.usedBy == uid
-              && paidUp <= get(/databases/$(database)/documents/tcodes/$(codeId)).data.value + 0.01))
-        // ghi nhận một lần tiêu thì tổng phải giảm đúng số đó
-        && (n.get('lastSpend', '') == o.get('lastSpend', '') || spent >= n.lastSpendAmt - 0.01)
-        // vật phẩm: chỉ thêm khi có trả token
+        && (n.day == o.day || n.day == vnDay())
+        && (n.day != o.day ? n.free <= quotaOf(uid) : n.free <= o.free);
+    }
+    function bonusOk(uid, o, n) {
+      let up = n.bonus - o.bonus;
+      let today = vnDay();
+      let prevEarn = o.get('earnDay', 0) == today ? o.get('earnToday', 0) : 0;
+      let txId = n.get('lastTx', '');
+      return up <= 0
+        // học sinh tự kiếm: tối đa 20 mỗi lần, 100 mỗi ngày
+        || (!isTeacher() && up <= 20 && n.get('earnDay', 0) == today
+            && n.get('earnToday', 0) == prevEarn + up && n.get('earnToday', 0) <= 100)
+        // nhận phần chia: phiếu tokentx gửi cho mình, chưa nhận, được đánh dấu đã nhận trong cùng lần ghi
+        || (txId != o.get('lastTx', '')
+            && get(/databases/$(database)/documents/tokentx/$(txId)).data.to == uid
+            && get(/databases/$(database)/documents/tokentx/$(txId)).data.claimed == false
+            && getAfter(/databases/$(database)/documents/tokentx/$(txId)).data.claimed == true
+            && up <= get(/databases/$(database)/documents/tokentx/$(txId)).data.amount + 0.01);
+    }
+    function paidOk(uid, o, n) {
+      let up = n.paid - o.paid;
+      let codeId = n.get('lastCode', '');
+      return up <= 0
+        // nạp bằng mã: mã chưa dùng, được đánh dấu là mình dùng trong cùng lần ghi
+        || (codeId != o.get('lastCode', '')
+            && get(/databases/$(database)/documents/tcodes/$(codeId)).data.usedBy == ''
+            && getAfter(/databases/$(database)/documents/tcodes/$(codeId)).data.usedBy == uid
+            && up <= get(/databases/$(database)/documents/tcodes/$(codeId)).data.value + 0.01);
+    }
+    function shopOk(uid, o, n) {
+      let spent = spentOf(uid, o, n);
+      let prevX = o.get('xday', 0) == n.get('xday', 0) ? o.get('xmin', 0) : 0;
+      // ghi nhận một lần tiêu thì tổng phải giảm đúng số đó; vật phẩm chỉ thêm khi có trả token
+      return (n.get('lastSpend', '') == o.get('lastSpend', '') || spent >= n.lastSpendAmt - 0.01)
         && (n.get('items', []).size() <= o.get('items', []).size() || spent >= 120)
         && (n.get('ammo', 0) <= o.get('ammo', 0) || spent >= 10)
-        && (n.get('xday', 0) == o.get('xday', 0) || n.get('xday', 0) == today)
+        && (n.get('xday', 0) == o.get('xday', 0) || n.get('xday', 0) == vnDay())
         && (n.get('xmin', 0) <= prevX || spent >= 30)
         // thêm giờ chơi: mỗi ngày tối đa 2 lần × 30 phút
         && n.get('xmin', 0) <= 60;
+    }
+    // Chủ ví chỉ được: tiêu (tổng giảm), nhận token miễn phí mỗi ngày một lần, kiếm thêm có giới hạn (học sinh),
+    // nhận phần chia đã ghi trong tokentx, nạp bằng mã chưa dùng. Vật phẩm chỉ tăng khi tổng token giảm tương ứng.
+    function walletOk(uid) {
+      return basicOk(uid, resource.data, request.resource.data)
+        && bonusOk(uid, resource.data, request.resource.data)
+        && paidOk(uid, resource.data, request.resource.data)
+        && shopOk(uid, resource.data, request.resource.data);
     }
     match /wallets/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdminMe());
