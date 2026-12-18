@@ -1023,7 +1023,9 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .f-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 78vh; border-radius: 18px; overflow: hidden; background: #a9dcff; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .f-stage canvas#fCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .f-wrap:fullscreen, .f-wrap.pfull { background: #10131f; padding: 0; }
-.f-wrap:fullscreen .f-stage, .f-wrap.pfull .f-stage { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-height: none; aspect-ratio: auto; border-radius: 0; }
+.f-wrap:fullscreen .f-stage, .f-wrap.pfull .f-stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; max-height: none; aspect-ratio: auto; border-radius: 0; }
+.f-stage, .f-stage * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+@supports not (aspect-ratio: 16 / 9) { .f-wrap:not(.pfull) .f-stage { height: 0; padding-bottom: 56.25%; } }
 .f-hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--f-body); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .f-top { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(20,16,50,.55); padding: 5px 14px; border-radius: 999px; font: 700 14px var(--f-body); white-space: nowrap; max-width: calc(100% - 300px); overflow: hidden; }
 .f-top small { opacity: .8; font-weight: 600; }
@@ -1039,7 +1041,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .f-hitm.on { animation: fHit .25s ease-out; } @keyframes fHit { 0% { opacity: 1; } 100% { opacity: 0; } }
 .f-dmg { position: absolute; inset: 0; opacity: 0; box-shadow: inset 0 0 90px 30px rgba(255,60,90,.8); }
 .f-dmg.on { animation: fHit .45s ease-out; }
-.f-bl { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: 12px; display: grid; gap: 4px; min-width: 180px; }
+.f-bl { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); display: grid; gap: 4px; min-width: 180px; }
 .f-hp { position: relative; height: 18px; border-radius: 999px; background: rgba(20,16,50,.6); overflow: hidden; border: 2px solid rgba(255,255,255,.7); }
 .f-hp i { position: absolute; inset: 0 auto 0 0; width: 100%; background: linear-gradient(90deg,#22c55e,#7ee787); transition: width .15s; }
 .f-hp i.low { background: linear-gradient(90deg,#ef4444,#f97316); }
@@ -1052,7 +1054,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .f-toast.on { animation: fToast 1.6s ease-out; } @keyframes fToast { 0% { opacity: 0; transform: translate(-50%, 8px); } 12%, 70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 .f-msg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font: 700 18px var(--f-body); color: #1d2433; background: rgba(255,255,255,.6); }
 .f-msg.on { display: flex; }
-.f-ctl { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: 14px; display: grid; grid-template-columns: auto auto; grid-template-areas: "rl sw" "fi fi"; gap: 10px; justify-items: end; align-items: end; pointer-events: none; }
+.f-ctl { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto auto; grid-template-areas: "rl sw" "fi fi"; gap: 10px; justify-items: end; align-items: end; pointer-events: none; }
 .f-ctl button { pointer-events: auto; border: 3px solid rgba(255,255,255,.85); color: #fff; background: rgba(20,16,50,.5); border-radius: 50%; font: 800 22px var(--f-body); display: grid; place-items: center; line-height: 1; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .f-ctl button small { font-size: 11px; font-weight: 700; }
 #fSwap { grid-area: sw; width: 64px; height: 64px; } #fReload { grid-area: rl; width: 52px; height: 52px; font-size: 18px; }
@@ -1062,8 +1064,9 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .f-joy i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,.75); transform: translate(-50%,-50%); }
 .f-joyhint { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: 96px; font: 700 13px var(--f-body); opacity: .85; pointer-events: none; }
 .f-wrap:not(.mob) .f-joyhint { display: none; }
+.f-wrap.mob #fFull { display: none; }
 .f-wrap:not(.mob) .f-ctl { transform: scale(.8); transform-origin: right bottom; }
-.f-wrap:not(.mob) .f-bl { bottom: 12px; }
+
 .f-keys { margin-top: 8px; }
 .f-wrap.mob .f-keys { display: none; }
 .f-wrap.spec .f-ctl, .f-wrap.spec .f-cross, .f-wrap.spec .f-bl, .f-wrap.spec .f-joyhint, .f-wrap.spec .f-keys { display: none; }
@@ -1076,7 +1079,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .f-tab { width: 100%; border-collapse: collapse; font-size: 14px; } .f-tab th, .f-tab td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--line); }
 .f-tab td i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .f-tab tr.me td { font-weight: 800; background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.f-rot { display: none; position: absolute; inset: 0; z-index: 60; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: color-mix(in srgb, var(--paper) 96%, transparent); color: var(--ink); text-shadow: none; pointer-events: auto; }
+.f-rot { display: none; position: absolute; inset: 0; z-index: 60; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: #f6f3ff; background: color-mix(in srgb, var(--paper) 96%, transparent); color: var(--ink); text-shadow: none; pointer-events: auto; }
 .f-rot .ic { font-size: 64px; line-height: 1; animation: bRot 1.8s ease-in-out infinite; } .f-rot b { font-size: 20px; } .f-rot p { margin: 0; color: var(--muted); max-width: 320px; }
 @media (orientation: portrait) { .f-wrap.mob:not(.port-ok):not(.spec) .f-rot { display: flex; } }
 @media (max-height: 430px) { .f-mini { width: 92px; height: 92px; } .f-top { font-size: 12px; max-width: calc(100% - 240px); } #fFire { width: 84px; height: 84px; } .f-ammo b { font-size: 22px; } }
@@ -8875,7 +8878,8 @@ async function fBuild3(seed, meta) {
 }
 function fFit() {
   if (!F3 || !FM) return;
-  const st = $("fStage"), w = st.clientWidth || 960, h = st.clientHeight || 540;
+  const st = $("fStage"), r = st.getBoundingClientRect(); let w = Math.round(r.width) || st.clientWidth || 960, h = Math.round(r.height) || st.clientHeight || 540;
+  if ($("fWrap").classList.contains("pfull") && window.visualViewport && F_IOS) { w = Math.round(Math.min(w, visualViewport.width)) || w; h = Math.round(Math.min(h, visualViewport.height)) || h; }
   F3.R.setSize(w, h, false); F3.cam.aspect = w / h; F3.cam.fov = w / h < 1.2 ? 80 : 72; F3.cam.updateProjectionMatrix();
 }
 function fTracer(x1, y1, z1, x2, z2, col) {
@@ -8889,13 +8893,35 @@ function fShowStage(on) {
   $("fWrap").hidden = !on; $("gLobby").hidden = on; $("fRoom").hidden = true;
   if (on) $("fWrap").scrollIntoView({ block: "start", behavior: "smooth" });
 }
+/* iPhone/iPad: Safari không có toàn màn hình thật cho trang web, tự phóng to khi xoay, và chạm giữ lâu sẽ mở kính lúp/chọn chữ.
+   Trong lúc chơi: khoá thu phóng, dùng toàn bộ màn hình kể cả vùng tai thỏ, chặn cuộn/nảy trang và đo lại khung 3D sau khi xoay. */
+const F_IOS = /iP(hone|od|ad)/.test(navigator.platform || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || /iPhone|iPad|iPod/.test(navigator.userAgent || "");
+let fVpOld = null;
+function fViewport(on) {
+  const m = document.querySelector('meta[name="viewport"]'); if (!m) return;
+  if (on) { if (fVpOld === null) fVpOld = m.getAttribute("content") || ""; m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"); }
+  else if (fVpOld !== null) { m.setAttribute("content", fVpOld); fVpOld = null; }
+}
+function fFixIos() {
+  if (!FM) return;
+  try { window.scrollTo(0, 0); } catch (e) {}
+  fFit();
+}
+["orientationchange", "resize"].forEach((ev) => window.addEventListener(ev, () => { if (!FM) return; [60, 250, 600, 1000].forEach((ms) => setTimeout(fFixIos, ms)); }));
+if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (FM) setTimeout(fFixIos, 50); });
+// chặn cử chỉ mặc định của Safari (cuộn, nảy, phóng to, kính lúp) trong màn chơi; nút bấm và bảng kết quả vẫn bấm được
+const fTouchBlock = (e) => { if (!FM || $("fWrap").hidden) return; if (e.target.closest && e.target.closest(".f-over, .f-rot, .f-btns, .f-specbar, .cfm, .r-qrbig")) return; if (e.cancelable) e.preventDefault(); };
+$("fStage").addEventListener("touchstart", fTouchBlock, { passive: false });
+document.addEventListener("touchmove", fTouchBlock, { passive: false });
+["gesturestart", "gesturechange"].forEach((ev) => document.addEventListener(ev, (e) => { if (FM && !$("fWrap").hidden) e.preventDefault(); }, { passive: false }));
+document.addEventListener("dblclick", (e) => { if (FM && !$("fWrap").hidden && e.target.closest("#fStage")) e.preventDefault(); }, { passive: false });
 function fStartView(opts) {
   fStopView();
   FM = { ...opts, snaps: [], last: null, ev: 0, me: null, myRs: -1, joy: { x: 0, y: 0 }, keys: new Set(), lmag: FC.MAG, lres: FC.RES0, lcd: 0, lastSend: 0, raf: 0, over: false, deadAt: 0, specMode: "over", specIdx: 0, hpPrev: FC.HP, lastT: 0, hud: 0, mini: 0 };
   fShowStage(true); $("fOver").hidden = true; $("fDead").hidden = true;
   const w = $("fWrap"); w.classList.toggle("spec", !!opts.spec); $("fSpecBar").hidden = !opts.spec; $("fBoard").hidden = !opts.spec; $("fBoard").innerHTML = "";
   w.classList.remove("port-ok"); w.classList.toggle("mob", B_COARSE && !opts.spec);
-  if (B_COARSE) { if (!fullOn()) fullToggle(w); bOrientLock(); }
+  if (B_COARSE) { if (!fullOn()) fullToggle(w); bOrientLock(); fViewport(true); setTimeout(fFixIos, 120); }
   $("fMsg").textContent = "Đang dựng bản đồ 3D…"; $("fMsg").classList.add("on");
   const myFm = FM;
   fBuild3(opts.seed, opts.meta).then((r) => {
@@ -8911,7 +8937,7 @@ function fStopView() {
   if (!FM) return;
   cancelAnimationFrame(FM.raf); if (FM.ticker) FM.ticker.stop();
   if (document.pointerLockElement) try { document.exitPointerLock(); } catch (e) {}
-  FM = null; music.stop(); bOrientFree();
+  FM = null; music.stop(); bOrientFree(); fViewport(false);
   if (F3) { try { F3.R.dispose(); F3.R.forceContextLoss && F3.R.forceContextLoss(); } catch (e) {} F3 = null; }
 }
 function fHostTick() {
@@ -9393,7 +9419,7 @@ function fOnRoom() {
   if (!FR.host) {
     const inSlots = (r.slots || []).some((s) => s.id === auth.id);
     if (r.status === "lobby" && !inSlots && Date.now() - FR.joinT > 10000 && !FM) { fRoomGone("Phòng đã đủ người"); return; }
-    if (r.status === "play" && inSlots && (!FM || FM.over) && r.seed) fStartView({ host: false, seed: r.seed, meta: r.meta || FR.meta || [], mode: r.mode, code: FR.code, send: fClientSend });
+    if (r.status === "play" && inSlots && (!FM || FM.over) && r.seed && r.seed !== FR.playedSeed && (FR.playedSeed = r.seed)) fStartView({ host: false, seed: r.seed, meta: r.meta || FR.meta || [], mode: r.mode, code: FR.code, send: fClientSend });
     if (FM && !FM.host && !FR.chOpen && r.s) { try { fOnSnap(JSON.parse(r.s)); } catch (e) {} }
   }
   if (!FM || FM.over) fRoomUi();
