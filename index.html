@@ -13090,6 +13090,12 @@ function tokUi() {
 
 /* ---- quản trị: tự kiểm tra khi nào nên chuyển token lên máy chủ riêng (Cloud Functions) ---- */
 const TOK_SRV_SCHOOLS = 2, TOK_SRV_USERS = 300;
+// tài khoản quản trị: lấy từ danh sách giáo viên do quản trị duyệt (Firebase) hoặc chủ artifact; không dựa vào trường role trong ví vì người dùng tự ghi được
+function tokIsAdminId(id) {
+  if (!id) return false;
+  if (FB) return typeof fbAdminIds !== "undefined" && fbAdminIds.has(id);
+  return id === auth.id && tokAdmin();
+}
 async function tokServerCheck(force) {
   if (!tokOn() || !tokAdmin()) return null;
   if (!force && TK.srv && Date.now() - TK.srv.at < 10 * 60e3) return TK.srv;
@@ -13106,7 +13112,7 @@ async function tokServerCheck(force) {
     for (const t of tops || []) paidSrc.set(t.uid, (paidSrc.get(t.uid) || 0) + (+t.tokens || 0));
     for (const c of used) paidSrc.set(c.usedBy, (paidSrc.get(c.usedBy) || 0) + (+c.value || 0));
     for (const w of wals) {
-      if (w.id === "__admin") continue;
+      if (w.id === "__admin" || tokIsAdminId(w.id)) continue; // quản trị dùng không giới hạn, không rà soát
       const why = [];
       if ((+w.bonus || 0) > (+w.earned || 0) + 0.5) why.push(`token tự kiếm (${tokFmt(w.bonus)}) nhiều hơn tổng đã thật sự nhận (${tokFmt(w.earned || 0)})`);
       if ((+w.paid || 0) > (paidSrc.get(w.id) || 0) + 0.5) why.push(`token nạp (${tokFmt(w.paid)}) nhiều hơn số đã duyệt và mã đã dùng (${tokFmt(paidSrc.get(w.id) || 0)})`);
