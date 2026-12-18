@@ -227,7 +227,7 @@ service cloud.firestore {
         // ghi nhận một lần tiêu thì tổng phải giảm đúng số đó
         && (n.get('lastSpend', '') == o.get('lastSpend', '') || spent >= n.lastSpendAmt - 0.01)
         // vật phẩm: chỉ thêm khi có trả token
-        && (n.get('items', []).size() <= o.get('items', []).size() || spent >= 40)
+        && (n.get('items', []).size() <= o.get('items', []).size() || spent >= 120)
         && (n.get('ammo', 0) <= o.get('ammo', 0) || spent >= 10)
         && (n.get('xday', 0) == o.get('xday', 0) || n.get('xday', 0) == today)
         && (n.get('xmin', 0) <= prevX || spent >= 30)
@@ -248,23 +248,66 @@ service cloud.firestore {
       // quản trị: duyệt nạp chuyển khoản, ví quản trị (wallets/__admin) tự cộng 20%
       allow create, update, delete: if isAdminMe();
     }
-    // Phần chia khi giáo viên dùng câu hỏi của giáo viên khác: tạo cùng lúc với lần tiêu trong ví người dùng
+    // Một lần tiêu có chia token: bản ghi gốc tokspend/{sid} ghi tối đa 6 người nhận (to0..to5, amt0..amt5, q0..q5),
+    // giới hạn 6 để không vượt số lần đọc tài liệu cho phép trong một lần ghi.
+    // Luật kiểm tra: tạo cùng lúc với lần trừ trong ví; tổng chia + phần quản trị = đúng số đã trừ; quản trị nhận ít nhất 20%;
+    // mỗi người nhận phải là người đăng một câu hỏi trên ngân hàng chung (q_i) và không phải chính mình. Không tự tạo token từ hư không được.
+    function amtAt(d, i) { return d.get('amt' + string(i), 0); }
+    function shareOk(d, i) {
+      return i >= d.k || (
+        d['to' + string(i)] is string && d['to' + string(i)] != request.auth.uid && d['to' + string(i)] != '__admin'
+        && amtAt(d, i) is number && amtAt(d, i) >= 0
+        && get(/databases/$(database)/documents/questions/$(d['q' + string(i)])).data.get('by', '') == d['to' + string(i)]
+        && get(/databases/$(database)/documents/questions/$(d['q' + string(i)])).data.get('common', false) == true);
+    }
+    match /tokspend/{sid} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || isAdminMe());
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.sid == sid
+        && request.resource.data.k is int && request.resource.data.k >= 1 && request.resource.data.k <= 6
+        && walletBefore().get('lastSpend', '') != sid
+        && walletAfter().lastSpend == sid
+        && request.resource.data.n == walletAfter().lastSpendAmt
+        && request.resource.data.adm is number && request.resource.data.adm >= request.resource.data.n * 0.2 - 0.01
+        && amtAt(request.resource.data, 0) + amtAt(request.resource.data, 1) + amtAt(request.resource.data, 2)
+           + amtAt(request.resource.data, 3) + amtAt(request.resource.data, 4) + amtAt(request.resource.data, 5)
+           + request.resource.data.adm <= request.resource.data.n + 0.01
+        && shareOk(request.resource.data, 0) && shareOk(request.resource.data, 1) && shareOk(request.resource.data, 2) && shareOk(request.resource.data, 3) && shareOk(request.resource.data, 4)
+        && shareOk(request.resource.data, 5);
+      allow update: if false;
+      allow delete: if isAdminMe();
+    }
+    // Phiếu nhận cho từng người (để người nhận tìm được): phải khớp đúng một dòng của bản ghi gốc, tạo cùng lúc
+    function spendAfter(sid) { return getAfter(/databases/$(database)/documents/tokspend/$(sid)).data; }
     match /tokentx/{id} {
       allow read: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid || isAdminMe());
       allow create: if signedIn()
         && request.resource.data.from == request.auth.uid
-        && request.resource.data.to != request.auth.uid
         && request.resource.data.claimed == false
         && request.resource.data.amount is number && request.resource.data.amount > 0
-        && id.matches(request.resource.data.sid + '_[0-9m]+')
         && walletBefore().get('lastSpend', '') != request.resource.data.sid
         && walletAfter().lastSpend == request.resource.data.sid
-        && request.resource.data.amount <= walletAfter().lastSpendAmt * (request.resource.data.to == '__admin' ? 0.2 : 0.8) + 0.01;
+        && spendAfter(request.resource.data.sid).from == request.auth.uid
+        && ((request.resource.data.k == 'm' && id == request.resource.data.sid + '_m'
+              && request.resource.data.to == '__admin'
+              && request.resource.data.amount == spendAfter(request.resource.data.sid).adm)
+          || (request.resource.data.k is int && id == request.resource.data.sid + '_' + string(request.resource.data.k)
+              && request.resource.data.to == spendAfter(request.resource.data.sid)['to' + string(request.resource.data.k)]
+              && request.resource.data.amount == spendAfter(request.resource.data.sid)['amt' + string(request.resource.data.k)]));
       allow update: if signedIn()
         && (resource.data.to == request.auth.uid || (resource.data.to == '__admin' && isAdminMe()))
         && resource.data.claimed == false && request.resource.data.claimed == true
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed', 'claimedAt']);
       allow delete: if isAdminMe();
+    }
+    // Vật phẩm đã mua (công khai cho chủ phòng đối chiếu): luôn phải giống hệt trong ví của chính mình
+    match /inv/{uid} {
+      allow read: if signedIn();
+      allow write: if isAdminMe() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.items == getAfter(/databases/$(database)/documents/wallets/$(uid)).data.get('items', [])
+        && request.resource.data.ammo == getAfter(/databases/$(database)/documents/wallets/$(uid)).data.get('ammo', 0));
     }
     // Yêu cầu nạp bằng chuyển khoản: 10.000 đ = 200 token, quản trị duyệt
     match /topups/{id} {

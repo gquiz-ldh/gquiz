@@ -8630,25 +8630,25 @@ const F_COLS = ["#ff5a5f", "#3a8dff", "#22b573", "#a05cff", "#ff9f1c", "#14b8c4"
 /* ---- vật phẩm mua bằng token (tab Giải trí) ---- */
 const F_SHOP = {
   skin: [
-    { id: "gold", name: "Hoàng kim", price: 50, c: { body: 0xd9a400, light: 0xffe27a, dark: 0x8a6400, cape: 0xb3122e, band: 0xffffff } },
-    { id: "ice", name: "Băng giá", price: 50, c: { body: 0x5fc8f0, light: 0xdaf6ff, dark: 0x2a7fa6, cape: 0xffffff, band: 0x3b4cca } },
-    { id: "fire", name: "Rồng lửa", price: 50, c: { body: 0xe8461e, light: 0xffb36b, dark: 0x8c1d0a, cape: 0x2b1a12, band: 0xffd84a } },
-    { id: "ninja", name: "Ninja đêm", price: 50, c: { body: 0x2b2f3c, light: 0x6b7286, dark: 0x14161d, cape: 0xd8434b, band: 0xd8434b } },
-    { id: "candy", name: "Kẹo ngọt", price: 50, c: { body: 0xff8fc8, light: 0xffe0f0, dark: 0xc2457f, cape: 0x7be0d0, band: 0xfff27a } },
-    { id: "forest", name: "Rừng xanh", price: 50, c: { body: 0x4f7d2a, light: 0xb6d98a, dark: 0x2c4a15, cape: 0x8a6b4e, band: 0xffc23d } },
+    { id: "gold", name: "Hoàng kim", price: 150, c: { body: 0xd9a400, light: 0xffe27a, dark: 0x8a6400, cape: 0xb3122e, band: 0xffffff } },
+    { id: "ice", name: "Băng giá", price: 150, c: { body: 0x5fc8f0, light: 0xdaf6ff, dark: 0x2a7fa6, cape: 0xffffff, band: 0x3b4cca } },
+    { id: "fire", name: "Rồng lửa", price: 150, c: { body: 0xe8461e, light: 0xffb36b, dark: 0x8c1d0a, cape: 0x2b1a12, band: 0xffd84a } },
+    { id: "ninja", name: "Ninja đêm", price: 150, c: { body: 0x2b2f3c, light: 0x6b7286, dark: 0x14161d, cape: 0xd8434b, band: 0xd8434b } },
+    { id: "candy", name: "Kẹo ngọt", price: 150, c: { body: 0xff8fc8, light: 0xffe0f0, dark: 0xc2457f, cape: 0x7be0d0, band: 0xfff27a } },
+    { id: "forest", name: "Rừng xanh", price: 150, c: { body: 0x4f7d2a, light: 0xb6d98a, dark: 0x2c4a15, cape: 0x8a6b4e, band: 0xffc23d } },
   ],
   gun: [
-    { id: "g-gold", name: "Súng vàng", price: 40, c: "#d9a400" },
-    { id: "g-red", name: "Súng đỏ thẫm", price: 40, c: "#a3142a" },
-    { id: "g-jade", name: "Súng ngọc", price: 40, c: "#13a58a" },
-    { id: "g-pink", name: "Súng hồng", price: 40, c: "#ff6fb5" },
-    { id: "g-white", name: "Súng trắng tuyết", price: 40, c: "#e8edf4" },
+    { id: "g-gold", name: "Súng vàng", price: 120, c: "#d9a400" },
+    { id: "g-red", name: "Súng đỏ thẫm", price: 120, c: "#a3142a" },
+    { id: "g-jade", name: "Súng ngọc", price: 120, c: "#13a58a" },
+    { id: "g-pink", name: "Súng hồng", price: 120, c: "#ff6fb5" },
+    { id: "g-white", name: "Súng trắng tuyết", price: 120, c: "#e8edf4" },
   ],
   knife: [
-    { id: "k-gold", name: "Dao vàng", price: 40, c: "#ffcf3a" },
-    { id: "k-fire", name: "Dao lửa", price: 40, c: "#ff6a2b" },
-    { id: "k-ice", name: "Dao băng", price: 40, c: "#9fe6ff" },
-    { id: "k-purple", name: "Dao tím", price: 40, c: "#b07cff" },
+    { id: "k-gold", name: "Dao vàng", price: 120, c: "#ffcf3a" },
+    { id: "k-fire", name: "Dao lửa", price: 120, c: "#ff6a2b" },
+    { id: "k-ice", name: "Dao băng", price: 120, c: "#9fe6ff" },
+    { id: "k-purple", name: "Dao tím", price: 120, c: "#b07cff" },
   ],
   ammo: { id: "ammo", name: "Gói đạn đầu trận", price: 10, n: 40 },
   time: { id: "time", name: "Thêm 30 phút chơi hôm nay", price: 30, min: 30 },
@@ -9541,8 +9541,20 @@ function fHostMsg(uid, m) {
   const w = m.w === 1 ? 1 : 0; if (w !== p.w) { p.w = w; if (w === 1) p.rel = 0; }
   if (m.r) fReload(S, p);
 }
+/* chủ phòng chỉ nhận trang phục, màu súng/dao, gói đạn mà người chơi thật sự đã mua (đối chiếu inv/{uid}, do luật Firestore giữ khớp với ví) */
+async function fVerifyCos(slots) {
+  return Promise.all(slots.map(async (sl) => {
+    if (sl.bot || !sl.cos) return sl;
+    if (sl.id === auth.id) return { ...sl, cos: fMyCos() || undefined };
+    let inv = null; try { const d = await withTimeout(db.doc("inv/" + sl.id).get(), 5000); inv = d.exists ? d.data() : null; } catch (e) {}
+    const own = new Set((inv && inv.items) || []), c = {};
+    for (const k of ["skin", "gun", "knife"]) if (sl.cos[k] && own.has(sl.cos[k])) c[k] = sl.cos[k];
+    if (sl.cos.ammo && inv && +inv.ammo > 0) c.ammo = true;
+    const o = { ...sl }; if (Object.keys(c).length) o.cos = c; else delete o.cos; return o;
+  }));
+}
 async function fHostStart() {
-  const room = FR.room, slots = room.slots || [];
+  const room = FR.room, slots = await fVerifyCos(room.slots || []);
   if (slots.length < 2) { toast("Cần ít nhất 2 người chơi (có thể thêm máy)"); return; }
   if (room.mode === "team" && (!slots.some((s) => s.team === 0) || !slots.some((s) => s.team === 1))) { toast("Mỗi đội cần ít nhất một người"); return; }
   const seed = (Math.random() * 1e9) | 0, sim = fNewSim(slots, room.mode, seed), meta = fMeta(sim);
@@ -12758,8 +12770,17 @@ function tokNorm(w) {
 const tokBal = (w) => tokR1((+w.free || 0) + (+w.bonus || 0) + (+w.paid || 0));
 const tokLog = (w, d, why) => [{ t: Date.now(), d: tokR1(d), why: String(why || "").slice(0, 80) }, ...((w && w.log) || [])].slice(0, 40);
 function tokPath() { return "wallets/" + auth.id; }
+// bản công khai các vật phẩm đã mua: người khác (chủ phòng) đọc được, luật Firestore buộc khớp với ví
+const tokInvOp = (w) => ({ path: "inv/" + auth.id, op: "set", data: { uid: auth.id, items: (w && w.items) || [], ammo: +(w && w.ammo) || 0 } });
+async function tokInvSync() {
+  if (TK.invOk || !TK.w || !tokOn()) return; TK.invOk = true;
+  try { const d = await db.doc("inv/" + auth.id).get(), v = d.exists ? d.data() : null, w = TK.w;
+    if (!v || JSON.stringify(v.items || []) !== JSON.stringify(w.items || []) || +v.ammo !== (+w.ammo || 0)) await writeMany([tokInvOp(w)]);
+  } catch (e) { TK.invOk = false; }
+}
 async function tokWrite(patch, extraOps) {
   const ops = [{ path: tokPath(), op: "update", data: { ...patch, at: Date.now() } }, ...(extraOps || [])];
+  if ("items" in patch || "ammo" in patch) { const nx = { ...TK.w, ...patch }; ops.push(tokInvOp(nx)); }
   await writeMany(ops);
   TK.w = { ...TK.w, ...patch }; tokUi();
 }
@@ -12778,13 +12799,13 @@ async function tokInit() {
       if (!first) return; first = false;
       const t = tokToday(), w = { uid: auth.id, name: auth.name || "", role: isTeacher() ? "teacher" : "student", day: t, free: tokQuota(), bonus: 0, paid: 0, earnDay: t, earnToday: 0, items: [], equip: {}, ammo: 0, useAmmo: false, xday: 0, xmin: 0, log: [], createdAt: Date.now(), at: Date.now() };
       TK.w = w; tokUi(); TK.readyRes();
-      ref.set(w).catch(() => {});
+      ref.set(w).then(() => tokInvSync()).catch(() => {});
       return;
     }
     first = false;
     TK.w = s.data() || {};
     if (TK.w.day !== tokToday()) { const n = tokNorm(TK.w); TK.w = n; ref.update({ day: n.day, free: n.free, at: Date.now() }).catch(() => {}); }
-    tokUi(); TK.readyRes();
+    tokUi(); TK.readyRes(); tokInvSync();
   }, () => { TK.readyRes(); });
   // phần token được chia khi giáo viên khác dùng câu hỏi của mình: tự cộng vào ô "tự kiếm thêm"
   TK.txUnsub = db.collection("tokentx").where("to", "==", auth.id).onSnapshot((snap) => { tokClaim(snap.docs.map((d) => ({ id: d.id, ...d.data() }))); }, () => {});
@@ -12792,6 +12813,7 @@ async function tokInit() {
   db.doc("meta/bank").onSnapshot((s) => { TK.bank = s.exists ? s.data() : null; if (!$("tokModal").hidden) tokModalRender(); }, () => {});
 }
 function tokStop() {
+  TK.invOk = false;
   [TK.unsub, TK.txUnsub, TK.admUnsub, TK.mineUnsub, TK.pendUnsub, TK.codeUnsub].forEach((u) => { try { u && u(); } catch (e) {} });
   TK.unsub = TK.txUnsub = TK.admUnsub = TK.mineUnsub = TK.pendUnsub = TK.codeUnsub = null; TK.w = null; TK.uid = null;
 }
@@ -12848,6 +12870,7 @@ function tokNeed(n, why) {
   askConfirm(`Không đủ token để ${why}: cần ${tokFmt(n)} token, bạn còn ${tokFmt(bal)} token. Token miễn phí sẽ được cấp lại sau 0 giờ. Mở ví để nạp thêm?`, "Mở ví token", "Để sau").then((ok) => { if (ok) tokOpen("topup"); });
 }
 /* trừ n token theo thứ tự miễn phí → tự kiếm thêm → nạp; shares = Map(uid → {n, name}) để chia 80% cho người đăng, 20% cho quản trị */
+const TOK_MAX_AUTH = 6;   // mỗi lần trừ chia cho tối đa 6 người đăng (giới hạn số lần đọc của luật Firestore)
 async function tokSpend(n, why, shares, extra) {
   n = tokR1(n);
   if (!(n > 0)) return true;
@@ -12855,19 +12878,31 @@ async function tokSpend(n, why, shares, extra) {
   if (tokAdmin()) { if (extra) await tokWrite({ ...extra }); return true; }
   await Promise.race([TK.ready, new Promise((r) => setTimeout(r, 6000))]);
   if (!TK.w) { toast("Chưa tải được ví token, kiểm tra mạng rồi thử lại"); return false; }
+  if (tokBal(tokNorm(TK.w)) < n) { tokNeed(n, why); return false; }
+  if (!shares || shares.size <= TOK_MAX_AUTH) return tokSpendOnce(n, why, shares, extra);
+  // nhiều người đăng: trừ thành nhiều lần, mỗi lần tối đa 6 người
+  const list = [...shares];
+  for (let i = 0; i < list.length; i += TOK_MAX_AUTH) {
+    const part = new Map(list.slice(i, i + TOK_MAX_AUTH)), pn = [...part.values()].reduce((s, x) => s + x.n, 0);
+    if (!(await tokSpendOnce(pn, why + (i ? " (tiếp)" : ""), part, i ? null : extra))) return false;
+  }
+  return true;
+}
+async function tokSpendOnce(n, why, shares, extra) {
   const w = tokNorm(TK.w);
   if (tokBal(w) < n) { tokNeed(n, why); return false; }
   let left = n; const take = (k) => { const t = Math.min(+w[k] || 0, left); w[k] = tokR1((+w[k] || 0) - t); left = tokR1(left - t); };
   take("free"); take("bonus"); take("paid");
-  const sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ops = [];
+  const sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ops = [], now = Date.now(), wy = String(why).slice(0, 80);
   if (shares && shares.size) {
+    // bản ghi gốc: ai nhận bao nhiêu, mỗi người kèm 1 câu hỏi chung do chính họ đăng để luật kiểm tra
+    const m = { sid, from: auth.id, fromName: auth.name || "", n, why: wy, at: now, k: shares.size };
     let given = 0, i = 0;
-    for (const [uid, sh] of shares) {
-      const amt = tokR1(sh.n * TOK_SHARE); given = tokR1(given + amt);
-      if (amt > 0) ops.push({ path: `tokentx/${sid}_${i++}`, op: "set", data: { sid, to: uid, toName: sh.name || "", from: auth.id, fromName: auth.name || "", n: sh.n, amount: amt, why: String(why).slice(0, 80), claimed: false, at: Date.now() } });
-    }
-    const adm = tokR1(n - given);
-    if (adm > 0) ops.push({ path: `tokentx/${sid}_m`, op: "set", data: { sid, to: "__admin", from: auth.id, fromName: auth.name || "", n, amount: adm, why: String(why).slice(0, 80), claimed: false, at: Date.now() } });
+    for (const [uid, sh] of shares) { const amt = tokR1(sh.n * TOK_SHARE); given = tokR1(given + amt); m["to" + i] = uid; m["amt" + i] = amt; m["q" + i] = sh.q; m["nm" + i] = sh.name || ""; i++; }
+    m.adm = tokR1(n - given);
+    ops.push({ path: "tokspend/" + sid, op: "set", data: m });
+    for (let j = 0; j < i; j++) if (m["amt" + j] > 0) ops.push({ path: `tokentx/${sid}_${j}`, op: "set", data: { sid, k: j, to: m["to" + j], toName: m["nm" + j], from: auth.id, fromName: auth.name || "", n: shares.get(m["to" + j]).n, amount: m["amt" + j], why: wy, claimed: false, at: now } });
+    if (m.adm > 0) ops.push({ path: `tokentx/${sid}_m`, op: "set", data: { sid, k: "m", to: "__admin", from: auth.id, fromName: auth.name || "", n, amount: m.adm, why: wy, claimed: false, at: now } });
   }
   try {
     await tokWrite({ day: w.day, free: w.free, bonus: w.bonus, paid: w.paid, lastSpend: sid, lastSpendAmt: n, spent: tokR1((+w.spent || 0) + n), log: tokLog(w, -n, why), ...(extra || {}) }, ops);
@@ -12879,7 +12914,7 @@ const tokChargeable = (q) => !!(q && q.common && q.by && q.by !== auth.id);
 const tokCostOf = (q) => (qType(q) === "essay" ? 2 : 1);
 function tokSharesOf(list) {
   const m = new Map();
-  for (const q of list) { const s = m.get(q.by) || { n: 0, name: q.byName || "" }; s.n += tokCostOf(q); m.set(q.by, s); }
+  for (const q of list) { const s = m.get(q.by) || { n: 0, name: q.byName || "", q: q.id }; s.n += tokCostOf(q); m.set(q.by, s); }
   return m;
 }
 async function tokPayQs(qs, why) {
@@ -12980,11 +13015,11 @@ function tokShopRender() {
   box.innerHTML = `<div class="tok-shop">
     <div class="row tok-shop-h"><h3 style="margin:0">🛒 Cửa hàng</h3><span class="spacer"></span><span class="tok-chip">🪙 ${w ? (tokAdmin() ? "Quản trị · không giới hạn" : tokFmt(tokBal(w)) + " token") : "…"}</span><button class="btn small" data-tok="open">Ví token</button></div>
     <p class="hint">Mua bằng token: miễn phí mỗi ngày, tự kiếm thêm khi làm bài kiểm tra, luyện nhanh, chơi Đấu trường, hoặc nạp thêm. Vật phẩm đã mua giữ mãi, bạn bè trong phòng cũng thấy.</p>
-    <div class="label">Trang phục nhân vật · 50 token</div>
+    <div class="label">Trang phục nhân vật · 150 token</div>
     <div class="tok-grid">${F_SHOP.skin.map((it) => card("skin", it, `background:linear-gradient(135deg, ${tokHex(it.c.light)}, ${tokHex(it.c.body)} 55%, ${tokHex(it.c.cape)})`)).join("")}</div>
-    <div class="label section-gap">Màu súng · 40 token</div>
+    <div class="label section-gap">Màu súng · 120 token</div>
     <div class="tok-grid">${F_SHOP.gun.map((it) => card("gun", it, `background:${it.c}`)).join("")}</div>
-    <div class="label section-gap">Màu dao · 40 token</div>
+    <div class="label section-gap">Màu dao · 120 token</div>
     <div class="tok-grid">${F_SHOP.knife.map((it) => card("knife", it, `background:linear-gradient(90deg, #3b2618 30%, ${it.c} 30%)`)).join("")}</div>
     <div class="label section-gap">Dùng trong ngày</div>
     <div class="tok-grid">
@@ -13492,7 +13527,7 @@ function instQr() {
   };
   grab(); window.addEventListener("hashchange", grab);
 })();
-window.__quiz = { qr: { handle: (t) => qrHandle(t), scan: () => qrScan(), stop: () => qrStop() }, rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), fps: () => ({ FM, FR, F3, FC }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  tok: { TK: () => TK, earn: (n, w) => tokEarn(n, w), spend: (n, w) => tokSpend(n, w), bank: () => bank, rq: (p, m) => tokRoomQids(p, m, 'test'), open: (t) => tokOpen(t) }, exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
+window.__quiz = { qr: { handle: (t) => qrHandle(t), scan: () => qrScan(), stop: () => qrStop() }, rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), fps: () => ({ FM, FR, F3, FC }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  tok: { TK: () => TK, earn: (n, w) => tokEarn(n, w), spend: (n, w) => tokSpend(n, w), bank: () => bank, rq: (p, m) => tokRoomQids(p, m, 'test'), open: (t) => tokOpen(t), vc: (sl) => fVerifyCos(sl) }, exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
 refreshAll();
 initStore();
 })();
