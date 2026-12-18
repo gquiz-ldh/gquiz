@@ -285,6 +285,18 @@ pre.sample { background: var(--paper); border: 1px solid var(--line); border-rad
 .ex-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--card); display: grid; gap: 8px; }
 .ex-card h3 { margin: 0; font-family: var(--f-display); font-size: 18px; overflow-wrap: anywhere; }
 .ex-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ex-proc { border: 1.5px dashed var(--line); border-radius: 14px; padding: 12px 14px; gap: 10px; }
+.ex-proc-opts { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: flex-end; padding-left: 28px; } .ex-proc-opts .field { min-width: 240px; } .ex-proc-opts .hint { flex-basis: 100%; }
+.ex-proc-on .ex-q { -webkit-user-select: none; user-select: none; } .ex-proc-on .ex-q input { -webkit-user-select: text; user-select: text; }
+.ex-warn, .ex-fsgate { position: fixed; inset: 0; z-index: 9500; background: rgba(20, 10, 40, .72); display: grid; place-items: center; padding: 16px; }
+.ex-warn-box, .ex-fsgate-box { background: var(--card); color: var(--ink); border-radius: 18px; padding: 20px 22px; max-width: 440px; display: grid; gap: 12px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+.ex-warn-box p { margin: 0; font-weight: 700; line-height: 1.5; } .ex-fsgate-box p { margin: 0; }
+.ex-away { text-align: left; margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #fff3e0; color: #7a3d00; } .ex-away ul { margin: 6px 0 0; padding-left: 20px; }
+.ex-away-hi { color: #c2410c; font-weight: 800; } .ex-away-lo { color: #b7791f; font-weight: 700; } .chip.warn { background: #fff3e0; color: #b45309; }
+.ex-cls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.ex-cls-chip { border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 14px; font: 700 14px var(--f-body, Nunito), sans-serif; cursor: pointer; }
+.ex-cls-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.ex-cls-add { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; } .ex-cls-add input { flex: 1; min-width: 0; }
 .ex-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ex-runbar { position: sticky; top: 6px; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; background: var(--card); border: 1.5px solid var(--accent); border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 18px rgba(42, 35, 80, 0.12); }
 .ex-timer { font: 700 20px var(--f-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -1364,7 +1376,10 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <div class="grid section-gap">
           <div class="field" style="grid-column:1/-1"><label class="label" for="exTitle">Tên đề</label><input id="exTitle" type="text" maxlength="120" placeholder="Ví dụ: Kiểm tra 15 phút – Phương trình bậc hai"></div>
           <div class="field"><label class="label" for="exKind">Loại kiểm tra</label><select id="exKind"></select></div>
-          <div class="field"><label class="label" for="exCls">Giao cho lớp</label><input id="exCls" type="text" list="exClsList" placeholder="Để trống = mọi lớp"><datalist id="exClsList"></datalist></div>
+          <div class="field" style="grid-column:1/-1"><span class="label" id="exClsLabel">Giao cho lớp · chọn một hoặc nhiều lớp</span>
+            <div class="ex-cls" id="exClsPick" role="group" aria-labelledby="exClsLabel"></div>
+            <div class="ex-cls-add"><input id="exCls" type="text" list="exClsList" maxlength="40" placeholder="Thêm lớp khác, ví dụ 7A (nhiều lớp: 7A, 7B)" aria-label="Thêm lớp"><datalist id="exClsList"></datalist><button class="btn small" id="exClsAdd" type="button">+ Thêm lớp</button></div>
+            <span class="hint" id="exClsHint"></span></div>
           <div class="field"><label class="label" for="exDur">Thời gian làm bài (phút)</label><input id="exDur" type="number" min="1" max="240" value="15"></div>
           <div class="field"><label class="label" for="exMax">Số lần làm tối đa</label><select id="exMax"><option value="1">1 lần</option><option value="2">2 lần</option><option value="3">3 lần</option><option value="5">5 lần</option><option value="0">Không giới hạn</option></select></div>
           <div class="field"><label class="label" for="exOpenAt">Mở đề lúc (không bắt buộc)</label><input id="exOpenAt" type="datetime-local"></div>
@@ -1374,6 +1389,14 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <div class="field" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px">
             <label class="check" for="exShuffle"><input type="checkbox" id="exShuffle" checked> Xáo trộn thứ tự câu và phương án cho mỗi học sinh</label>
             <label class="check" for="exShowRank"><input type="checkbox" id="exShowRank" checked> Cho học sinh xem bảng xếp hạng</label>
+          </div>
+          <div class="field ex-proc" style="grid-column:1/-1">
+            <label class="check" for="exProctor"><input type="checkbox" id="exProctor" checked> <span><b>Giám sát làm bài</b>: ghi lại khi học sinh rời màn hình làm bài (chuyển ứng dụng, mở tab khác, tắt màn hình), chặn sao chép và dán</span></label>
+            <div class="ex-proc-opts" id="exProctorOpts">
+              <div class="field"><label class="label" for="exProctorMax">Khi học sinh rời màn hình</label><select id="exProctorMax"><option value="0">Cảnh báo và ghi lại, không tự nộp</option><option value="2">Tự nộp bài ở lần rời thứ 2</option><option value="3">Tự nộp bài ở lần rời thứ 3</option><option value="5">Tự nộp bài ở lần rời thứ 5</option></select></div>
+              <label class="check" for="exProctorFull"><input type="checkbox" id="exProctorFull"> Bắt buộc toàn màn hình khi làm trên máy tính</label>
+              <span class="hint">Rời màn hình dưới 3 giây (ví dụ thông báo điện thoại bật lên) không tính. Đây là dấu hiệu để thầy cô kiểm tra lại, không phải bằng chứng gian lận.</span>
+            </div>
           </div>
         </div>
 
@@ -10013,6 +10036,7 @@ async function deleteAccount(u) { try { await db.doc("accounts/" + u).delete(); 
 const EX_KINDS = { tx: ["Thường xuyên", 15], gk1: ["Giữa học kỳ I", 45], ck1: ["Cuối học kỳ I", 90], gk2: ["Giữa học kỳ II", 45], ck2: ["Cuối học kỳ II", 90] };
 const EX_ST = { draft: ["Nháp", "grey"], soon: ["Chưa đến giờ", "lv-tb"], open: ["Đang mở", "lv-de"], closed: ["Đã đóng", "lv-kho"] };
 const EX_TYPE_NAME = { mc: "Trắc nghiệm", tf: "Đúng/Sai", short: "Trả lời ngắn" };
+let exClsSel = [], exClsKnown = [];
 let exams = [], attempts = [], exSubbed = false, exMode = "list", exFilter = "all", exRunCtx = null, exEditId = null, exPicked = [], exDetailId = null, exDetailCls = "";
 const exUidPart = (id) => String(id || "").replace(/[^A-Za-z0-9_-]/g, "-");
 const exNum = (x) => (Math.round((+x || 0) * 100) / 100).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
@@ -10023,12 +10047,48 @@ const exToLocal = (ms) => { if (!ms) return ""; const d = new Date(ms - new Date
 const exFromLocal = (v) => v ? new Date(v).getTime() || 0 : 0;
 function exStatus(e, now = Date.now()) { if (!e.open) return "draft"; if (e.openAt && now < e.openAt) return "soon"; if (e.closeAt && now > e.closeAt) return "closed"; return "open"; }
 const exIsTx = (e) => e.kind === "tx";
+/* Một đề giao cho nhiều lớp: e.classes = ["6A","6B"] (đề cũ chỉ có e.cls = "6A") */
+const exClsKey = (c) => String(c || "").toLowerCase().replace(/\s+/g, "").replace(/^lớp/, "");
+const exSplitCls = (t) => String(t || "").split(/[,;\/]+/).map((x) => x.trim().replace(/^lớp\s*/i, "")).filter(Boolean);
+function exClassesOf(e) {
+  const list = Array.isArray(e && e.classes) && e.classes.length ? e.classes : exSplitCls(e && e.cls);
+  const seen = new Set(); return list.filter((c) => { const k = exClsKey(c); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+}
+const exClsLabel = (e) => { const c = exClassesOf(e); return c.length ? "Lớp " + c.join(", ") : "Mọi lớp"; };
+function exClsRender() {
+  const box = $("exClsPick"); if (!box) return;
+  const sel = new Set(exClsSel.map(exClsKey));
+  const all = exClsKnown.slice(); for (const c of exClsSel) if (!all.some((x) => exClsKey(x) === exClsKey(c))) all.push(c);
+  all.sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
+  box.innerHTML = all.map((c) => `<button type="button" class="ex-cls-chip" data-c="${esc(c)}" aria-pressed="${sel.has(exClsKey(c))}">${sel.has(exClsKey(c)) ? "✓ " : ""}Lớp ${esc(c)}</button>`).join("")
+    + (all.length > 1 ? `<button type="button" class="btn small" data-all>${sel.size === all.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}</button>` : "");
+  if (!all.length) box.innerHTML = `<span class="hint">Chưa có lớp nào trong danh sách học sinh. Gõ tên lớp ở ô dưới rồi bấm “+ Thêm lớp”.</span>`;
+  $("exClsHint").textContent = exClsSel.length ? `Giao cho ${exClsSel.length} lớp: ${exClsSel.join(", ")}. Học sinh các lớp khác không thấy đề này.` : "Chưa chọn lớp nào: đề được giao cho mọi lớp.";
+}
+function exClsAddText() {
+  const add = exSplitCls($("exCls").value); if (!add.length) return false;
+  for (const c of add) if (!exClsSel.some((x) => exClsKey(x) === exClsKey(c))) exClsSel.push(c);
+  $("exCls").value = ""; exClsRender(); return true;
+}
+$("exClsPick").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.hasAttribute("data-all")) {
+    const all = [...new Set(exClsKnown.concat(exClsSel))];
+    exClsSel = exClsSel.length >= all.length ? [] : all.filter((c, i) => all.findIndex((x) => exClsKey(x) === exClsKey(c)) === i);
+  } else {
+    const c = b.dataset.c, k = exClsKey(c);
+    exClsSel = exClsSel.some((x) => exClsKey(x) === k) ? exClsSel.filter((x) => exClsKey(x) !== k) : exClsSel.concat(c);
+  }
+  exClsRender();
+});
+$("exClsAdd").addEventListener("click", () => { if (!exClsAddText()) $("exCls").focus(); });
+$("exCls").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); exClsAddText(); } });
 function exForMe(e) {
   if (e.school) { if (isTeacher() ? e.school !== teacherKey() : !studentSources().some((x) => x.key === e.school)) return false; }
   if (isTeacher()) return true;
   if (!e.open) return false;
-  const mine = String(auth.profile?.cls || "").trim().toLowerCase(), want = String(e.cls || "").trim().toLowerCase();
-  return !want || want === mine;
+  const want = exClassesOf(e), mine = exClsKey(auth.profile?.cls);
+  return !want.length || want.some((c) => exClsKey(c) === mine);
 }
 function exQs(e, order) { const by = new Map(bank.map((q) => [q.id, q])); return (order || e.qids || []).map((id) => by.get(id)).filter(Boolean); }
 function exWeight(e, q) { const t = qType(q); return e.scoring === "equal" ? 1 : t === "mc" ? 0.25 : t === "tf" ? 1 : 0.5; }
@@ -10059,7 +10119,7 @@ const exMine = (e) => exAtts(e).filter((a) => a.uid === auth.id);
 const exBest = (list) => list.filter((a) => a.status === "done").sort((x, y) => (y.score - x.score) || ((x.submittedAt - x.startedAt) - (y.submittedAt - y.startedAt)) || (x.submittedAt - y.submittedAt))[0] || null;
 function exRanking(e, cls = "") {
   const by = new Map();
-  for (const a of exAtts(e)) { if (cls && String(a.cls || "").toLowerCase() !== cls.toLowerCase()) continue; if (!by.has(a.uid)) by.set(a.uid, []); by.get(a.uid).push(a); }
+  for (const a of exAtts(e)) { if (cls && exClsKey(a.cls) !== exClsKey(cls)) continue; if (!by.has(a.uid)) by.set(a.uid, []); by.get(a.uid).push(a); }
   const rows = [];
   for (const [uid, list] of by) { const best = exBest(list); if (best) rows.push({ uid, name: best.name || "Học sinh", cls: best.cls || "", best, tries: list.length }); }
   rows.sort((x, y) => (y.best.score - x.best.score) || ((x.best.submittedAt - x.best.startedAt) - (y.best.submittedAt - y.best.startedAt)) || (x.best.submittedAt - y.best.submittedAt));
@@ -10097,7 +10157,7 @@ function exBadge() {
 }
 function exChips(e) {
   const st = EX_ST[exStatus(e)], k = EX_KINDS[e.kind] || EX_KINDS.tx;
-  const c = [[st[0], st[1]], [k[0], ""], ...(!isTeacher() && e.byName ? [[e.byName, ""]] : []), [e.subject || "Toán", "grey"], [e.cls ? "Lớp " + e.cls : "Mọi lớp", "grey"], [(e.qids || []).length + " câu", "grey"], [(e.duration || 15) + " phút", "grey"], [e.maxAttempts ? "Tối đa " + e.maxAttempts + " lần" : "Không giới hạn lượt", "grey"]];
+  const c = [[st[0], st[1]], [k[0], ""], ...(!isTeacher() && e.byName ? [[e.byName, ""]] : []), [e.subject || "Toán", "grey"], [exClsLabel(e), "grey"], [(e.qids || []).length + " câu", "grey"], [(e.duration || 15) + " phút", "grey"], [e.maxAttempts ? "Tối đa " + e.maxAttempts + " lần" : "Không giới hạn lượt", "grey"]];
   return c.map(([t, cls]) => `<span class="chip ${cls}">${esc(t)}</span>`).join(" ");
 }
 function exRenderList() {
@@ -10155,15 +10215,16 @@ $("exKind").addEventListener("change", () => { const d = EX_KINDS[$("exKind").va
 function exOpenForm(e) {
   exEditId = e ? e.id : null;
   $("exFormTitle").textContent = e ? "Sửa đề kiểm tra" : "Tạo đề kiểm tra";
-  $("exTitle").value = e?.title || ""; $("exKind").value = e?.kind || "tx"; $("exCls").value = e?.cls || "";
+  $("exTitle").value = e?.title || ""; $("exKind").value = e?.kind || "tx"; $("exCls").value = ""; exClsSel = e ? exClassesOf(e) : [];
   $("exDur").value = e?.duration || EX_KINDS[e?.kind || "tx"][1]; $("exMax").value = String(e ? (e.maxAttempts ?? 1) : 1);
   if (![...$("exMax").options].some((o) => o.value === $("exMax").value)) $("exMax").insertAdjacentHTML("beforeend", `<option value="${+e.maxAttempts}">${+e.maxAttempts} lần</option>`), $("exMax").value = String(+e.maxAttempts);
   $("exOpenAt").value = exToLocal(e?.openAt); $("exCloseAt").value = exToLocal(e?.closeAt);
   $("exScoring").value = e?.scoring || "2025"; $("exReview").value = e?.review || "full";
-  $("exShuffle").checked = e ? e.shuffle !== false : true; $("exShowRank").checked = e ? e.showRank !== false : true;
+  $("exShuffle").checked = e ? e.shuffle !== false : true; $("exProctor").checked = e ? !!e.proctor : true; $("exProctorMax").value = String(e && e.proctorMax ? e.proctorMax : 0); $("exProctorFull").checked = !!(e && e.proctorFull); $("exProctorOpts").hidden = !$("exProctor").checked; $("exShowRank").checked = e ? e.showRank !== false : true;
   exPicked = e ? (e.qids || []).filter((id) => bank.some((q) => q.id === id)) : [];
   const classes = [...new Set(profilesAll.concat(accountsAll || []).map((p) => p.cls).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
   $("exClsList").innerHTML = classes.map((c) => `<option value="${esc(c)}">`).join("");
+  exClsKnown = classes.filter((c, i) => classes.findIndex((x) => exClsKey(x) === exClsKey(c)) === i); exClsRender();
   fillSelect($("exFTopic"), topicsFor("", vis()), "Mọi chủ đề"); fillSelect($("exFGrade"), grades(), "Mọi lớp", (g) => "Lớp " + g);
   $("exFormErr").textContent = "";
   if (e && attempts.some((a) => a.examId === e.id)) $("exFormErr").textContent = "Đề đã có học sinh làm. Đổi câu hỏi hoặc cách tính điểm sẽ làm thay đổi điểm các bài đã nộp.";
@@ -10219,7 +10280,8 @@ async function exSave(open) {
   const rank = { mc: 0, tf: 1, short: 2 };
   const qids = qs.slice().sort((a, b) => rank[qType(a)] - rank[qType(b)]).map((q) => q.id); /* TN → Đ/S → TLN như đề thi mới */
   const old = exEditId ? exams.find((x) => x.id === exEditId) : null;
-  const doc = { title, kind: $("exKind").value, subject: old?.subject || curSubject, cls: $("exCls").value.trim(), school: old && old.school ? old.school : teacherKey(), schoolName: old && old.school ? old.schoolName || "" : mySchoolName(), duration: dur, maxAttempts: +$("exMax").value || 0, openAt, closeAt, scoring: $("exScoring").value, review: $("exReview").value, shuffle: $("exShuffle").checked, showRank: $("exShowRank").checked, qids, open: !!open, by: auth.id, byName: auth.name, createdAt: old?.createdAt || Date.now(), updatedAt: Date.now() };
+  exClsAddText(); const clsList = exClsSel.slice(), proc = { proctor: $("exProctor").checked, proctorMax: $("exProctor").checked ? +$("exProctorMax").value || 0 : 0, proctorFull: $("exProctor").checked && $("exProctorFull").checked };
+  const doc = { title, kind: $("exKind").value, subject: old?.subject || curSubject, cls: clsList.join(", "), classes: clsList, ...proc, school: old && old.school ? old.school : teacherKey(), schoolName: old && old.school ? old.schoolName || "" : mySchoolName(), duration: dur, maxAttempts: +$("exMax").value || 0, openAt, closeAt, scoring: $("exScoring").value, review: $("exReview").value, shuffle: $("exShuffle").checked, showRank: $("exShowRank").checked, qids, open: !!open, by: auth.id, byName: auth.name, createdAt: old?.createdAt || Date.now(), updatedAt: Date.now() };
   const b1 = $("exSaveDraft"), b2 = $("exSaveOpen"); b1.disabled = b2.disabled = true;
   try {
     if (exEditId) await db.doc("exams/" + exEditId).set(doc); else await db.collection("exams").add(doc);
@@ -10227,10 +10289,72 @@ async function exSave(open) {
   } catch (e) { err(permErr(e) ? "Bạn không có quyền tạo đề." : "Không lưu được: " + (e?.code || e?.message || "lỗi")); }
   finally { b1.disabled = b2.disabled = false; }
 }
+$("exProctor").addEventListener("change", () => { $("exProctorOpts").hidden = !$("exProctor").checked; });
 $("exSaveDraft").addEventListener("click", () => exSave(false));
 $("exSaveOpen").addEventListener("click", () => exSave(true));
 
 /* ---------- Học sinh: làm bài ---------- */
+/* ---------- Giám sát làm bài: ghi lại khi học sinh rời màn hình làm bài ---------- */
+const EX_AWAY_MIN = 3000;   // rời dưới 3 giây (thông báo bật lên…) không tính
+const exAwayN = (a) => +(a && (a.awayN ?? (Array.isArray(a.away) ? a.away.length : 0))) || 0;
+const exAwayMs = (a) => +(a && (a.awayMs ?? (Array.isArray(a.away) ? a.away.reduce((s, x) => s + (+x.ms || 0), 0) : 0))) || 0;
+const exAwayTxt = (a) => { const n = exAwayN(a); return n ? `${n} lần · ${exDurTxt(exAwayMs(a))}` : "0"; };
+const exFullWanted = (e) => !!(e && e.proctor && e.proctorFull && !matchMedia("(pointer: coarse)").matches);
+function exReqFull(e) { if (exFullWanted(e) && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
+function exProcStart(ctx, box) {
+  const e = ctx.e, att = ctx.att; if (!e.proctor) return;
+  box.classList.add("ex-proc-on");
+  ctx.away = Array.isArray(att.away) ? att.away.slice() : [];
+  const key = "gquiz-exam-away-" + att.id, st = { hidden: document.hidden, blur: false, view: false, fs: false };
+  let since = 0, qAt = 0;
+  const curQ = () => { const cs = box.querySelectorAll(".ex-q"); for (let i = 0; i < cs.length; i++) if (cs[i].getBoundingClientRect().bottom > 90) return i + 1; return cs.length; };
+  const save = () => { if (att.preview) return; const n = ctx.away.length, ms = ctx.away.reduce((s, x) => s + x.ms, 0); db.doc("attempts/" + att.id).update({ away: ctx.away, awayN: n, awayMs: ms }).catch(() => {}); };
+  const record = (at, ms, q) => {
+    if (ctx.done) return;
+    ctx.away.push({ at, ms: Math.round(ms), q: q || 0 }); save();
+    const n = ctx.away.length, max = +e.proctorMax || 0;
+    if (max && n >= max) { exProcWarn(ctx, `Em đã rời màn hình làm bài ${n} lần. Bài đã được nộp tự động theo quy định của đề.`, true); exSubmit(true, "away"); return; }
+    exProcWarn(ctx, `⚠ Em vừa rời màn hình làm bài (lần ${n}, ${exDurTxt(ms)}).` + (max ? ` Rời lần thứ ${max} bài sẽ tự nộp.` : " Thầy cô sẽ thấy số lần rời màn hình."));
+  };
+  const update = () => {
+    if (ctx.done) return;
+    const away = st.hidden || st.blur || st.view || st.fs;
+    if (away && !since) { since = Date.now(); qAt = curQ(); try { localStorage.setItem(key, since + "|" + qAt); } catch (er) {} }
+    else if (!away && since) { const at = since, ms = Date.now() - since; since = 0; try { localStorage.removeItem(key); } catch (er) {} if (ms >= EX_AWAY_MIN) record(at, ms, qAt); }
+    const fsBox = document.querySelector(".ex-fsgate"); if (fsBox) fsBox.hidden = !st.fs;
+  };
+  const on = [
+    [document, "visibilitychange", () => { st.hidden = document.hidden; update(); }],
+    [window, "blur", () => { st.blur = true; update(); }],
+    [window, "focus", () => { st.blur = false; update(); }],
+    [window, "hashchange", () => { st.view = location.hash !== "#exam"; update(); }],
+    [window, "pagehide", () => { if (!since && !ctx.done) { try { localStorage.setItem(key, Date.now() + "|" + curQ()); } catch (er) {} } }],
+    [document, "fullscreenchange", () => { if (!exFullWanted(e)) return; if (document.fullscreenElement) ctx.fsSeen = true; st.fs = !!ctx.fsSeen && !document.fullscreenElement; update(); }],
+    [box, "copy", (ev) => ev.preventDefault()], [box, "cut", (ev) => ev.preventDefault()], [box, "paste", (ev) => { ev.preventDefault(); toast("Đề có giám sát: không dán được vào bài làm."); }], [box, "contextmenu", (ev) => ev.preventDefault()],
+  ];
+  on.forEach(([t, n, f]) => t.addEventListener(n, f));
+  if (exFullWanted(e)) {
+    const g = document.createElement("div"); g.className = "ex-fsgate"; g.hidden = true;
+    g.innerHTML = `<div class="ex-fsgate-box"><b>Đề này yêu cầu làm bài ở chế độ toàn màn hình</b><p>Em đã thoát toàn màn hình. Thời gian rời khỏi bài đang được ghi lại.</p><button class="btn primary" type="button">⛶ Quay lại toàn màn hình</button></div>`;
+    g.querySelector("button").onclick = () => exReqFull(e);
+    box.appendChild(g);
+    // chỉ bắt buộc khi máy đã vào được toàn màn hình (máy/khung không cho phép thì không phạt học sinh)
+    ctx.fsSeen = !!document.fullscreenElement; setTimeout(() => { if (document.fullscreenElement) ctx.fsSeen = true; }, 800);
+  }
+  ctx.procStop = () => { on.forEach(([t, n, f]) => t.removeEventListener(n, f)); try { localStorage.removeItem(key); } catch (er) {} if (document.fullscreenElement && exFullWanted(e)) document.exitFullscreen().catch(() => {}); box.classList.remove("ex-proc-on"); };
+  // đóng trang giữa chừng rồi mở lại: tính khoảng thời gian đã rời
+  let prev = ""; try { prev = localStorage.getItem(key) || ""; } catch (er) {}
+  if (prev) { const [t0, q] = prev.split("|").map(Number); try { localStorage.removeItem(key); } catch (er) {} if (t0 && Date.now() - t0 >= EX_AWAY_MIN) setTimeout(() => record(t0, Date.now() - t0, q), 300); }
+  update();
+}
+function exProcWarn(ctx, text, final) {
+  document.querySelectorAll(".ex-warn").forEach((x) => x.remove());
+  const w = document.createElement("div"); w.className = "ex-warn"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-modal", "true");
+  w.innerHTML = `<div class="ex-warn-box"><p></p><button class="btn primary" type="button">${final ? "Xem kết quả" : "Tiếp tục làm bài"}</button></div>`;
+  w.querySelector("p").textContent = text;
+  w.querySelector("button").onclick = () => { w.remove(); if (!final && ctx && !ctx.done) exReqFull(ctx.e); };
+  (document.fullscreenElement || document.body).appendChild(w); w.querySelector("button").focus();
+}
 async function exStart(e, preview = false) {
   const qids = (e.qids || []).filter((id) => bank.some((q) => q.id === id));
   if (!qids.length) { toast("Đề chưa có câu hỏi"); return; }
@@ -10239,9 +10363,15 @@ async function exStart(e, preview = false) {
   const order = e.shuffle !== false ? ["mc", "tf", "short"].flatMap((t) => shuffle(qids.filter((id) => qType(byId.get(id)) === t))) : qids, perm = {};
   if (e.shuffle !== false) for (const q of exQs(e, qids)) if (qType(q) === "mc") perm[q.id] = shuffle(q.choices.map((_, i) => i));
   const base = { examId: e.id, uid: auth.id, name: auth.name, cls: auth.profile?.cls || "", status: "doing", startedAt: Date.now(), order, perm, answers: {} };
-  if (preview) { exRun(e, { ...base, id: "preview", n: 0, preview: true }); return; }
+  if (preview) { exReqFull(e); exRun(e, { ...base, id: "preview", n: 0, preview: true }); return; }
   if (exStatus(e) !== "open") { toast("Đề chưa mở hoặc đã đóng"); return; }
-  const mine = exMine(e), doing = mine.find((a) => a.status === "doing"); if (doing) { exRun(e, doing); return; }
+  const mine = exMine(e), doing = mine.find((a) => a.status === "doing"); if (doing) { exReqFull(e); exRun(e, doing); return; }
+  if (e.proctor) {
+    const max = +e.proctorMax || 0;
+    const ok = await askConfirm("Đề này có giám sát làm bài. Trong lúc làm, nếu em chuyển sang ứng dụng khác, mở tab khác hoặc tắt màn hình, GQUIZ sẽ ghi lại và thầy cô sẽ thấy." + (max ? ` Rời màn hình lần thứ ${max} bài sẽ tự nộp.` : "") + (exFullWanted(e) ? " Bài làm ở chế độ toàn màn hình." : "") + " Không sao chép, dán được trong bài. Bắt đầu làm bài?", "Bắt đầu làm bài", "Để sau");
+    if (!ok) return;
+    exReqFull(e);
+  }
   const used = new Set(mine.map((a) => a.n)), max = +e.maxAttempts || 0; let n = 1; while (used.has(n)) n++;
   if (max && n > max) { toast("Bạn đã hết lượt làm bài này"); return; }
   const id = e.id + "__" + exUidPart(auth.id) + "__" + n, att = { ...base, n };
@@ -10251,7 +10381,7 @@ async function exStart(e, preview = false) {
   exRun(e, { id, ...att });
 }
 function exRun(e, att) {
-  if (exRunCtx) { clearInterval(exRunCtx.timer); }
+  if (exRunCtx) { clearInterval(exRunCtx.timer); if (exRunCtx.procStop) exRunCtx.procStop(); }
   let saved = null; try { saved = JSON.parse(localStorage.getItem("gquiz-exam-" + att.id) || "null"); } catch (er) {}
   const ctx = exRunCtx = { e, att, answers: { ...(att.answers || {}), ...(saved || {}) }, done: false, timer: null, saveT: null };
   const qs = exQs(e, att.order), box = $("exRun"); box.innerHTML = "";
@@ -10323,22 +10453,25 @@ function exRun(e, att) {
     if (left <= 0 && !ctx.done) exSubmit(true);
   };
   refresh(); tick(); ctx.timer = setInterval(tick, 1000);
+  exProcStart(ctx, box);
   mathReady().catch(() => {});
 }
 window.addEventListener("beforeunload", (ev) => { if (exRunCtx && !exRunCtx.done && !exRunCtx.att.preview) { ev.preventDefault(); ev.returnValue = ""; } });
-async function exSubmit(auto) {
+async function exSubmit(auto, reason) {
   const c = exRunCtx; if (!c || c.done) return;
   c.done = true; clearTimeout(c.saveT);
   const g = exGrade(c.e, { ...c.att, answers: c.answers });
   const fin = { answers: c.answers, status: "done", submittedAt: Math.min(Date.now(), c.att.preview ? Date.now() : exDeadline(c.e, c.att) + 30000), ...g, auto: !!auto };
+  if (reason) fin.autoReason = reason;
+  if (c.away) { fin.away = c.away; fin.awayN = c.away.length; fin.awayMs = c.away.reduce((s, x) => s + x.ms, 0); }
   if (!c.att.preview) {
     try { await db.doc("attempts/" + c.att.id).update(fin); }
-    catch (er) { c.done = false; toast("Chưa nộp được bài. Kiểm tra mạng, trang sẽ tự thử lại."); setTimeout(() => exSubmit(auto), 5000); return; }
+    catch (er) { c.done = false; toast("Chưa nộp được bài. Kiểm tra mạng, trang sẽ tự thử lại."); setTimeout(() => exSubmit(auto, reason), 5000); return; }
   }
-  clearInterval(c.timer); exRunCtx = null;
+  clearInterval(c.timer); if (c.procStop) c.procStop(); exRunCtx = null;
   if (!c.att.preview) { const i = attempts.findIndex((x) => x.id === c.att.id); if (i >= 0) attempts[i] = { ...attempts[i], ...fin }; else attempts.push({ ...c.att, ...fin }); exBadge(); }
   try { localStorage.removeItem("gquiz-exam-" + c.att.id); } catch (er) {}
-  if (auto) toast("Hết giờ, bài đã được nộp tự động");
+  if (auto && reason !== "away") toast("Hết giờ, bài đã được nộp tự động");
   exShowResult(c.e, { ...c.att, ...fin });
 }
 
@@ -10351,11 +10484,17 @@ function exShowResult(e, a) {
   card.innerHTML = `<div class="hint ex-rt"></div><div class="ex-score"></div><div class="ex-rl"></div><div class="ex-meta ex-rc"></div><div class="ex-acts"></div>`;
   card.querySelector(".ex-rt").textContent = (a.preview ? "Làm thử · " : "") + (e.title || "Đề kiểm tra") + (a.name && a.uid !== auth.id ? " · " + a.name : "");
   card.querySelector(".ex-score").textContent = exNum(a.score) + " điểm";
-  card.querySelector(".ex-rl").textContent = `Đúng hoàn toàn ${a.correct}/${a.total} câu · thời gian làm ${exDurTxt((a.submittedAt || Date.now()) - a.startedAt)}` + (a.auto ? " · tự nộp khi hết giờ" : "");
+  card.querySelector(".ex-rl").textContent = `Đúng hoàn toàn ${a.correct}/${a.total} câu · thời gian làm ${exDurTxt((a.submittedAt || Date.now()) - a.startedAt)}` + (a.autoReason === "away" ? " · tự nộp do rời màn hình quá số lần" : a.auto ? " · tự nộp khi hết giờ" : "");
   const chips = [];
   if (!a.preview) chips.push(`Lần ${a.n}${max ? "/" + max : ""}`);
+  if (e.proctor || exAwayN(a)) chips.push(exAwayN(a) ? `Rời màn hình ${exAwayTxt(a)}` : "Không rời màn hình");
   if (me && e.showRank !== false && !a.preview) chips.push(`Hạng ${me.rank}/${r.length}` + (me.best.id !== a.id ? ` (theo lần cao nhất ${exNum(me.best.score)})` : ""));
-  card.querySelector(".ex-rc").innerHTML = chips.map((t) => `<span class="chip">${esc(t)}</span>`).join(" ");
+  card.querySelector(".ex-rc").innerHTML = chips.map((t) => `<span class="chip${/^Rời màn hình/.test(t) ? " warn" : ""}">${esc(t)}</span>`).join(" ");
+  if (teacherView && exAwayN(a) && Array.isArray(a.away)) {
+    const d = document.createElement("div"); d.className = "ex-away";
+    d.innerHTML = `<b>Rời màn hình ${exAwayN(a)} lần</b><ul>${a.away.map((x) => `<li>${esc(new Date(x.at).toLocaleTimeString("vi-VN"))} · ${x.q ? "đang ở câu " + x.q + " · " : ""}rời ${esc(exDurTxt(x.ms))}</li>`).join("")}</ul>`;
+    card.insertBefore(d, card.querySelector(".ex-acts"));
+  }
   const acts = card.querySelector(".ex-acts");
   const btn = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = label; b.onclick = fn; acts.appendChild(b); return b; };
   btn("Về danh sách đề", "", () => { exShowPane("list"); exRenderList(); });
@@ -10397,6 +10536,19 @@ function exShowResult(e, a) {
 
 /* ---------- Bảng xếp hạng, thống kê ---------- */
 function exOpenDetail(id) { exDetailId = id; exDetailCls = ""; exShowPane("detail"); location.hash = "exam"; show("exam"); exRenderDetail(); }
+/* Bảng so sánh các lớp cùng làm một đề */
+function exClsCompare(e, classes, all) {
+  const roster = (c) => (profilesAll || []).concat(accountsAll || []).filter((p) => p && p.role !== "teacher" && exClsKey(p.cls) === exClsKey(c)).reduce((m, p) => m.add(p.id || p.uid || p.username || p.name), new Set()).size;
+  const wrap = document.createElement("div"); wrap.className = "ex-tablewrap section-gap";
+  const rowsHtml = classes.map((c) => {
+    const sc = all.filter((r) => exClsKey(r.cls) === exClsKey(c)).map((r) => r.best.score), n = roster(c);
+    const avg = sc.length ? sc.reduce((s, x) => s + x, 0) / sc.length : null, pass = sc.filter((x) => x >= 5).length;
+    return `<tr><td><button class="btn small" type="button" data-c="${esc(c)}">Lớp ${esc(c)}</button></td><td>${sc.length}${n ? " / " + n : ""}</td><td><b>${avg === null ? "–" : exNum(avg)}</b></td><td>${sc.length ? exNum(Math.max(...sc)) : "–"}</td><td>${sc.length ? Math.round(pass / sc.length * 100) + "%" : "–"}</td><td>${sc.length ? sc.filter((x) => x >= 8).length : "–"}</td></tr>`;
+  }).join("");
+  wrap.innerHTML = `<div class="label" style="margin-bottom:6px">So sánh các lớp</div><table class="ex-table ex-cmp"><thead><tr><th>Lớp</th><th>Đã nộp</th><th>Điểm TB</th><th>Cao nhất</th><th>Trên TB (≥ 5)</th><th>Giỏi (≥ 8)</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="hint" style="margin-top:6px">Bấm tên lớp để xem bảng điểm riêng của lớp đó.</div>`;
+  wrap.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => { exDetailCls = b.dataset.c; exRenderDetail(); });
+  return wrap;
+}
 function exRenderDetail() {
   const e = exams.find((x) => x.id === exDetailId), box = $("exDetail");
   if (!e) { exShowPane("list"); exRenderList(); return; }
@@ -10408,7 +10560,9 @@ function exRenderDetail() {
   const back = document.createElement("button"); back.className = "btn small"; back.textContent = "Quay lại"; back.onclick = () => { exShowPane("list"); exRenderList(); }; head.appendChild(back);
   box.appendChild(head);
   if (!t && e.showRank === false) { box.insertAdjacentHTML("beforeend", `<p class="hint section-gap">Giáo viên không mở bảng xếp hạng cho đề này.</p>`); return; }
-  const classes = [...new Set(all.map((r) => r.cls).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
+  const assigned = exClassesOf(e), classes = [];
+  for (const c of assigned.concat(all.map((r) => r.cls).filter(Boolean))) if (!classes.some((x) => exClsKey(x) === exClsKey(c))) classes.push(c);
+  classes.sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
   const tools = document.createElement("div"); tools.className = "row section-gap"; tools.style.flexWrap = "wrap"; tools.style.gap = "8px";
   if (classes.length > 1) {
     const sel = document.createElement("select"); sel.innerHTML = `<option value="">Tất cả các lớp</option>` + classes.map((c) => `<option value="${esc(c)}">Lớp ${esc(c)}</option>`).join(""); sel.value = exDetailCls;
@@ -10417,6 +10571,7 @@ function exRenderDetail() {
   if (t) { const xb = document.createElement("button"); xb.className = "btn small"; xb.textContent = "Xuất Excel"; xb.onclick = () => exExport(e, rows); tools.appendChild(xb); }
   box.appendChild(tools);
   const sc = rows.map((r) => r.best.score);
+  if (t && !exDetailCls && classes.length > 1) box.appendChild(exClsCompare(e, classes, all));
   if (t && sc.length) {
     const avg = sc.reduce((s, x) => s + x, 0) / sc.length, band = (lo, hi) => sc.filter((x) => x >= lo && x < hi).length;
     const st = document.createElement("div"); st.className = "ex-stats section-gap";
@@ -10424,14 +10579,16 @@ function exRenderDetail() {
     box.appendChild(st);
   }
   if (!rows.length) { box.insertAdjacentHTML("beforeend", `<div class="empty section-gap"><b>Chưa có bài nộp</b>Khi học sinh nộp bài, điểm và thứ hạng sẽ hiện ở đây.</div>`); return; }
+  const procCol = !!e.proctor || rows.some((r) => exAwayN(r.best));
   const wrap = document.createElement("div"); wrap.className = "ex-tablewrap section-gap";
   const tb = document.createElement("table"); tb.className = "ex-table";
-  tb.innerHTML = `<thead><tr><th>Hạng</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Đúng</th><th>Số lần</th><th>Thời gian</th><th>Nộp lúc</th>${t ? "<th></th>" : ""}</tr></thead><tbody></tbody>`;
+  tb.innerHTML = `<thead><tr><th>Hạng</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Đúng</th><th>Số lần</th><th>Thời gian</th><th>Nộp lúc</th>${t && procCol ? "<th>Rời màn hình</th>" : ""}${t ? "<th></th>" : ""}</tr></thead><tbody></tbody>`;
   const body = tb.querySelector("tbody");
   for (const r of rows) {
     const tr = document.createElement("tr"); if (r.uid === auth.id) tr.className = "me";
     const cells = [r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank, r.name + (r.uid === auth.id ? " (bạn)" : ""), r.cls, exNum(r.best.score), `${r.best.correct}/${r.best.total}`, r.tries + (e.maxAttempts ? "/" + e.maxAttempts : ""), exDurTxt(r.best.submittedAt - r.best.startedAt), exWhen(r.best.submittedAt)];
     cells.forEach((v, i) => { const td = document.createElement("td"); td.textContent = String(v); if (i === 3) td.style.fontWeight = "800"; tr.appendChild(td); });
+    if (t && procCol) { const td = document.createElement("td"); const n = exAwayN(r.best); td.textContent = exAwayTxt(r.best); td.style.whiteSpace = "nowrap"; if (n && n >= Math.min(3, +e.proctorMax || 3)) td.className = "ex-away-hi"; else if (n) td.className = "ex-away-lo"; tr.appendChild(td); }
     if (t) {
       const td = document.createElement("td"); td.style.whiteSpace = "nowrap";
       const vb = document.createElement("button"); vb.className = "btn small"; vb.textContent = "Xem bài"; vb.onclick = () => exShowResult(e, r.best); td.appendChild(vb);
@@ -10464,11 +10621,11 @@ function exRenderDetail() {
   mathReady().catch(() => {});
 }
 async function exExport(e, rows) {
-  const data = [["Hạng", "Họ tên", "Lớp", "Điểm", "Số câu đúng", "Tổng số câu", "Số lần làm", "Thời gian làm (phút)", "Nộp lúc"]];
-  for (const r of rows) data.push([r.rank, r.name, r.cls, r.best.score, r.best.correct, r.best.total, r.tries, Math.round((r.best.submittedAt - r.best.startedAt) / 6000) / 10, exWhen(r.best.submittedAt)]);
+  const data = [["Hạng", "Họ tên", "Lớp", "Điểm", "Số câu đúng", "Tổng số câu", "Số lần làm", "Thời gian làm (phút)", "Nộp lúc", "Rời màn hình (lần)", "Thời gian rời màn hình (giây)"]];
+  for (const r of rows) data.push([r.rank, r.name, r.cls, r.best.score, r.best.correct, r.best.total, r.tries, Math.round((r.best.submittedAt - r.best.startedAt) / 6000) / 10, exWhen(r.best.submittedAt), exAwayN(r.best), Math.round(exAwayMs(r.best) / 1000)]);
   try {
     await loadScript(LIB.xlsx);
-    const ws = window.XLSX.utils.aoa_to_sheet(data); ws["!cols"] = [{ wch: 6 }, { wch: 28 }, { wch: 8 }, { wch: 8 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 18 }, { wch: 20 }];
+    const ws = window.XLSX.utils.aoa_to_sheet(data); ws["!cols"] = [{ wch: 6 }, { wch: 28 }, { wch: 8 }, { wch: 8 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 26 }];
     const wb = window.XLSX.utils.book_new(); window.XLSX.utils.book_append_sheet(wb, ws, "Kết quả");
     const out = window.XLSX.write(wb, { type: "array", bookType: "xlsx" });
     const name = "ket-qua-" + (e.title || "de").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) + ".xlsx";
