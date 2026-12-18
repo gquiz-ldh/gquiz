@@ -1009,6 +1009,17 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .inst-go { font-size: 18px; padding: 12px 22px; } .inst-url { word-break: break-all; }
 .r-qrbig-box .hint { overflow-wrap: anywhere; color: #6d6890; }
 .r-mp .label { display: block; margin-bottom: 8px; }
+.r-teams { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+.r-teams span { flex: 1; min-width: 120px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--tc); color: var(--ink); font-weight: 700; }
+.r-teams span b { color: var(--tc); }
+.r-tw { margin: 10px 0 14px; padding: 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+.r-tw-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.r-rope { position: relative; height: 18px; border-radius: 9px; background: linear-gradient(90deg, #e0523f33, #ffffff00 45%, #ffffff00 55%, #2f6fd633); border: 1px solid var(--line); }
+.r-rope i { position: absolute; top: -5px; width: 8px; height: 26px; margin-left: -4px; border-radius: 4px; background: #e23b3b; transition: left .4s; }
+.r-rope span { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--ink); opacity: .4; }
+.r-tw-hp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .r-tw-hp > div { display: grid; gap: 4px; } @media (max-width: 560px) { .r-tw-hp { grid-template-columns: 1fr; } }
+.tug-panels.tug-one { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
+#rRoom .b-slot { flex-wrap: wrap; } #rRoom .b-slot > div { flex: 1 1 120px; min-width: 0; } #rRoom .b-slot .btn.small[data-team] { margin-left: auto; }
 .r-stand { display: grid; gap: 4px; margin-top: 10px; text-align: left; }
 .r-stand div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--paper); }
 .r-stand div.me { outline: 2px solid var(--accent); }
@@ -1038,7 +1049,10 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
 .f-cross::before { left: 12px; top: 0; width: 2px; height: 26px; clip-path: polygon(0 0,100% 0,100% 38%,0 38%,0 62%,100% 62%,100% 100%,0 100%); }
 .f-cross::after { top: 12px; left: 0; height: 2px; width: 26px; clip-path: polygon(0 0,38% 0,38% 100%,0 100%,0 0,62% 0,100% 0,100% 100%,62% 100%); }
 .f-hitm { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; transform: translate(-50%,-50%) rotate(45deg); opacity: 0; border: 3px dashed #ffe14d; border-radius: 4px; }
-.f-hitm.on { animation: fHit .25s ease-out; } @keyframes fHit { 0% { opacity: 1; } 100% { opacity: 0; } }
+.f-hitm.on { animation: fHit .25s ease-out; } .f-hitm.head { border-color: #ff3b3b; border-style: solid; width: 42px; height: 42px; }
+.f-dmg { position: absolute; left: 50%; top: calc(50% + 34px); transform: translateX(-50%); font: 900 15px Nunito, sans-serif; color: #fff; text-shadow: 0 1px 3px #000; opacity: 0; pointer-events: none; white-space: nowrap; }
+.f-dmg.on { animation: fDmgA .7s ease-out; } .f-dmg.z2 { color: #ffdf3b; font-size: 18px; } .f-dmg.z0 { color: #cfe3ff; }
+@keyframes fDmgA { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -18px); } } @keyframes fHit { 0% { opacity: 1; } 100% { opacity: 0; } }
 .f-dmg { position: absolute; inset: 0; opacity: 0; box-shadow: inset 0 0 90px 30px rgba(255,60,90,.8); }
 .f-dmg.on { animation: fHit .45s ease-out; }
 .f-bl { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); display: grid; gap: 4px; min-width: 180px; }
@@ -1261,16 +1275,6 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
         <div id="gRaceOpts" class="section-gap" hidden>
           <span class="label">Chọn màu xe</span>
           <div id="gCarPick"></div>
-          <div class="r-mp" id="rMp">
-            <span class="label">Đua cùng bạn bè · 2–4 người trên cùng một đường đua</span>
-            <div class="b-actions">
-              <button class="btn" id="rRandom" type="button">Ghép phòng ngẫu nhiên</button>
-              <button class="btn" id="rCreate" type="button">Tạo phòng đua</button>
-              <span class="b-joinrow"><input id="rCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng đua xe" autocomplete="off"><button class="btn" id="rJoinBtn" type="button">Vào phòng</button><button class="btn qr-icon" type="button" data-qrscan aria-label="Quét mã QR để vào phòng" title="Quét mã QR">📷</button></span>
-            </div>
-            <div class="hint" style="margin-top:8px">Cả phòng trả lời cùng một bộ câu hỏi theo vòng đang chọn. Trả lời đúng và nhanh thì xe chạy nhanh, sai thì xe đâm chướng ngại và chậm lại. Ai về đích trước thắng.</div>
-            <div class="notice warn" id="rOnlineNote" style="margin-top:8px" hidden>Đăng nhập để tạo phòng và đua cùng bạn bè.</div>
-          </div>
         </div>
         <div id="gMobaOpts" class="section-gap" hidden>
           <span class="label">Chọn tướng</span>
@@ -1327,16 +1331,27 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <div class="notice warn section-gap" id="fOnlineNote" hidden>Đăng nhập để tạo phòng và chơi cùng bạn bè. Không cần mạng vẫn chơi được với máy.</div>
           <details class="b-rules section-gap"><summary>Luật chơi và phím bấm</summary>
             <ul>
-              <li><b>Điện thoại</b> (xoay ngang): ngón trái kéo ở nửa trái màn hình để di chuyển (cần điều hướng). Ngón phải vuốt để xoay hướng nhìn. <b>Giữ nút 🎯 để bắn liên thanh</b>, vừa giữ vừa kéo để ngắm. Nút 🔪/🔫 đổi vũ khí, nút ⟳ nạp đạn.</li>
-              <li><b>Máy tính</b>: W A S D di chuyển, bấm vào màn chơi để khoá chuột rồi di chuột để xoay, <b>giữ chuột trái (hoặc Dấu cách) để bắn liên thanh</b>. Q (hoặc 1 / 2) đổi súng – dao, R nạp đạn, Esc mở lại chuột.</li>
+              <li><b>Điện thoại</b> (xoay ngang): ngón trái kéo ở nửa trái màn hình để di chuyển (cần điều hướng). Ngón phải vuốt (trái – phải, lên – xuống) để di chuyển tâm ngắm. <b>Giữ nút 🎯 để bắn liên thanh</b>, vừa giữ vừa kéo nút bắn để di chuyển tâm ngắm. Nút 🔪/🔫 đổi vũ khí, nút ⟳ nạp đạn.</li>
+              <li><b>Máy tính</b>: W A S D di chuyển, bấm vào màn chơi để khoá chuột rồi di chuột để ngắm (cả lên – xuống), <b>giữ chuột trái (hoặc Dấu cách) để bắn liên thanh</b>. Q (hoặc 1 / 2) đổi súng – dao, R nạp đạn, Esc mở lại chuột.</li>
               <li>Súng: băng đạn <b>20 viên</b>, hết băng tự động nạp (1,6 giây) từ đạn dự trữ. Hộp đạn vàng trên bản đồ cho thêm 30 viên, xuất hiện lại sau 12 giây.</li>
-              <li>Dao: đánh gần rất mạnh, không tốn đạn, cầm dao chạy nhanh hơn.</li>
+              <li><b>Sát thương theo vị trí trúng</b>: đầu 18 (cao nhất 🎯), thân 9, chân 6. Ngắm cao lên đầu để hạ nhanh hơn.</li>
+              <li>Dao: đánh gần, mỗi nhát 20 sát thương, không tốn đạn, cầm dao chạy nhanh hơn.</li>
               <li>Đạn là bóng sơn: trúng thì mất máu, hết máu thì bị hạ và hồi sinh sau 3 giây ở vị trí an toàn.</li>
               <li>Trận dài tối đa 5 phút. Thầy cô tạo phòng sẽ xem trận trực tiếp ở chế độ khán giả (toàn cảnh hoặc theo từng học sinh).</li>
             </ul>
           </details>
         </div>
         <div class="row section-gap" id="gStartRow"><button class="btn primary" id="gStart">Vào trận</button><span class="stat" id="gInfo"></span></div>
+        <div class="r-mp" id="rMp" hidden>
+            <span class="label" id="rMpTitle">Chơi theo phòng · 2–8 người</span>
+            <div class="b-actions">
+              <button class="btn" id="rRandom" type="button">Ghép phòng ngẫu nhiên</button>
+              <button class="btn" id="rCreate" type="button">Tạo phòng đua</button>
+              <span class="b-joinrow"><input id="rCode" type="text" inputmode="numeric" maxlength="5" placeholder="Mã phòng" aria-label="Mã phòng chơi" autocomplete="off"><button class="btn" id="rJoinBtn" type="button">Vào phòng</button><button class="btn qr-icon" type="button" data-qrscan aria-label="Quét mã QR để vào phòng" title="Quét mã QR">📷</button></span>
+            </div>
+            <div class="hint" style="margin-top:8px" id="rMpHint"></div>
+            <div class="notice warn" id="rOnlineNote" style="margin-top:8px" hidden>Đăng nhập để tạo phòng và chơi cùng bạn bè.</div>
+          </div>
         <div id="gEmpty" class="notice warn section-gap" hidden>Chưa có câu hỏi phù hợp. Đổi chủ đề, lớp, hoặc thêm câu hỏi trong mục Thêm bằng Claude và Nhập từ tệp.</div>
         <div id="liveHostBox" class="live-box section-gap" hidden>
           <div class="live-host" id="liveHostWrap" hidden>
@@ -1370,7 +1385,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
             <div class="f-feed" id="fFeed"></div>
             <div class="f-board" id="fBoard" hidden></div>
             <div class="f-dmg" id="fDmg"></div>
-            <div class="f-cross"></div><div class="f-hitm" id="fHitm"></div>
+            <div class="f-cross"></div><div class="f-hitm" id="fHitm"></div><div class="f-dmg" id="fDmg"></div>
             <div class="f-toast" id="fToast"></div>
             <div class="f-dead" id="fDead" hidden></div>
             <div class="f-bl"><div class="f-hp"><i id="fHpBar"></i><span>❤ <b id="fHpTxt">100</b></span></div><div class="f-ammo" id="fAmmo"></div></div>
@@ -5872,7 +5887,7 @@ function RaceScene(THREE, carColor, nObs, mp) {
   for (let k = 0; k < 26; k++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 2.5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); l.userData.noShadow = true; const side = k % 2 ? 1 : -1; l.position.set(side * (4.8 + Math.random() * 3), 0.4 + Math.random() * 3, -Math.random() * 60); s3.add(l); speedLines.push(l); }
   const rivalCols = [0xff5a5f, 0x3aa8ff, 0xffc23d, 0xa05cff].filter((c) => c !== carColor).slice(0, 2);
   // đua nhiều người: xe của các bạn cùng phòng thay cho xe máy
-  const rivals = mp ? mp.rivals.map((p, i) => { const r = car(p.col, [0xff8a3d, 0x2fbf71, 0xe8423f][i % 3]); r.lane = [-2.7, 2.7, 0][i % 3]; r.off = 0; r.vis = 0; r.id = p.id; s3.add(r.g); castAll(r.g);
+  const rivals = mp ? mp.rivals.map((p, i) => { const r = car(p.col, [0xff8a3d, 0x2fbf71, 0xe8423f][i % 3]); r.lane = [-2.7, 2.7, 0, -1.35, 1.35, -2.05, 2.05][i % 7]; r.off = 0; r.vis = 0; r.id = p.id; s3.add(r.g); castAll(r.g);
       if ($("g3dLabels")) { r.tag = document.createElement("div"); r.tag.className = "rtag"; r.tag.textContent = p.name; r.tag.style.setProperty("--c", "#" + p.col.toString(16).padStart(6, "0")); $("g3dLabels").appendChild(r.tag); }
       return r; })
     : rivalCols.map((c, i) => { const r = car(c, [0xff8a3d, 0x2fbf71][i]); r.lane = i ? 2.8 : -2.8; r.off = 1.2 + i * 0.6; r.vis = r.off; s3.add(r.g); castAll(r.g); return r; });
@@ -6356,6 +6371,12 @@ function MobaScene(THREE, heroDef) {
 /* ---------- moba flow ---------- */
 function mobaSkill() { return (G.streak + 1) % 3 === 0 ? 2 : G.correct % 2; }
 function updMobaHud() {
+  if (G.mpTeam && scene && scene.S) {
+    const hp = (t) => scene.S[t].reduce((a, x) => a + x.hp, 0), mx = (t) => scene.S[t].reduce((a, x) => a + x.max, 0), nc = G.streak % 3;
+    hud(`<span class="pill moba-us">Đội bạn (${R_TEAM_NAMES[G.my]}) ${hp("blue")}/${mx("blue")} máu</span>`, `<span class="pill">${rLeftText(G.endAt)} · bạn gây ${G.dmg} st</span>`,
+      `<span class="pill moba-them">Đội địch ${hp("red")}/${mx("red")} máu</span><span class="pill moba-ult" title="3 câu đúng liên tiếp mở chiêu cuối">Nộ ${"●".repeat(nc)}${"○".repeat(3 - nc)}</span>`);
+    return;
+  }
   const us = scene && scene.alive ? scene.alive("blue") : 3, them = scene && scene.alive ? scene.alive("red") : 3, nc = G.streak % 3;
   hud(`<span class="pill">Điểm ${G.score.toLocaleString("vi-VN")}</span><span class="pill moba-us">Phe xanh ${us}/3</span>`,
     `<span class="pill">${ROUNDS[G.cfg.round].label} · Câu ${Math.min(G.total + 1, G.R.max)}/${G.R.max}</span>`,
@@ -6367,13 +6388,15 @@ async function startMoba(cfg) {
   const R = ROUNDS[cfg.round].moba, hd = MOBA_HEROES[selHero] || MOBA_HEROES[0];
   scene = MobaScene(THREE, hd);
   G = { kind: "moba", cfg, R, hero: hd, score: 0, streak: 0, correct: 0, total: 0, kills: 0, lost: 0, wrong: [], next: makeQueue(cfg.pool, cfg.round), busy: false };
+  if (cfg.mp) mobaMpSetup();
   updMobaHud();
-  $("gPanel").innerHTML = `<div class="gp-msg">${hd.name} cùng đội lính tiến ra đường giữa… Trả lời đúng để tung chiêu phá trụ phe đỏ!</div>`;
+  $("gPanel").innerHTML = G.mpTeam ? `<div class="gp-msg">Bạn ở <b style="color:${R_TEAM_COL[G.my]}">${R_TEAM_NAMES[G.my]}</b>. Trụ hai bên nhiều máu hơn khi chơi theo phòng. Mỗi câu đúng của bạn và đồng đội đều đánh vào trụ đối phương!</div>` : `<div class="gp-msg">${hd.name} cùng đội lính tiến ra đường giữa… Trả lời đúng để tung chiêu phá trụ phe đỏ!</div>`;
   sfx("step");
   await scene.intro();
   if (G && G.kind === "moba") askMoba();
 }
 function askMoba() {
+  if (!G || G.over) return;
   const q = G.next(), order = qType(q) === "mc" ? choiceOrder(q) : null, sk = mobaSkill();
   G.cur = { q, order, t0: performance.now() }; G.busy = false;
   updMobaHud();
@@ -6390,6 +6413,7 @@ function askMoba() {
 }
 async function answerMoba(ok, info) {
   if (!G || G.busy || !G.cur) return;
+  if (G.mpTeam) return answerMobaMp(ok, info);
   G.busy = true; clearInterval(qTimer);
   const { q, t0, ui } = G.cur; ui.reveal(); G.total++;
   const practice = G.cfg.round === "luyen", mult = ROUNDS[G.cfg.round].mult;
@@ -6522,7 +6546,7 @@ function updateLobby() {
   $("gHeistOpts").hidden = selGame !== "heist";
   $("gMonsterOpts").hidden = selGame !== "monster";
   $("gRaceOpts").hidden = selGame !== "race";
-  if (selGame === "race" && typeof rOnlineUi === "function") rOnlineUi();
+  if (typeof rOnlineUi === "function") rOnlineUi();
   $("gMobaOpts").hidden = selGame !== "moba";
   if (selGame === "moba" && !$("gHeroPick").firstChild) $("gHeroPick").appendChild(heroPicker());
   if (selGame === "race" && !$("gCarPick").firstChild) $("gCarPick").appendChild(carPicker());
@@ -7258,6 +7282,7 @@ try { thumb($("thumbFish"), "fish"); } catch (e) {}
 
 /* ---- Tug game ---- */
 function startTug(cfg) {
+  if (cfg.mp) return startTugMp(cfg);
   const R = ROUNDS[cfg.round].tug;
   const names = cfg.vsAI ? [cfg.name || "Bạn", "Máy (" + AI[cfg.ai].label + ")"] : [cfg.teamA, cfg.teamB];
   scene = TugScene(R.win, names);
@@ -7267,6 +7292,7 @@ function startTug(cfg) {
   later(() => askTug(), 900);
 }
 function updTugHud() {
+  if (G.mpTeam) { hud(`<span class="pill team-a">${R_TEAM_NAMES[0]}: ${G.teams[0].score} nhịp${G.my === 0 ? " · bạn" : ""}</span>`, `<span class="pill">Kéo co theo phòng · ${rLeftText(G.endAt)} · bạn kéo ${G.pulls}</span>`, `<span class="pill team-b">${R_TEAM_NAMES[1]}: ${G.teams[1].score} nhịp${G.my === 1 ? " · bạn" : ""}</span>`); return; }
   hud(`<span class="pill team-a">${esc(G.names[0])}: ${G.teams[0].score}</span>`,
     `<span class="pill">${ROUNDS[G.cfg.round].label} · ${G.sudden ? "Câu quyết định" : `Câu ${Math.min(G.qn + 1, G.R.n)}/${G.R.n}`}</span>`,
     `<span class="pill team-b">${esc(G.names[1])}: ${G.teams[1].score}</span>`);
@@ -7368,6 +7394,8 @@ function tugEnd(w) {
 async function showResult(r) {
   const live = !!(G && G.cfg.live && LP);
   if (live) { liveFinish(r, r.win || r.passed ? "done" : "out"); r = { ...r, rec: null, passed: false }; }
+  const mpRoom = !!(G && G.cfg.mp);
+  if (mpRoom) { rMpDone(); r = { ...r, rec: null, passed: false }; }
   const ov = $("gOverlay"); ov.hidden = false;
   const card = document.createElement("div"); card.className = "result-card";
   card.innerHTML = `<div class="res-badge ${r.win ? "win" : "lose"}">${r.win ? "★" : "!"}</div><h2></h2><div class="res-lines"></div><div class="res-rank hint"></div><div class="row res-btns"></div><details class="res-wrong"><summary></summary><div class="qlist"></div></details>`;
@@ -7386,6 +7414,7 @@ async function showResult(r) {
   if (uniq.length) { wd.querySelector("summary").textContent = `Xem lại ${uniq.length} câu chưa đúng`; uniq.forEach((q) => wd.querySelector(".qlist").appendChild(qItem(q, {}))); } else wd.hidden = true;
   ov.innerHTML = ""; ov.appendChild(card);
   if (live) { liveResultExtra(card); return; }
+  if (mpRoom) { rResultExtra(); return; }
   if (r.rec) {
     const rk = card.querySelector(".res-rank"); rk.textContent = "Đang ghi vào bảng xếp hạng…";
     const ok = await saveScore(r.rec);
@@ -8535,7 +8564,7 @@ try { thumb($("thumbBomb"), "bomb"); } catch (e) {}
 /* ================= ĐẤU SÚNG 3D: góc nhìn thứ nhất, tối đa 8 người, chia đội, trò chơi giải trí (không có câu hỏi) =================
    Phòng chơi dùng chung hạ tầng với Đấu bom nước (bomb / bombp / bombsig, trường game: "fps") nên không cần đổi luật cơ sở dữ liệu.
    Chủ phòng tính trận (máu, đạn, trúng đạn); mỗi máy tự điều khiển nhân vật của mình để di chuyển mượt. */
-const FC = { N: 20, S: 2, R: 0.35, EYE: 1.32, HP: 100, MAG: 20, RES0: 60, RES_MAX: 160, PICK: 30, PICK_CD: 12000, RELOAD: 1600, GUN_CD: 120, GUN_DMG: 8, GUN_RANGE: 34, SPREAD: 0.022, KNIFE_CD: 450, KNIFE_DMG: 40, KNIFE_RANGE: 1.9, SPD_GUN: 4.6, SPD_KNIFE: 5.6, RESPAWN: 3000, PROTECT: 1500, LIMIT: 300000, MAX: 8, WIN_FFA: 20, WIN_TEAM: 40, SENS: 0.0062, MSENS: 0.0024 };
+const FC = { N: 20, S: 2, R: 0.35, EYE: 0.82, PITCH: 0.62, BODY_H: 1.38, HEAD_Y: 0.95, LEG_Y: 0.3, DMG_ZONE: [6, 9, 18], HP: 100, MAG: 20, RES0: 60, RES_MAX: 160, PICK: 30, PICK_CD: 12000, RELOAD: 1600, GUN_CD: 120, GUN_DMG: 8, GUN_RANGE: 34, SPREAD: 0.022, KNIFE_CD: 450, KNIFE_DMG: 20, KNIFE_RANGE: 1.9, SPD_GUN: 4.6, SPD_KNIFE: 5.6, RESPAWN: 3000, PROTECT: 1500, LIMIT: 300000, MAX: 8, WIN_FFA: 20, WIN_TEAM: 40, SENS: 0.0062, MSENS: 0.0024 };
 const F_COLS = ["#ff5a5f", "#3a8dff", "#22b573", "#a05cff", "#ff9f1c", "#14b8c4", "#ff6fb5", "#8a6b4e"], F_TEAMCOL = ["#ff5a5f", "#3a8dff"], F_TEAMNAME = ["Đội Đỏ", "Đội Xanh"];
 const F_BOTNAMES = ["Máy Cam", "Máy Lam", "Máy Lục", "Máy Tím", "Máy Vàng", "Máy Ngọc", "Máy Hồng", "Máy Nâu"];
 const F_SPAWNS = [[0, 0], [19, 19], [19, 0], [0, 19], [0, 9], [19, 10], [9, 0], [10, 19], [1, 4], [18, 15], [4, 18], [15, 1]];
@@ -8623,17 +8652,28 @@ function fEnd(S) {
   if (S.mode === "team") { const t = [0, 1].map((k) => S.players.filter((q) => q.team === k).reduce((s, q) => s + q.k, 0)); S.res = { team: t[0] === t[1] ? -1 : t[0] > t[1] ? 0 : 1, sc: t }; }
   else { const best = S.players.slice().sort((a, b) => b.k - a.k || a.d - b.d)[0]; const tie = S.players.filter((q) => q.k === best.k && q.d === best.d).length > 1; S.res = { win: tie ? -1 : best.slot }; }
 }
+// bắn theo 3 chiều: tia từ mắt theo hướng ngắm (xoay ngang + ngẩng/cúi); trúng chân / thân / đầu gây sát thương khác nhau
+function fZone(y) { return y >= FC.HEAD_Y ? 2 : y >= FC.LEG_Y ? 1 : 0; }
 function fShoot(S, p) {
-  const a = p.yaw + (S.rng() - 0.5) * 2 * FC.SPREAD * (p.bot ? 2.4 : 1), fx = -Math.sin(a), fz = -Math.cos(a);
-  let bt = fRay(S.g, p.x, p.z, fx, fz, FC.GUN_RANGE), best = null;
+  const k = p.bot ? 2.4 : 1, a = p.yaw + (S.rng() - 0.5) * 2 * FC.SPREAD * k, fx = -Math.sin(a), fz = -Math.cos(a);
+  const pt = Math.max(-FC.PITCH, Math.min(FC.PITCH, (+p.pitch || 0) + (S.rng() - 0.5) * 2 * FC.SPREAD * k)), sl = Math.tan(pt), E = FC.EYE;
+  let bt = fRay(S.g, p.x, p.z, fx, fz, FC.GUN_RANGE), best = null, by = 0;
+  if (sl < -1e-4) bt = Math.min(bt, E / -sl); // trúng sàn
   for (const q of S.players) {
     if (q === p || q.st || fAlly(S, p, q)) continue;
-    const ox = q.x - p.x, oz = q.z - p.z, t = ox * fx + oz * fz; if (t < 0 || t > bt + 0.5) continue;
-    const d2 = ox * ox + oz * oz - t * t, r = 0.42; if (d2 > r * r) continue;
-    const th = t - Math.sqrt(r * r - d2); if (th < bt) { bt = th; best = q; }
+    const ox = q.x - p.x, oz = q.z - p.z, t = ox * fx + oz * fz; if (t < 0) continue;
+    const d2 = ox * ox + oz * oz - t * t, r = 0.45; if (d2 > r * r) continue;
+    const h = Math.sqrt(r * r - d2), t0 = Math.max(0, t - h), t1 = t + h;
+    // đoạn tia nằm trong hình trụ của nhân vật, tìm điểm đầu tiên có độ cao 0..BODY_H
+    let lo = t0, hi = t1;
+    if (Math.abs(sl) > 1e-6) { const ta = (0 - E) / sl, tb = (FC.BODY_H - E) / sl; lo = Math.max(lo, Math.min(ta, tb)); hi = Math.min(hi, Math.max(ta, tb)); }
+    else if (E < 0 || E > FC.BODY_H) continue;
+    if (lo > hi || lo >= bt) continue;
+    bt = lo; best = q; by = E + sl * lo;
   }
-  fEv(S, { k: "s", s: p.slot, x: +(p.x + fx * bt).toFixed(2), z: +(p.z + fz * bt).toFixed(2), h: best ? best.slot : -1 });
-  if (best) fDamage(S, best, p, FC.GUN_DMG, 0);
+  const zone = best ? fZone(by) : -1, ey = Math.max(0, E + sl * bt);
+  fEv(S, { k: "s", s: p.slot, x: +(p.x + fx * bt).toFixed(2), z: +(p.z + fz * bt).toFixed(2), y: +ey.toFixed(2), h: best ? best.slot : -1, zn: zone });
+  if (best) fDamage(S, best, p, FC.DMG_ZONE[zone], zone === 2 ? 2 : 0);
 }
 function fStab(S, p) {
   const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); let hit = null, bd = 1e9;
@@ -8704,6 +8744,7 @@ function fBot(S, p, dt) {
   const len = Math.hypot(mx, mz);
   if (len > 0.01) { const sp = (p.w ? FC.SPD_KNIFE : FC.SPD_GUN) * 0.85 * dt / 1000; const before = [p.x, p.z]; fMove(S.g, p, mx / len * sp, mz / len * sp); if (Math.hypot(p.x - before[0], p.z - before[1]) < sp * 0.2) { ai.str = -(ai.str || 1); ai.t = 0; } }
   const aimOk = see && Math.abs(fAng(fYawTo(tgt.x - p.x, tgt.z - p.z) - p.yaw)) < (p.w ? 0.5 : 0.14) && ai.react <= 0;
+  p.pitch = see && tgt ? Math.atan2(0.4 + S.rng() * 0.75 - FC.EYE, Math.max(1, td)) : 0;
   ai.bt = (ai.bt || 0) + dt; if (ai.bt > 1300) ai.bt = 0;
   p.fire = !!(aimOk && (p.w ? td < FC.KNIFE_RANGE : ai.bt < 750));
   if (!p.fire && p.w === 0 && p.mag < 6 && !see) fReload(S, p);
@@ -8882,9 +8923,9 @@ function fFit() {
   if ($("fWrap").classList.contains("pfull") && window.visualViewport && F_IOS) { w = Math.round(Math.min(w, visualViewport.width)) || w; h = Math.round(Math.min(h, visualViewport.height)) || h; }
   F3.R.setSize(w, h, false); F3.cam.aspect = w / h; F3.cam.fov = w / h < 1.2 ? 80 : 72; F3.cam.updateProjectionMatrix();
 }
-function fTracer(x1, y1, z1, x2, z2, col) {
+function fTracer(x1, y1, z1, x2, z2, col, y2) {
   if (!F3) return; const T = F3.tracers[F3.ti++ % F3.tracers.length], a = T.l.geometry.attributes.position.array;
-  a[0] = x1; a[1] = y1; a[2] = z1; a[3] = x2; a[4] = 1.25; a[5] = z2; T.l.geometry.attributes.position.needsUpdate = true; T.l.material.color.set(col); T.t = 1;
+  a[0] = x1; a[1] = y1; a[2] = z1; a[3] = x2; a[4] = y2 === undefined ? FC.EYE : y2; a[5] = z2; T.l.geometry.attributes.position.needsUpdate = true; T.l.material.color.set(col); T.t = 1;
 }
 function fSplat(x, y, z, col) { if (!F3) return; const S = F3.splats[F3.si++ % F3.splats.length]; S.s.position.set(x, y, z); S.s.material.color.set(col); S.t = 1; }
 
@@ -8944,7 +8985,7 @@ function fHostTick() {
   if (!FM || !FM.sim) return;
   const now = performance.now(); let dt = Math.min(1500, now - (FM.lastTk || now - 33)); FM.lastTk = now;
   const S = FM.sim, me = !FM.spec && S.players.find((p) => p.id === bMe());
-  if (me && FM.me && !me.st) { me.x = FM.me.x; me.z = FM.me.z; me.yaw = FM.me.yaw; if (me.w !== FM.me.w) { me.w = FM.me.w; if (me.w === 1) me.rel = 0; } me.fire = FM.me.fire; if (FM.me.r) { FM.me.r = 0; fReload(S, me); } }
+  if (me && FM.me && !me.st) { me.x = FM.me.x; me.z = FM.me.z; me.yaw = FM.me.yaw; me.pitch = FM.me.pitch || 0; if (me.w !== FM.me.w) { me.w = FM.me.w; if (me.w === 1) me.rel = 0; } me.fire = FM.me.fire; if (FM.me.r) { FM.me.r = 0; fReload(S, me); } }
   while (dt > 0 && !S.over) { const st = Math.min(50, dt); fStep(S, st); dt -= st; }
   const snap = fSnap(S); fOnSnap(snap);
   if (FM.bcast && now - (FM.lastBcast || 0) > 50) { FM.lastBcast = now; FM.bcast(snap, now); }
@@ -8958,7 +8999,7 @@ function fOnSnap(s) {
   FM.last = s;
   const ms = fMySlot(), mp = ms >= 0 ? s.p[ms] : null;
   if (mp) {
-    if (!FM.me || mp[12] !== FM.myRs) { FM.myRs = mp[12]; FM.me = { x: mp[0], z: mp[1], yaw: mp[2], w: FM.me ? FM.me.w : 0, fire: false, r: 0 }; FM.lmag = mp[6]; FM.lres = mp[7]; }
+    if (!FM.me || mp[12] !== FM.myRs) { FM.myRs = mp[12]; FM.me = { x: mp[0], z: mp[1], yaw: mp[2], pitch: 0, w: FM.me ? FM.me.w : 0, fire: false, r: 0 }; FM.lmag = mp[6]; FM.lres = mp[7]; }
     else if (!FM.host && Math.hypot(mp[0] - FM.me.x, mp[1] - FM.me.z) > 3) { FM.me.x = mp[0]; FM.me.z = mp[1]; }
     if (mp[6] > FM.lmag + 2 || !FM.me.fire || mp[10]) FM.lmag = mp[6];
     FM.lres = mp[7]; FM.lrel = !!mp[10];
@@ -8974,12 +9015,14 @@ function fNm(slot) { const m = (FM && FM.meta || []).find((x) => x.slot === slot
 function fOnEvent(e, s) {
   const me = fMySlot(), P = s.p;
   if (e.k === "s") {
-    if (e.s === me) { if (e.h >= 0) fHitMark(); return; }
+    if (e.s === me) { if (e.h >= 0) fHitMark(e.zn); return; }
+    if (e.h === me && e.zn === 2) fToast("Bạn bị trúng đầu! −" + FC.DMG_ZONE[2]);
     const sp = P[e.s]; if (!sp) return;
     const col = fCol((FM.meta || [])[e.s]);
     const fx = -Math.sin(sp[2]), fz = -Math.cos(sp[2]);
-    fTracer(sp[0] + fx * 0.6 + Math.cos(sp[2]) * 0.2, 1.25, sp[1] + fz * 0.6 - Math.sin(sp[2]) * 0.2, e.x, e.z, col);
-    fSplat(e.x, 1.25, e.z, e.h >= 0 ? col : "#ffffff");
+    const ey = e.y === undefined ? FC.EYE : e.y;
+    fTracer(sp[0] + fx * 0.6 + Math.cos(sp[2]) * 0.2, 0.7, sp[1] + fz * 0.6 - Math.sin(sp[2]) * 0.2, e.x, e.z, col, ey);
+    fSplat(e.x, Math.max(0.08, ey), e.z, e.h >= 0 ? col : "#ffffff");
     const ref = FM.me || (F3 && F3.cam.position) || { x: 0, z: 0 }, d = Math.hypot(sp[0] - ref.x, sp[1] - ref.z);
     if (d < 22) fSnd("shot", Math.max(0.15, 1 - d / 22) * 0.7);
   } else if (e.k === "k") { if (e.s === me) { if (e.h >= 0) fHitMark(); } else fSnd("knife", 0.6); }
@@ -8990,10 +9033,13 @@ function fOnEvent(e, s) {
   } else if (e.k === "p" && e.s === me) { fSnd("pick"); fToast("+30 viên đạn"); }
   else if (e.k === "r" && e.s === me) fSnd("reload");
 }
-function fHitMark() { const h = $("fHitm"); h.classList.remove("on"); void h.offsetWidth; h.classList.add("on"); fSnd("hit"); }
+function fHitMark(zn) {
+  const h = $("fHitm"); h.classList.remove("on", "head"); void h.offsetWidth; h.classList.add("on"); if (zn === 2) h.classList.add("head"); fSnd("hit");
+  if (zn >= 0) { const d = $("fDmg"); if (d) { d.textContent = (zn === 2 ? "🎯 Trúng đầu −" : zn === 1 ? "Trúng thân −" : "Trúng chân −") + FC.DMG_ZONE[zn]; d.className = "f-dmg on z" + zn; void d.offsetWidth; } if (zn === 2) fSnd("pick", 0.7); }
+}
 function fToast(t) { const el = $("fToast"); el.textContent = t; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
 function fFeed(s) {
-  $("fFeed").innerHTML = (s.f || []).slice(-4).map(([a, v, w]) => `<div><b style="color:${fCol((FM.meta || [])[a])}">${esc(fNm(a))}</b> ${w ? "🔪" : "🔫"} <b style="color:${fCol((FM.meta || [])[v])}">${esc(fNm(v))}</b></div>`).join("");
+  $("fFeed").innerHTML = (s.f || []).slice(-4).map(([a, v, w]) => `<div><b style="color:${fCol((FM.meta || [])[a])}">${esc(fNm(a))}</b> ${w === 1 ? "🔪" : w === 2 ? "🔫🎯" : "🔫"} <b style="color:${fCol((FM.meta || [])[v])}">${esc(fNm(v))}</b></div>`).join("");
 }
 /* nội suy vị trí người khác theo các ảnh trận gần nhất */
 function fInterp(now) {
@@ -9024,8 +9070,9 @@ function fLocal(dt) {
     if (m.w === 1) { FM.lcd = FC.KNIFE_CD; V.swing = 1; fSnd("knife"); }
     else if (FM.lmag > 0 && !FM.lrel) {
       FM.lcd = Math.max(FM.lcd, -dt * 1000) + FC.GUN_CD; FM.lmag--; V.kick = 1; V.flash.visible = true; V.flashT = 0.05;
-      const a = m.yaw + (Math.random() - 0.5) * 2 * FC.SPREAD, dx = -Math.sin(a), dz = -Math.cos(a), t = fRay(F3.g, m.x, m.z, dx, dz, FC.GUN_RANGE);
-      fTracer(m.x + dx * 0.7 + rx * 0.25, 1.2, m.z + dz * 0.7 + rz * 0.25, m.x + dx * t, m.z + dz * t, "#fff3a0");
+      const a = m.yaw + (Math.random() - 0.5) * 2 * FC.SPREAD, dx = -Math.sin(a), dz = -Math.cos(a), sl = Math.tan(m.pitch || 0);
+      let t = fRay(F3.g, m.x, m.z, dx, dz, FC.GUN_RANGE); if (sl < -1e-4) t = Math.min(t, FC.EYE / -sl);
+      fTracer(m.x + dx * 0.7 + rx * 0.25, FC.EYE - 0.12 + sl * 0.7, m.z + dz * 0.7 + rz * 0.25, m.x + dx * t, m.z + dz * t, "#fff3a0", Math.max(0, FC.EYE + sl * t));
       fSnd("shot", 0.9);
     } else if (FM.lmag === 0 && FM.lres === 0 && !FM.noAmmoSaid) { FM.noAmmoSaid = true; fToast("Hết đạn! Nhặt hộp đạn hoặc đổi sang dao"); setTimeout(() => { if (FM) FM.noAmmoSaid = false; }, 2500); }
   }
@@ -9036,7 +9083,7 @@ function fSendIn(now, force) {
   const m = FM.me, sig = (m.fire ? 1 : 0) + "," + m.w;
   if (!force && now - FM.lastSend < 50 && sig === FM.lastSig) return;
   FM.lastSend = now; FM.lastSig = sig;
-  FM.send({ t: "in", x: +m.x.toFixed(2), z: +m.z.toFixed(2), y: +m.yaw.toFixed(3), f: m.fire ? 1 : 0, w: m.w, r: m.r ? 1 : 0 }); m.r = 0;
+  FM.send({ t: "in", x: +m.x.toFixed(2), z: +m.z.toFixed(2), y: +m.yaw.toFixed(3), p: +(m.pitch || 0).toFixed(3), f: m.fire ? 1 : 0, w: m.w, r: m.r ? 1 : 0 }); m.r = 0;
 }
 function fFrame(t) {
   if (!F3 || !FM) return;
@@ -9074,7 +9121,7 @@ function fFrame(t) {
     if (FM.meDead) { C.position.set(m.x, 3.2, m.z); C.rotation.set(-0.9, m.yaw, 0, "YXZ"); }
     else {
       V.bob += FM.moving ? dt * 9 : 0;
-      C.position.set(m.x, FC.EYE + (FM.moving ? Math.sin(V.bob * 2) * 0.03 : 0), m.z); C.rotation.set(0, m.yaw, 0, "YXZ");
+      C.position.set(m.x, FC.EYE + (FM.moving ? Math.sin(V.bob * 2) * 0.03 : 0), m.z); C.rotation.set(m.pitch || 0, m.yaw, 0, "YXZ");
     }
     V.gun.visible = m.w === 0; V.knife.visible = m.w === 1;
     V.kick = Math.max(0, V.kick - dt * 14); V.gun.position.z = V.gb.z + V.kick * 0.06; V.gun.rotation.x = V.kick * 0.1; V.gun.position.x = V.gb.x + Math.sin(V.bob) * 0.012;
@@ -9156,27 +9203,27 @@ function fPlayBots() {
 /* ---- điều khiển: cần điều hướng (trái), vuốt để xoay, nút bắn giữ để bắn liên thanh (phải) ---- */
 (function fCtlInit() {
   const st = $("fStage"), tr = new Map(), joy = $("fJoy"), knob = joy.querySelector("i"), JR = 56;
-  const look = (t, x) => { if (FM && FM.me && !FM.meDead) FM.me.yaw -= (x - t.lx) * FC.SENS; t.lx = x; };
+  const look = (t, x, y) => { if (FM && FM.me && !FM.meDead) { FM.me.yaw -= (x - t.lx) * FC.SENS; if (y !== undefined && t.ly !== undefined) FM.me.pitch = Math.max(-FC.PITCH, Math.min(FC.PITCH, (FM.me.pitch || 0) - (y - t.ly) * FC.SENS * 0.8)); } t.lx = x; t.ly = y; };
   st.addEventListener("pointerdown", (e) => {
     if (!FM || FM.spec || e.target.closest("button,.overlay,.f-end")) return;
     if (e.pointerType === "mouse") {
       if (!B_COARSE && st.requestPointerLock && document.pointerLockElement !== st && e.target === $("fCanvas")) { try { const p = st.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (er) {} }
       if (document.pointerLockElement === st) { if (e.button === 0 && FM.me) FM.me.fire = true; return; }
-      tr.set(e.pointerId, { kind: "look", lx: e.clientX }); return;
+      tr.set(e.pointerId, { kind: "look", lx: e.clientX, ly: e.clientY }); return;
     }
     e.preventDefault();
     const r = st.getBoundingClientRect();
     if (e.clientX - r.left < r.width * 0.45 && ![...tr.values()].some((t) => t.kind === "joy")) {
       tr.set(e.pointerId, { kind: "joy", x0: e.clientX, y0: e.clientY }); joy.hidden = false; joy.style.left = (e.clientX - r.left) + "px"; joy.style.top = (e.clientY - r.top) + "px"; knob.style.transform = "translate(-50%,-50%)";
-    } else tr.set(e.pointerId, { kind: "look", lx: e.clientX });
+    } else tr.set(e.pointerId, { kind: "look", lx: e.clientX, ly: e.clientY });
   });
   const fire = $("fFire");
-  fire.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); if (!FM || !FM.me) return; tr.set(e.pointerId, { kind: "fire", lx: e.clientX }); FM.me.fire = true; fire.classList.add("on"); try { fire.setPointerCapture(e.pointerId); } catch (er) {} });
+  fire.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); if (!FM || !FM.me) return; tr.set(e.pointerId, { kind: "fire", lx: e.clientX, ly: e.clientY }); FM.me.fire = true; fire.classList.add("on"); try { fire.setPointerCapture(e.pointerId); } catch (er) {} });
   const move = (e) => {
-    if (document.pointerLockElement === st && e.pointerType === "mouse") { if (FM && FM.me && !FM.meDead) FM.me.yaw -= (e.movementX || 0) * FC.MSENS; return; }
+    if (document.pointerLockElement === st && e.pointerType === "mouse") { if (FM && FM.me && !FM.meDead) { FM.me.yaw -= (e.movementX || 0) * FC.MSENS; FM.me.pitch = Math.max(-FC.PITCH, Math.min(FC.PITCH, (FM.me.pitch || 0) - (e.movementY || 0) * FC.MSENS)); } return; }
     const t = tr.get(e.pointerId); if (!t || !FM) return;
     if (t.kind === "joy") { let dx = e.clientX - t.x0, dy = e.clientY - t.y0; const l = Math.hypot(dx, dy); if (l > JR) { dx *= JR / l; dy *= JR / l; } FM.joy = { x: dx / JR, y: dy / JR }; knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; }
-    else look(t, e.clientX);
+    else look(t, e.clientX, e.clientY);
   };
   const up = (e) => {
     if (document.pointerLockElement === st && e.pointerType === "mouse") { if (FM && FM.me) FM.me.fire = false; return; }
@@ -9349,7 +9396,7 @@ function fHostMsg(uid, m) {
     const lim = FC.SPD_KNIFE * Math.max(0.05, Math.min(1.5, (now - (p.lastIn || now - 100)) / 1000)) * 1.6 + 0.6;
     if (Math.hypot(nx - p.x, nz - p.z) <= lim && !fHitWall(S.g, nx, nz, FC.R * 0.7)) { p.x = nx; p.z = nz; }
   }
-  p.lastIn = now; if (isFinite(+m.y)) p.yaw = +m.y; p.fire = !!m.f;
+  p.lastIn = now; if (isFinite(+m.y)) p.yaw = +m.y; if (isFinite(+m.p)) p.pitch = Math.max(-FC.PITCH, Math.min(FC.PITCH, +m.p)); p.fire = !!m.f;
   const w = m.w === 1 ? 1 : 0; if (w !== p.w) { p.w = w; if (w === 1) p.rel = 0; }
   if (m.r) fReload(S, p);
 }
@@ -9497,20 +9544,42 @@ function bThumb(c) {
 /* ================= ĐUA XE NHIỀU NGƯỜI: phòng đua 2–4 người, cùng một đường đua =================
    Mỗi máy tự chạy cuộc đua của mình (cùng bộ câu hỏi, cùng thứ tự) và gửi tiến độ lên phòng;
    xe của các bạn khác hiện trên đường theo tiến độ thật của họ. */
+/* ================= PHÒNG CHƠI NHIỀU NGƯỜI (2–8 người) cho mọi trò có câu hỏi =================
+   Mỗi máy tự chạy ván của mình (cùng bộ câu hỏi, cùng thứ tự) và gửi tiến độ lên phòng (racerp/<mã>__<uid>).
+   Đua xe: xe của các bạn hiện trên đường theo tiến độ thật. Kéo co, Phá trụ: chia 2 đội, câu đúng của mọi thành viên
+   cộng dồn cho cả đội (kéo dây / đánh trụ đối phương). Các trò còn lại: xếp hạng theo điểm. */
 var RR = null;
 const rPid = (code, uid) => code + "__" + String(uid).replace(/[^A-Za-z0-9_\-.~:@+]/g, "_").slice(0, 120);
 const R_OFF = 8; // 1 đoạn chướng ngại = 8 đơn vị lệch trên màn hình
+const R_MAX = 8;
+const R_TEAM_GAMES = ["tug", "moba"];
+const R_TEAM_TIME = { tug: 4 * 60000, moba: 6 * 60000 };
+const R_TEAM_NAMES = ["Đội Đỏ", "Đội Xanh"], R_TEAM_COL = ["#e0523f", "#2f6fd6"];
+const rGame = (r) => (r && r.game) || "race";
+const rIsTeam = (r) => R_TEAM_GAMES.includes(rGame(r));
+const R_HINT = {
+  race: "Cả phòng trả lời cùng một bộ câu hỏi. Trả lời đúng và nhanh thì xe chạy nhanh, sai thì xe đâm chướng ngại và chậm lại. Ai về đích trước thắng.",
+  tug: "Chia 2 đội Đỏ – Xanh, mỗi bạn trả lời trên máy của mình. Mỗi câu đúng của bất kỳ ai trong đội đều kéo dây về phía đội đó. Đội kéo dây qua vạch trước (hoặc dẫn trước khi hết 4 phút) thắng.",
+  moba: "Chia 2 đội Đỏ – Xanh. Trụ và nhà chính nhiều máu hơn khi chơi theo phòng. Mỗi câu đúng của bất kỳ ai trong đội đều tung chiêu đánh trụ đối phương. Phá nhà chính địch trước (hoặc gây nhiều sát thương hơn khi hết 6 phút) thắng.",
+  other: "Cả phòng cùng chơi trò này với cùng một bộ câu hỏi, mỗi bạn trên máy của mình. Kết thúc ván, xếp hạng theo điểm.",
+};
 function rOnlineUi() {
-  const on = bOnline();
+  const on = bOnline(), box = $("rMp");
+  if (box) box.hidden = !GAME_KEYS.includes(selGame);
   ["rRandom", "rCreate", "rJoinBtn", "rCode"].forEach((id) => { const el = $(id); if (el) el.disabled = !on; });
   const n = $("rOnlineNote"); if (n) n.hidden = on;
+  const t = $("rMpTitle"); if (t) t.textContent = R_TEAM_GAMES.includes(selGame) ? "Chơi theo phòng · 2–8 người, chia 2 đội" : selGame === "race" ? "Đua cùng bạn bè · 2–8 người trên cùng một đường đua" : "Chơi theo phòng · 2–8 người cùng chơi";
+  const h = $("rMpHint"); if (h) h.textContent = R_HINT[selGame] || R_HINT.other;
+  const c = $("rCreate"); if (c) c.textContent = selGame === "race" ? "Tạo phòng đua" : "Tạo phòng";
 }
 function rList() { return RR ? [...RR.players.values()].filter((p) => !roomKicked(RR.room, p.uid)).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)) : []; }
 function rCol(p) { return CAR_COLORS[(+p.car || 0) % CAR_COLORS.length][1]; }
+function rTeamOf(uid) { const t = RR && RR.room && RR.room.teams ? RR.room.teams[uid] : undefined; return t === 1 ? 1 : 0; }
+function rTeamSize() { const l = rList(); return Math.max(1, ...[0, 1].map((k) => l.filter((p) => rTeamOf(p.uid) === k).length)); }
 // màu riêng cho từng em (trùng màu xe thì đổi sang màu khác) để khán giả dễ phân biệt
 function rColMap(list) {
-  const used = new Set(), m = new Map(), all = CAR_COLORS.map((c) => c[1]).concat([0x2fbf71, 0xff8a3d, 0x30c5d8, 0xf06bc4]);
-  for (const p of list) { let c = rCol(p); if (used.has(c)) c = all.find((x) => !used.has(x)) || c; used.add(c); m.set(p.uid, c); }
+  const used = new Set(), m = new Map(), all = CAR_COLORS.map((c) => c[1]).concat([0x2fbf71, 0xff8a3d, 0x30c5d8, 0xf06bc4, 0x8a6b4e, 0x14a3b8, 0xe0559b, 0x7b4fd6]);
+  for (const p of list) { let c = rIsTeam(RR && RR.room) ? parseInt(R_TEAM_COL[rTeamOf(p.uid)].slice(1), 16) : rCol(p); if (!rIsTeam(RR && RR.room) && used.has(c)) c = all.find((x) => !used.has(x)) || c; used.add(c); m.set(p.uid, c); }
   return m;
 }
 function rHex(c) { return "#" + c.toString(16).padStart(6, "0"); }
@@ -9522,28 +9591,40 @@ function rPool() {
   return pool;
 }
 function rWrite(data) { if (!RR) return Promise.resolve(); return db.doc("racerp/" + rPid(RR.code, auth.id)).update({ ...data, at: Date.now() }).catch(() => {}); }
-// bảng xếp hạng của ván hiện tại: về đích sớm hơn đứng trước, rồi tới ai đi xa hơn, xe hỏng/thoát xếp cuối
+// tổng của một đội (dùng số liệu mới nhất của chính mình)
+function rTeamSum(team, key) {
+  if (!RR) return 0;
+  const run = RR.room.run, mine = G && G.cfg && G.cfg.mp ? rMyLive() : null;
+  return rList().filter((p) => p.run === run && rTeamOf(p.uid) === team).reduce((s, p) => s + (+((p.uid === auth.id && mine ? mine : p)[key]) || 0), 0);
+}
+// bảng xếp hạng của ván hiện tại
 function rStandings(run, meLive) {
   const list = rList().filter((p) => p.run === run).map((p) => (meLive && p.uid === auth.id ? { ...p, ...meLive } : p));
-  list.sort((a, b) => {
-    const fa = a.fin > 0, fb = b.fin > 0;
-    if (fa !== fb) return fa ? -1 : 1;
-    if (fa) return a.fin - b.fin;
-    if (!!a.out !== !!b.out) return a.out ? 1 : -1;
-    return (b.prog || 0) - (a.prog || 0);
-  });
+  if (rGame(RR && RR.room) === "race") {
+    list.sort((a, b) => {
+      const fa = a.fin > 0, fb = b.fin > 0;
+      if (fa !== fb) return fa ? -1 : 1;
+      if (fa) return a.fin - b.fin;
+      if (!!a.out !== !!b.out) return a.out ? 1 : -1;
+      return (b.prog || 0) - (a.prog || 0);
+    });
+  } else list.sort((a, b) => (b.score || 0) - (a.score || 0) || (b.correct || 0) - (a.correct || 0));
   return list;
 }
 function rStateText(p, n) {
+  if (rGame(RR && RR.room) !== "race") {
+    const pts = `${(p.score || 0).toLocaleString("vi-VN")} điểm · đúng ${p.correct || 0}/${p.total || 0}`;
+    return (p.fin > 0 ? "Xong · " : p.out ? "Dừng · " : "Đang chơi · ") + pts;
+  }
   if (p.fin > 0) return `Về đích · ${(p.fin / 1000).toFixed(1)} giây`;
   if (p.out) return "Dừng đua";
   return `Đang đua · ${Math.min(100, Math.round(((p.prog || 0) / (n + 0.5)) * 100))}%`;
 }
 /* ---------- tạo / vào / rời phòng ---------- */
 async function rCreate(isPublic) {
-  if (!bOnline()) { toast("Hãy đăng nhập để tạo phòng đua"); return; }
+  if (!bOnline()) { toast("Hãy đăng nhập để tạo phòng"); return; }
   const pool = uniqPool(gamePool()).filter((q) => q.id && !String(q.id).startsWith("demo"));
-  if (!pool.length) { toast("Chưa có câu hỏi phù hợp để mở phòng đua"); return; }
+  if (!pool.length) { toast("Chưa có câu hỏi phù hợp để mở phòng"); return; }
   $("rCreate").disabled = true;
   try {
     let code = "";
@@ -9553,8 +9634,8 @@ async function rCreate(isPublic) {
       if (!d || !d.exists || ((d.data() || {}).status === "closed" && Date.now() - ((d.data() || {}).hb || 0) > 3600e3)) break;
     }
     const now = Date.now();
-    const room = { code, host: auth.id, hostName: bMyName(), spec: isTeacher(), public: !!isPublic, status: "lobby", round: selRound, subject: curSubject, topic: $("gTopic").value || "",
-      qids: shuffle(pool).slice(0, 150).map((q) => q.id), run: 0, startAt: 0, n: 1, createdAt: now, hb: now };
+    const room = { code, game: selGame, host: auth.id, hostName: bMyName(), spec: isTeacher(), public: !!isPublic, status: "lobby", round: selRound, subject: curSubject, topic: $("gTopic").value || "",
+      qids: shuffle(pool).slice(0, 150).map((q) => q.id), run: 0, startAt: 0, n: 1, teams: {}, createdAt: now, hb: now };
     try { await db.doc("racer/" + code).set(room); } catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền tạo phòng." : "Không tạo được phòng, kiểm tra mạng"); return; }
     await rEnter(code, room, true);
   } finally { $("rCreate").disabled = false; rOnlineUi(); }
@@ -9565,7 +9646,7 @@ async function rRandom() {
   try {
     const snap = await withTimeout(db.collection("racer").where("status", "==", "lobby").where("public", "==", true).get(), 10000);
     const now = Date.now();
-    const rooms = snap.docs.map((d) => d.data()).filter((r) => r && r.host !== auth.id && now - (r.hb || 0) < 45000 && (r.n || 1) < 4).sort((a, b) => (b.n || 1) - (a.n || 1));
+    const rooms = snap.docs.map((d) => d.data()).filter((r) => r && rGame(r) === selGame && r.host !== auth.id && now - (r.hb || 0) < 45000 && (r.n || 1) < R_MAX).sort((a, b) => (b.n || 1) - (a.n || 1));
     for (const r of rooms) { if (await rJoin(r.code, true)) return; }
     toast("Chưa có phòng đang chờ, đã tạo phòng mới cho bạn");
     await rCreate(true);
@@ -9578,24 +9659,29 @@ async function rJoin(code, quiet) {
   if (!bOnline()) { toast("Hãy đăng nhập để vào phòng"); return false; }
   let d;
   try { const s = await withTimeout(db.doc("racer/" + code).get(), 10000); if (!s.exists) throw { code: "nf" }; d = s.data(); }
-  catch (e) { if (!quiet) toast(e?.code === "nf" ? "Không tìm thấy phòng đua " + code : "Chưa kết nối được phòng"); return false; }
+  catch (e) {
+    // mã phòng của Đấu bom nước / Đấu súng 3D nhập nhầm ô: chuyển sang đúng trò
+    if (e?.code === "nf") { try { const b = await withTimeout(db.doc("bomb/" + code).get(), 8000); if (b.exists) { const g = (b.data() || {}).game === "fps" ? "fps" : "bomb"; gOpenPanel(g); return g === "fps" ? fJoin(code) : bJoin(code); } } catch (er) {} }
+    if (!quiet) toast(e?.code === "nf" ? "Không tìm thấy phòng " + code : "Chưa kết nối được phòng"); return false;
+  }
+  if (rGame(d) !== selGame && GAME_KEYS.includes(rGame(d))) gOpenPanel(rGame(d));
   if (d.host === auth.id && d.status !== "closed") { await rEnter(code, d, true); return true; }
   if (d.status === "closed") { if (!quiet) toast("Phòng đã đóng"); return false; }
   if (roomKicked(d, auth.id)) { if (!quiet) toast("Chủ phòng đã mời bạn ra khỏi phòng này nên bạn không vào lại được"); return false; }
-  if (d.status === "play") { if (!quiet) toast("Phòng đang đua, chờ ván sau nhé"); return false; }
+  if (d.status === "play") { if (!quiet) toast("Phòng đang chơi, chờ ván sau nhé"); return false; }
   try {
     const ps = await withTimeout(db.collection("racerp").where("code", "==", code).get(), 8000);
-    if (ps.docs.length >= 4 && !ps.docs.some((x) => (x.data() || {}).uid === auth.id)) { if (!quiet) toast("Phòng đã đủ 4 người"); return false; }
+    if (ps.docs.length >= R_MAX && !ps.docs.some((x) => (x.data() || {}).uid === auth.id)) { if (!quiet) toast("Phòng đã đủ 8 người"); return false; }
   } catch (e) {}
   await rEnter(code, d, false);
   return true;
 }
 async function rEnter(code, room, host) {
   rLeave(true, true);
-  const me = { code, uid: auth.id, name: bMyName(), ...bMyInfo(), rw: RW.me.tier, car: curCar(), run: room.run || 0, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, joinedAt: Date.now(), at: Date.now() };
-  const watch = host && room.spec; // giáo viên: khán giả, không có xe trên đường đua
+  const me = { code, uid: auth.id, name: bMyName(), ...bMyInfo(), rw: RW.me.tier, car: curCar(), run: room.run || 0, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, pulls: 0, dmg: 0, joinedAt: Date.now(), at: Date.now() };
+  const watch = host && room.spec; // giáo viên: khán giả, không chơi
   try { if (!watch) await db.doc("racerp/" + rPid(code, auth.id)).set(me); }
-  catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền vào phòng đua." : "Không vào được phòng, kiểm tra mạng"); if (host) db.doc("racer/" + code).update({ status: "closed" }).catch(() => {}); return; }
+  catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền vào phòng." : "Không vào được phòng, kiểm tra mạng"); if (host) db.doc("racer/" + code).update({ status: "closed" }).catch(() => {}); return; }
   RR = { code, host, watch, room, players: watch ? new Map() : new Map([[auth.id, me]]), unsubs: [], hb: null, ranRun: room.status === "play" ? room.run : (room.run || 0), sendT: null, last: "" };
   if (G) stopGame();
   $("gLobby").hidden = true; $("gStage").hidden = true; $("rRoom").hidden = false;
@@ -9608,7 +9694,7 @@ async function rEnter(code, room, host) {
 function rLeave(silent, quiet) {
   if (!RR) return;
   const rr = RR;
-  if (!silent && rr.host && rr.room.status === "play") { askConfirm("Bạn là chủ phòng. Rời phòng sẽ đóng phòng đua của mọi người. Rời phòng?", "Rời phòng").then((ok) => { if (ok && RR === rr) rLeave(true); }); return; }
+  if (!silent && rr.host && rr.room.status === "play") { askConfirm("Bạn là chủ phòng. Rời phòng sẽ đóng phòng chơi của mọi người. Rời phòng?", "Rời phòng").then((ok) => { if (ok && RR === rr) rLeave(true); }); return; }
   RR = null;
   rr.unsubs.forEach((u) => { try { u(); } catch (e) {} }); clearInterval(rr.hb); clearInterval(rr.sendT); if (rr.spec) cancelAnimationFrame(rr.spec.raf);
   if (rr.host) {
@@ -9620,8 +9706,8 @@ function rLeave(silent, quiet) {
 }
 function rGone(msg) {
   if (!RR) return;
-  const racing = G && G.cfg.mp;
-  if (racing) { RR.closed = true; toast(msg + ". Bạn vẫn chạy nốt cuộc đua này."); return; }
+  const playing = G && G.cfg.mp;
+  if (playing) { RR.closed = true; toast(msg + ". Bạn vẫn chơi nốt ván này."); return; }
   rLeave(true); toast(msg);
 }
 /* ---------- phòng chờ ---------- */
@@ -9631,8 +9717,8 @@ function rOnRoom() {
   if (!RR.host && roomKicked(r, auth.id)) { rLeave(true); toast("Chủ phòng đã mời bạn ra khỏi phòng"); return; }
   if (r.status === "play" && r.run > RR.ranRun) { RR.ranRun = r.run; if (RR.watch) rSpecStart(); else rCountdown(); return; }
   if (RR.watch && RR.spec && r.status !== "play") { rSpecStop(); rRoomUi(); return; }
-  // giáo viên dừng ván giữa chừng: em đang đua thì dừng và về phòng
-  if (r.status === "lobby" && G && G.cfg.mp && !G.mpFin && !G.mpOut) { G.mpOut = true; rWrite({ out: true, prog: Math.round(scene.progress(G.idx) * 1000) / 1000 }); rBackToRoom(); toast("Thầy cô đã dừng ván đua"); return; }
+  // giáo viên dừng ván giữa chừng: em đang chơi thì dừng và về phòng
+  if (r.status === "lobby" && G && G.cfg.mp && !G.mpFin && !G.mpOut) { G.mpOut = true; const me = rMyLive() || {}; rWrite({ out: true, prog: me.prog || 0, score: me.score || 0 }); rBackToRoom(); toast("Thầy cô đã dừng ván chơi"); return; }
   if (RR.spec) return;
   if (!(G && G.cfg.mp) && !RR.counting) rRoomUi();
 }
@@ -9642,6 +9728,12 @@ function rOnPlayers() {
     const out = [...RR.players.values()].filter((p) => roomKicked(r, p.uid));
     if (out.length) writeMany(out.map((p) => ({ path: "racerp/" + rPid(RR.code, p.uid), op: "delete" }))).catch(() => {});
     if ((r.n || 0) !== list.length && r.status !== "closed") { r.n = list.length; db.doc("racer/" + RR.code).update({ n: list.length }).catch(() => {}); }
+    // chia đội: người mới vào được xếp vào đội ít người hơn
+    if (rIsTeam(r) && r.status === "lobby") {
+      const teams = { ...(r.teams || {}) }; let changed = false;
+      for (const p of list) if (teams[p.uid] !== 0 && teams[p.uid] !== 1) { const c = [0, 1].map((k) => list.filter((x) => teams[x.uid] === k).length); teams[p.uid] = c[0] <= c[1] ? 0 : 1; changed = true; }
+      if (changed) { r.teams = teams; db.doc("racer/" + RR.code).update({ teams }).catch(() => {}); }
+    }
     if (r.status === "play") {
       const cur = list.filter((p) => p.run === r.run);
       const allDone = cur.length && cur.every((p) => p.fin > 0 || p.out);
@@ -9652,31 +9744,37 @@ function rOnPlayers() {
     }
   }
   if (RR.spec) return;
-  if (G && G.cfg.mp) { rMini(); rStandRender(); }
+  if (G && G.cfg.mp) { rTeamSync(); rMini(); rStandRender(); }
   else if (!$("rRoom").hidden && !RR.counting) rRoomUi();
 }
 function rRoomUi() {
   if (!RR) return;
-  const r = RR.room, list = rList(), box = $("rRoom");
+  const r = RR.room, list = rList(), box = $("rRoom"), game = rGame(r), team = rIsTeam(r);
   const n = (ROUNDS[r.round] && ROUNDS[r.round].race && ROUNDS[r.round].race.n) || 8;
+  const cm = rColMap(list);
   const slot = (i) => {
     const p = list[i];
     if (!p) return `<div class="b-slot empty"><span class="b-dot"></span><div><b>Chỗ trống</b><small>Chờ người chơi</small></div></div>`;
     const st = r.status === "play" && p.run === r.run ? rStateText(p, n) : p.uid === r.host ? "Chủ phòng" : "Sẵn sàng";
-    return `<div class="b-slot${p.uid === auth.id ? " me" : ""}"><span class="b-dot" style="background:${rHex(rCol(p))}"></span><div><b>${esc(rwName(p.rw, p.name || "Bạn"))}${p.uid === auth.id ? " · bạn" : ""}</b><small>${esc(st)}</small>${roomWho(p) ? `<small class="b-who">${esc(roomWho(p))}</small>` : ""}</div>${RR.host && p.uid !== auth.id && r.status !== "closed" ? `<button class="btn small b-kick" data-kick="${esc(p.uid)}" title="Mời ra khỏi phòng">Mời ra</button>` : ""}</div>`;
+    const tm = team ? rTeamOf(p.uid) : -1;
+    return `<div class="b-slot${p.uid === auth.id ? " me" : ""}"><span class="b-dot" style="background:${team ? R_TEAM_COL[tm] : rHex(cm.get(p.uid) || rCol(p))}"></span><div><b>${esc(rwName(p.rw, p.name || "Bạn"))}${p.uid === auth.id ? " · bạn" : ""}</b><small>${team ? R_TEAM_NAMES[tm] + " · " : ""}${esc(st)}</small>${roomWho(p) ? `<small class="b-who">${esc(roomWho(p))}</small>` : ""}</div>${RR.host && team && r.status === "lobby" ? `<button class="btn small" data-team="${esc(p.uid)}" title="Chuyển sang đội kia">Đổi đội</button>` : ""}${RR.host && p.uid !== auth.id && r.status !== "closed" ? `<button class="btn small b-kick" data-kick="${esc(p.uid)}" title="Mời ra khỏi phòng">Mời ra</button>` : ""}</div>`;
   };
   const last = r.run > 0 && r.status === "lobby" ? rStandings(r.run) : [];
-  const lastHtml = last.length ? `<div class="label section-gap">Kết quả ván vừa rồi</div><div class="r-stand">${last.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name || "Bạn")}</span><span>${esc(p.fin > 0 ? (p.fin / 1000).toFixed(1) + " giây" : p.out ? "Không về đích" : "—")}</span></div>`).join("")}</div>` : "";
+  const lastHtml = last.length ? `<div class="label section-gap">Kết quả ván vừa rồi</div><div class="r-stand">${last.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name || "Bạn")}${team ? " · " + R_TEAM_NAMES[rTeamOf(p.uid)] : ""}</span><span>${esc(game === "race" ? (p.fin > 0 ? (p.fin / 1000).toFixed(1) + " giây" : p.out ? "Không về đích" : "—") : (p.score || 0).toLocaleString("vi-VN") + " điểm")}</span></div>`).join("")}</div>` : "";
   const need = r.spec ? 1 : 2;
-  const waiting = r.status === "play" ? "Cuộc đua đang diễn ra…" : RR.host ? (list.length < need ? (r.spec ? "Chờ học sinh vào phòng: đọc mã phòng cho các em nhập ở trò Đua xe, mục Đua cùng bạn bè." : "Cần ít nhất 2 người. Gửi mã phòng cho bạn bè hoặc bật ghép ngẫu nhiên.") : "Đủ người rồi, bấm Bắt đầu đua!") : "Đã vào phòng. Chờ chủ phòng bắt đầu…";
-  box.innerHTML = `<div class="b-room-head"><div><div class="label">Phòng đua xe</div><div class="b-code">${esc(RR.code)}</div>${r.spec ? `<div class="notice" style="margin:6px 0">👁 ${RR.watch ? "Bạn là giáo viên: bạn không đua mà xem trực tiếp cả đường đua với vai trò khán giả." : "Thầy cô " + esc(r.hostName || "") + " đang xem cuộc đua với vai trò khán giả."}</div>` : ""}<div class="hint">${esc((ROUNDS[r.round] || {}).label || "")} · ${n} chướng ngại · ${esc(r.subject || "")}${r.topic ? " · " + esc(r.topic) : ""} · tối đa 4 người</div></div>
+  const cnt = [0, 1].map((k) => list.filter((p) => rTeamOf(p.uid) === k).length);
+  const teamOk = !team || (cnt[0] > 0 && cnt[1] > 0);
+  const waiting = r.status === "play" ? "Ván chơi đang diễn ra…" : RR.host ? (list.length < need ? (r.spec ? `Chờ học sinh vào phòng: đọc mã phòng cho các em nhập ở trò ${GAMES[game]}, mục Chơi theo phòng.` : "Cần ít nhất 2 người. Gửi mã phòng cho bạn bè hoặc bật ghép ngẫu nhiên.") : !teamOk ? "Mỗi đội cần ít nhất 1 người. Bấm Đổi đội để chia lại." : "Đủ người rồi, bấm Bắt đầu!") : "Đã vào phòng. Chờ chủ phòng bắt đầu…";
+  const teamHead = team ? `<div class="r-teams">${[0, 1].map((k) => `<span style="--tc:${R_TEAM_COL[k]}"><b>${R_TEAM_NAMES[k]}</b> ${cnt[k]} người</span>`).join("")}</div>` : "";
+  box.innerHTML = `<div class="b-room-head"><div><div class="label">${game === "race" ? "Phòng đua xe" : "Phòng chơi · " + esc(GAMES[game] || "")}</div><div class="b-code">${esc(RR.code)}</div>${r.spec ? `<div class="notice" style="margin:6px 0">👁 ${RR.watch ? "Bạn là giáo viên: bạn không chơi mà xem trực tiếp với vai trò khán giả." : "Thầy cô " + esc(r.hostName || "") + " đang xem trực tiếp với vai trò khán giả."}</div>` : ""}<div class="hint">${esc((ROUNDS[r.round] || {}).label || "")}${game === "race" ? ` · ${n} chướng ngại` : ""} · ${esc(r.subject || "")}${r.topic ? " · " + esc(r.topic) : ""} · tối đa ${R_MAX} người${team ? " · chia 2 đội" : ""}</div></div>
     ${RR.host ? `<label class="b-pub"><input type="checkbox" id="rPub"${r.public ? " checked" : ""}> Cho ghép ngẫu nhiên</label>` : ""}</div>
-    ${r.status === "lobby" ? roomInviteHtml() : ""}
-    <div class="b-slots">${[0, 1, 2, 3].map(slot).join("")}</div>${lastHtml}<div class="notice section-gap">${waiting}</div>
-    <div class="row section-gap">${RR.host ? `<button class="btn primary" id="rStartBtn"${r.status !== "lobby" || list.length < need ? " disabled" : ""}>${r.run ? "Đua ván mới" : "Bắt đầu đua"}</button>` : ""}<button class="btn" id="rLeaveBtn">Rời phòng</button></div>`;
+    ${r.status === "lobby" ? roomInviteHtml() : ""}${teamHead}
+    <div class="b-slots">${Array.from({ length: R_MAX }, (_, i) => slot(i)).join("")}</div>${lastHtml}<div class="notice section-gap">${waiting}</div>
+    <div class="row section-gap">${RR.host ? `<button class="btn primary" id="rStartBtn"${r.status !== "lobby" || list.length < need || !teamOk ? " disabled" : ""}>${game === "race" ? (r.run ? "Đua ván mới" : "Bắt đầu đua") : r.run ? "Chơi ván mới" : "Bắt đầu"}</button>` : ""}<button class="btn" id="rLeaveBtn">Rời phòng</button></div>`;
   const pub = $("rPub"); if (pub) pub.onchange = () => { RR.room.public = pub.checked; db.doc("racer/" + RR.code).update({ public: pub.checked, hb: Date.now() }).catch(() => {}); };
   const st = $("rStartBtn"); if (st) st.onclick = rStart;
   box.querySelectorAll("[data-kick]").forEach((b) => b.onclick = () => { const p = list.find((x) => x.uid === b.dataset.kick); if (p) roomKickAsk(p.name, () => rKick(p.uid)); });
+  box.querySelectorAll("[data-team]").forEach((b) => b.onclick = () => { const teams = { ...(RR.room.teams || {}) }; teams[b.dataset.team] = rTeamOf(b.dataset.team) ? 0 : 1; RR.room.teams = teams; db.doc("racer/" + RR.code).update({ teams }).catch(() => toast("Chưa đổi được đội, thử lại")); rRoomUi(); });
   roomInviteWire(box, "dua", RR.code);
   $("rLeaveBtn").onclick = () => rLeave(false);
 }
@@ -9691,20 +9789,23 @@ function rKick(uid) {
 }
 async function rStart() {
   if (!RR || !RR.host || RR.room.status !== "lobby") return;
-  if (rList().length < (RR.room.spec ? 1 : 2)) { toast(RR.room.spec ? "Chưa có học sinh trong phòng" : "Cần ít nhất 2 người để đua"); return; }
+  const list = rList();
+  if (list.length < (RR.room.spec ? 1 : 2)) { toast(RR.room.spec ? "Chưa có học sinh trong phòng" : "Cần ít nhất 2 người để chơi"); return; }
+  if (rIsTeam(RR.room) && [0, 1].some((k) => !list.some((p) => rTeamOf(p.uid) === k))) { toast("Mỗi đội cần ít nhất 1 người"); return; }
   const run = (RR.room.run || 0) + 1;
   $("rStartBtn").disabled = true;
   try { await db.doc("racer/" + RR.code).update({ status: "play", run, startAt: Date.now() + 4500, qids: shuffle((RR.room.qids || []).slice()), hb: Date.now() }); }
   catch (e) { toast("Không bắt đầu được, thử lại"); rRoomUi(); }
 }
 function rCountdown() {
-  const r = RR.room, rr = RR;
+  const r = RR.room, rr = RR, game = rGame(r);
   RR.counting = true;
-  rWrite({ run: r.run, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, car: selCar });
+  rWrite({ run: r.run, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, pulls: 0, dmg: 0, car: selCar });
   ensureQs(r.qids || []).catch(() => {});
   if (G) { stopGame(); $("gOverlay").hidden = true; }
   $("gStage").hidden = true; $("gLobby").hidden = true; $("rRoom").hidden = false;
-  $("rRoom").innerHTML = `<div style="text-align:center"><div class="label">Phòng đua ${esc(RR.code)} · ván ${r.run}</div><h2>Chuẩn bị xuất phát!</h2><div class="b-code" id="rCount" style="font-size:72px">3</div><div class="hint">Trả lời đúng và nhanh để xe bứt tốc.</div></div>`;
+  const tm = rIsTeam(r) ? `<div class="notice" style="margin:8px auto;max-width:360px;border-color:${R_TEAM_COL[rTeamOf(auth.id)]}">Bạn ở <b style="color:${R_TEAM_COL[rTeamOf(auth.id)]}">${R_TEAM_NAMES[rTeamOf(auth.id)]}</b></div>` : "";
+  $("rRoom").innerHTML = `<div style="text-align:center"><div class="label">Phòng ${esc(RR.code)} · ${esc(GAMES[game] || "")} · ván ${r.run}</div><h2>${game === "race" ? "Chuẩn bị xuất phát!" : "Chuẩn bị!"}</h2>${tm}<div class="b-code" id="rCount" style="font-size:72px">3</div><div class="hint">${game === "race" ? "Trả lời đúng và nhanh để xe bứt tốc." : rIsTeam(r) ? "Mỗi câu đúng của bạn giúp cả đội." : "Trả lời đúng để ghi thật nhiều điểm."}</div></div>`;
   const step = () => {
     if (RR !== rr) return;
     const left = r.startAt - Date.now();
@@ -9720,49 +9821,80 @@ async function rLaunch() {
   let pool = rPool();
   if (pool.length < (RR.room.qids || []).length) { await ensureQs(RR.room.qids || []).catch(() => {}); if (!RR) return; pool = rPool(); }
   if (!pool.length) { toast("Không tải được câu hỏi của phòng"); rRoomUi(); return; }
-  // xe của các bạn: màu xe riêng, trùng màu thì đổi màu khác
-  const used = new Set([CAR_COLORS[curCar()][1]]), extra = [0x2fbf71, 0xff8a3d, 0x30c5d8, 0xf06bc4];
-  RR.rivals = rList().filter((p) => p.uid !== auth.id).slice(0, 3).map((p) => {
-    let col = rCol(p); if (used.has(col)) col = CAR_COLORS.map((c) => c[1]).concat(extra).find((c) => !used.has(c));
-    used.add(col); return { id: p.uid, name: String(p.name || "Bạn").slice(0, 16), col };
-  });
+  const game = rGame(RR.room);
+  if (game === "race") {
+    // xe của các bạn: màu xe riêng, trùng màu thì đổi màu khác
+    const used = new Set([CAR_COLORS[curCar()][1]]), extra = [0x2fbf71, 0xff8a3d, 0x30c5d8, 0xf06bc4, 0x8a6b4e, 0x14a3b8, 0xe0559b];
+    RR.rivals = rList().filter((p) => p.uid !== auth.id).slice(0, R_MAX - 1).map((p) => {
+      let col = rCol(p); if (used.has(col)) col = CAR_COLORS.map((c) => c[1]).concat(extra).find((c) => !used.has(c)) || col;
+      used.add(col); return { id: p.uid, name: String(p.name || "Bạn").slice(0, 16), col };
+    });
+  }
   $("rRoom").hidden = true;
-  launch({ game: "race", round: RR.room.round, name: bMyName(), pool, topic: RR.room.topic || "", mp: RR.code });
+  const name = bMyName(), team = rTeamOf(auth.id);
+  launch({ game, round: RR.room.round, name, pool, topic: RR.room.topic || "", mp: RR.code, team, vsAI: false, ai: "vua", teamA: R_TEAM_NAMES[0], teamB: R_TEAM_NAMES[1], teams: game === "heist" ? [name] : null });
+  if (game !== "race") rMpBegin();
 }
-/* ---------- Giáo viên xem trực tiếp cuộc đua (khán giả) ---------- */
+/* ---------- Giáo viên xem trực tiếp (khán giả) ---------- */
 function rSpecStart() {
-  const r = RR.room, rr = RR;
+  const r = RR.room, rr = RR, game = rGame(r);
   rSpecStop();
   if (G) { stopGame(); $("gOverlay").hidden = true; }
   $("gStage").hidden = true; $("gLobby").hidden = true; $("rRoom").hidden = false;
   const n = (ROUNDS[r.round] && ROUNDS[r.round].race && ROUNDS[r.round].race.n) || 8;
   RR.spec = { n, disp: new Map(), raf: 0, fx: [] };
-  $("rRoom").innerHTML = `<div class="r-spec-head"><div><div class="label">👁 Đang xem trực tiếp · phòng ${esc(RR.code)} · ván ${r.run}</div><h2 id="rSpecTitle">Chuẩn bị xuất phát…</h2></div><div class="row"><button class="btn" id="rSpecFull" data-full type="button" aria-label="Toàn màn hình">⛶<span class="fs-l"> Toàn màn hình</span></button><button class="btn" id="rSpecStop" type="button">Dừng ván</button></div></div>
-    <div class="r-track"><canvas id="rTrack" aria-label="Đường đua trực tiếp"></canvas></div>
-    <div class="table-wrap"><table class="b-res r-spec-table"><thead><tr><th>Hạng</th><th>Học sinh</th><th>Tiến độ</th><th class="n">Đúng</th><th class="n">Điểm</th><th>Trạng thái</th></tr></thead><tbody id="rSpecRows"></tbody></table></div>`;
-  $("rSpecStop").onclick = () => askConfirm("Dừng ván đua này? Các em đang đua sẽ dừng lại và quay về phòng.", "Dừng ván").then((ok) => { if (ok && RR === rr) db.doc("racer/" + RR.code).update({ status: "lobby", stopped: Date.now(), hb: Date.now() }).catch(() => {}); });
+  const team = rIsTeam(r);
+  $("rRoom").innerHTML = `<div class="r-spec-head"><div><div class="label">👁 Đang xem trực tiếp · ${esc(GAMES[game] || "")} · phòng ${esc(RR.code)} · ván ${r.run}</div><h2 id="rSpecTitle">Chuẩn bị…</h2></div><div class="row"><button class="btn" id="rSpecFull" data-full type="button" aria-label="Toàn màn hình">⛶<span class="fs-l"> Toàn màn hình</span></button><button class="btn" id="rSpecStop" type="button">Dừng ván</button></div></div>
+    ${game === "race" ? `<div class="r-track"><canvas id="rTrack" aria-label="Đường đua trực tiếp"></canvas></div>` : team ? `<div class="r-tw" id="rTeamView"></div>` : ""}
+    <div class="table-wrap"><table class="b-res r-spec-table"><thead><tr><th>Hạng</th><th>Học sinh</th>${team ? "<th>Đội</th>" : ""}<th>${game === "race" ? "Tiến độ" : "Đóng góp"}</th><th class="n">Đúng</th><th class="n">Điểm</th><th>Trạng thái</th></tr></thead><tbody id="rSpecRows"></tbody></table></div>`;
+  $("rSpecStop").onclick = () => askConfirm("Dừng ván này? Các em đang chơi sẽ dừng lại và quay về phòng.", "Dừng ván").then((ok) => { if (ok && RR === rr) db.doc("racer/" + RR.code).update({ status: "lobby", stopped: Date.now(), hb: Date.now() }).catch(() => {}); });
   $("rSpecFull").onclick = () => fullToggle($("rRoom")); fullSync();
-  const loop = (t) => { if (!RR || !RR.spec) return; rSpecDraw(t); RR.spec.raf = requestAnimationFrame(loop); };
+  const loop = (t) => { if (!RR || !RR.spec) return; if (game === "race") rSpecDraw(t); else if (!RR.spec.rowsAt || t - RR.spec.rowsAt > 500) { RR.spec.rowsAt = t; rSpecRows(); } RR.spec.raf = requestAnimationFrame(loop); };
   RR.spec.raf = requestAnimationFrame(loop);
   rSpecRows();
 }
 function rSpecStop() { if (RR && RR.spec) { cancelAnimationFrame(RR.spec.raf); RR.spec = null; } }
+// tình hình 2 đội (kéo co: vị trí dây; phá trụ: máu trụ còn lại)
+function rTeamState() {
+  const r = RR.room, game = rGame(r), size = rTeamSize();
+  if (game === "tug") {
+    const R = ROUNDS[r.round].tug, W = R.win + size - 1, pulls = [0, 1].map((k) => rTeamSum(k, "pulls")), D = pulls[1] - pulls[0];
+    return { game, W, pulls, D, win: Math.abs(D) >= W ? (D < 0 ? 0 : 1) : undefined };
+  }
+  const k = 2 * size, total = MOBA_HP.reduce((s, x) => s + x * k, 0), dmg = [0, 1].map((t) => rTeamSum(t, "dmg"));
+  return { game, total, dmg, hp: [Math.max(0, total - dmg[1]), Math.max(0, total - dmg[0])], win: dmg[0] >= total ? 0 : dmg[1] >= total ? 1 : undefined };
+}
 function rSpecRows() {
   const tb = $("rSpecRows"); if (!tb || !RR || !RR.spec) return;
-  const r = RR.room, n = RR.spec.n, list = rStandings(r.run), left = r.startAt - Date.now(), cm = rColMap(rList());
-  const tt = $("rSpecTitle");
-  if (tt) tt.textContent = left > 0 ? `Xuất phát sau ${Math.ceil(left / 1000)} giây…` : list.length && list.every((p) => p.fin > 0 || p.out) ? "Cuộc đua đã kết thúc!" : `Đang đua · ${list.filter((p) => p.fin > 0).length}/${list.length} em đã về đích`;
+  const r = RR.room, n = RR.spec.n, game = rGame(r), team = rIsTeam(r), list = rStandings(r.run), left = r.startAt - Date.now(), cm = rColMap(rList());
+  const tt = $("rSpecTitle"), allDone = list.length && list.every((p) => p.fin > 0 || p.out);
+  if (tt) {
+    if (left > 0) tt.textContent = `Bắt đầu sau ${Math.ceil(left / 1000)} giây…`;
+    else if (allDone) tt.textContent = game === "race" ? "Cuộc đua đã kết thúc!" : "Ván chơi đã kết thúc!";
+    else if (game === "race") tt.textContent = `Đang đua · ${list.filter((p) => p.fin > 0).length}/${list.length} em đã về đích`;
+    else if (team) { const rest = Math.max(0, r.startAt + R_TEAM_TIME[game] - Date.now()); tt.textContent = `Đang đấu · còn ${Math.floor(rest / 60000)}:${String(Math.floor(rest / 1000) % 60).padStart(2, "0")}`; }
+    else tt.textContent = `Đang chơi · ${list.filter((p) => p.fin > 0).length}/${list.length} em đã xong`;
+  }
+  if (team) {
+    const s = rTeamState(), tv = $("rTeamView");
+    if (tv) tv.innerHTML = game === "tug"
+      ? `<div class="r-tw-row"><b style="color:${R_TEAM_COL[0]}">${R_TEAM_NAMES[0]} · ${s.pulls[0]} câu đúng</b><b style="color:${R_TEAM_COL[1]}">${s.pulls[1]} câu đúng · ${R_TEAM_NAMES[1]}</b></div><div class="r-rope"><i style="left:${50 + (s.D / s.W) * 46}%"></i><span style="left:4%"></span><span style="left:96%"></span></div><div class="hint" style="text-align:center">${s.win !== undefined ? R_TEAM_NAMES[s.win] + " đã kéo dây qua vạch!" : s.D === 0 ? "Dây đang ở giữa" : (s.D < 0 ? R_TEAM_NAMES[0] : R_TEAM_NAMES[1]) + ` dẫn ${Math.abs(s.D)}/${s.W} nhịp`}</div>`
+      : `<div class="r-tw-hp">${[0, 1].map((k) => `<div><span><b style="color:${R_TEAM_COL[k]}">${R_TEAM_NAMES[k]}</b> · trụ còn ${s.hp[k]}/${s.total} máu</span><span class="r-bar"><i style="width:${(s.hp[k] / s.total) * 100}%;background:${R_TEAM_COL[k]}"></i></span><small>Đã gây ${s.dmg[k]} sát thương</small></div>`).join("")}</div>`;
+  }
   tb.innerHTML = list.map((p, i) => {
-    const pct = Math.min(100, Math.round(((p.fin > 0 ? n + 0.5 : p.prog || 0) / (n + 0.5)) * 100));
-    const ob = Math.min(n, Math.floor(p.prog || 0) + (p.fin > 0 ? 0 : 1));
     const hearts = typeof p.hearts === "number" && p.hearts < 10 ? " · " + "♥".repeat(Math.max(0, p.hearts)) : "";
-    return `<tr><td>${i + 1}</td><td><span class="b-dot" style="background:${rHex(cm.get(p.uid) || rCol(p))};display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px"></span>${esc(p.name || "Bạn")}</td><td><span class="r-bar"><i style="width:${pct}%"></i></span> ${p.fin > 0 ? "Về đích" : `chướng ngại ${ob}/${n}`}</td><td class="n">${p.correct || 0}/${p.total || 0}</td><td class="n">${(p.score || 0).toLocaleString("vi-VN")}</td><td>${esc(p.fin > 0 ? (p.fin / 1000).toFixed(1) + " giây" : p.out ? "Dừng đua" : "Đang đua") + hearts}</td></tr>`;
-  }).join("") || `<tr><td colspan="6">Chưa có học sinh.</td></tr>`;
+    const st = esc(game === "race" ? (p.fin > 0 ? (p.fin / 1000).toFixed(1) + " giây" : p.out ? "Dừng đua" : "Đang đua") : p.fin > 0 ? "Đã xong" : p.out ? "Đã dừng" : "Đang chơi") + hearts;
+    let prog;
+    if (game === "race") { const pct = Math.min(100, Math.round(((p.fin > 0 ? n + 0.5 : p.prog || 0) / (n + 0.5)) * 100)), ob = Math.min(n, Math.floor(p.prog || 0) + (p.fin > 0 ? 0 : 1)); prog = `<span class="r-bar"><i style="width:${pct}%"></i></span> ${p.fin > 0 ? "Về đích" : `chướng ngại ${ob}/${n}`}`; }
+    else prog = game === "tug" ? `${p.pulls || 0} nhịp kéo` : game === "moba" ? `${p.dmg || 0} sát thương` : `${(p.score || 0).toLocaleString("vi-VN")} điểm`;
+    const col = team ? R_TEAM_COL[rTeamOf(p.uid)] : rHex(cm.get(p.uid) || rCol(p));
+    return `<tr><td>${i + 1}</td><td><span class="b-dot" style="background:${col};display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px"></span>${esc(p.name || "Bạn")}</td>${team ? `<td>${R_TEAM_NAMES[rTeamOf(p.uid)]}</td>` : ""}<td>${prog}</td><td class="n">${p.correct || 0}/${p.total || 0}</td><td class="n">${(p.score || 0).toLocaleString("vi-VN")}</td><td>${st}</td></tr>`;
+  }).join("") || `<tr><td colspan="${team ? 7 : 6}">Chưa có học sinh.</td></tr>`;
 }
 function rSpecDraw(t) {
   const c = $("rTrack"); if (!c || !RR || !RR.spec) return;
   const S = RR.spec, r = RR.room, n = S.n, list = rList(), lanes = Math.max(2, list.length), cm = rColMap(list);
-  const W = Math.max(300, c.clientWidth || 600), laneH = W < 520 ? 42 : 56, top = 26, H = top + lanes * laneH + 18, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.max(300, c.clientWidth || 600), laneH = W < 520 ? (lanes > 4 ? 32 : 42) : (lanes > 4 ? 44 : 56), top = 26, H = top + lanes * laneH + 18, dpr = Math.min(2, window.devicePixelRatio || 1);
   if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.height = H + "px"; }
   const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const x0 = W < 520 ? 70 : 110, x1 = W - 34, total = n + 0.5, X = (p) => x0 + (x1 - x0) * Math.max(0, Math.min(1, p / total));
@@ -9799,25 +9931,36 @@ function rSpecDraw(t) {
   });
   if (!S.rowsAt || t - S.rowsAt > 500) { S.rowsAt = t; rSpecRows(); }
 }
-/* ---------- trong cuộc đua ---------- */
+/* ---------- trong ván chơi ---------- */
 function rMpScene() { return { rivals: (RR && RR.rivals) || [] }; }
-function rMyLive() {
-  if (!G || !scene || !scene.progress) return null;
-  return { prog: scene.progress(G.idx), fin: G.mpFin || 0, out: !!G.mpOut };
+function rMyScore() {
+  if (!G) return 0;
+  if (G.kind === "heist") return (G.teams && G.teams[0] && (G.teams[0].money || 0)) || 0;
+  if (G.kind === "tug" && !G.mpTeam) return G.teams[0].score;
+  return G.score || 0;
 }
-function rMpBegin() {
-  if (!RR || !G) return;
+function rMyLive() {
+  if (!G || !G.cfg || !G.cfg.mp) return null;
+  const base = { fin: G.mpFin || 0, out: !!G.mpOut, score: rMyScore(), correct: G.kind === "tug" && !G.mpTeam ? G.teams[0].correct : G.correct || 0, total: G.total || 0, pulls: G.pulls || 0, dmg: G.dmg || 0 };
+  if (G.kind === "race") base.prog = scene && scene.progress ? scene.progress(G.idx) : 0;
+  return base;
+}
+function rMpBegin(n) {
+  if (!RR) return;
+  if (!G || !G.cfg || !G.cfg.mp) { if ((n || 0) < 100) setTimeout(() => rMpBegin((n || 0) + 1), 120); return; }   // trò 3D tạo ván chậm hơn một chút
   G.mpT0 = performance.now(); RR.disp = new Map(); RR.last = "";
-  scene.mpOff = (id) => {
-    const p = RR && RR.players.get(id), target = p && p.run === RR.room.run ? (p.fin > 0 ? G.R.n + 0.5 : p.prog || 0) : 0;
-    let d = RR.disp.get(id); d = d === undefined ? target : d + (target - d) * 0.08;
-    RR.disp.set(id, d);
-    return Math.max(-3, Math.min(13, (d - scene.progress(G.idx)) * R_OFF));
-  };
-  scene.mpPos = () => {
-    const me = rMyLive(); if (!me || !RR) return 1;
-    return 1 + rList().filter((o) => o.uid !== auth.id && o.run === RR.room.run && (o.fin > 0 ? !me.fin || o.fin < me.fin : !o.out && !me.fin && (o.prog || 0) > me.prog)).length;
-  };
+  if (G.kind === "race") {
+    scene.mpOff = (id) => {
+      const p = RR && RR.players.get(id), target = p && p.run === RR.room.run ? (p.fin > 0 ? G.R.n + 0.5 : p.prog || 0) : 0;
+      let d = RR.disp.get(id); d = d === undefined ? target : d + (target - d) * 0.08;
+      RR.disp.set(id, d);
+      return Math.max(-3, Math.min(13, (d - scene.progress(G.idx)) * R_OFF));
+    };
+    scene.mpPos = () => {
+      const me = rMyLive(); if (!me || !RR) return 1;
+      return 1 + rList().filter((o) => o.uid !== auth.id && o.run === RR.room.run && (o.fin > 0 ? !me.fin || o.fin < me.fin : !o.out && !me.fin && (o.prog || 0) > me.prog)).length;
+    };
+  }
   const stage = document.querySelector("#gStage .stage");
   if (stage && !$("rMini")) { const m = document.createElement("div"); m.className = "r-mini"; m.id = "rMini"; stage.appendChild(m); }
   clearInterval(RR.sendT); RR.sendT = setInterval(rMpSend, 450);
@@ -9826,15 +9969,25 @@ function rMpBegin() {
 function rMpSend() {
   if (!RR || !G || !G.cfg.mp) { if (RR) clearInterval(RR.sendT); return; }
   const me = rMyLive(); if (!me) return;
-  const data = { prog: Math.round(me.prog * 1000) / 1000, hearts: Number.isFinite(G.hearts) ? G.hearts : null, score: G.score, correct: G.correct, total: G.total };
+  const data = { run: RR.room.run, score: me.score, hearts: Number.isFinite(G.hearts) ? G.hearts : null, correct: me.correct, total: me.total, pulls: me.pulls, dmg: me.dmg };
+  if (G.kind === "race") data.prog = Math.round(me.prog * 1000) / 1000;
   const sig = JSON.stringify(data);
   if (sig !== RR.last) { RR.last = sig; rWrite(data); }
-  rMini(); updRaceHud();
+  rTeamSync(); rMini();
+  if (G.kind === "race") updRaceHud();
+}
+// đồng bộ kết quả cả đội vào màn chơi (kéo co: dây; phá trụ: máu trụ)
+function rTeamSync() {
+  if (!RR || !G || !G.mpTeam || G.over) return;
+  if (G.kind === "tug") tugMpSync();
+  else if (G.kind === "moba") mobaMpSync();
 }
 function rMini() {
   const m = $("rMini"); if (!m || !RR || !G) return;
-  const list = rStandings(RR.room.run, rMyLive());
-  m.innerHTML = list.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}</span><i style="background:${rHex(p.uid === auth.id ? CAR_COLORS[curCar()][1] : ((RR.rivals || []).find((x) => x.id === p.uid) || {}).col || rCol(p))}"></i>${esc(String(p.name || "Bạn").slice(0, 14))}${p.fin > 0 ? " 🏁" : p.out ? " ✖" : ""}</div>`).join("");
+  const list = rStandings(RR.room.run, rMyLive()), game = rGame(RR.room), team = rIsTeam(RR.room);
+  const dot = (p) => team ? R_TEAM_COL[rTeamOf(p.uid)] : rHex(p.uid === auth.id && game === "race" ? CAR_COLORS[curCar()][1] : ((RR.rivals || []).find((x) => x.id === p.uid) || {}).col || rCol(p));
+  const tail = (p) => game === "race" ? (p.fin > 0 ? " 🏁" : p.out ? " ✖" : "") : ` · ${game === "tug" ? (p.pulls || 0) + " nhịp" : game === "moba" ? (p.dmg || 0) + " st" : (p.score || 0).toLocaleString("vi-VN")}${p.fin > 0 ? " ✓" : p.out ? " ✖" : ""}`;
+  m.innerHTML = list.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}</span><i style="background:${dot(p)}"></i>${esc(String(p.name || "Bạn").slice(0, 14))}${tail(p)}</div>`).join("");
 }
 function rMpEnd(finished) {
   const el = performance.now() - (G.mpT0 || performance.now());
@@ -9856,19 +10009,28 @@ function rMpEnd(finished) {
     rResultExtra();
   }, finished ? 1200 : 300);
 }
+// các trò khác: ván kết thúc (hiện bảng kết quả) thì báo lên phòng
+function rMpDone() {
+  if (!G || !G.cfg.mp || G.kind === "race" || G.mpFin) return;
+  if (RR) clearInterval(RR.sendT);
+  G.mpFin = Math.max(1, Math.round(performance.now() - (G.mpT0 || performance.now())));
+  const me = rMyLive();
+  rWrite({ fin: G.mpFin, out: false, score: me.score, correct: me.correct, total: me.total, pulls: me.pulls, dmg: me.dmg, hearts: Number.isFinite(G.hearts) ? G.hearts : null });
+}
 function rResultExtra() {
   const card = document.querySelector("#gOverlay .result-card"); if (!card) return;
-  const rk = card.querySelector(".res-rank"); rk.innerHTML = `<div class="label">Bảng xếp hạng phòng đua</div><div class="r-stand" id="rStand"></div>`;
+  const rk = card.querySelector(".res-rank"); rk.innerHTML = `<div class="label">${G && G.kind === "race" ? "Bảng xếp hạng phòng đua" : "Bảng xếp hạng phòng chơi"}</div><div class="r-stand" id="rStand"></div>`;
   const btns = card.querySelector(".res-btns"); btns.innerHTML = "";
-  const b1 = document.createElement("button"); b1.className = "btn primary"; b1.textContent = RR && !RR.closed ? "Về phòng đua" : "Về sảnh"; b1.onclick = rBackToRoom; btns.appendChild(b1);
+  const b1 = document.createElement("button"); b1.className = "btn primary"; b1.textContent = RR && !RR.closed ? "Về phòng chờ" : "Về sảnh"; b1.onclick = rBackToRoom; btns.appendChild(b1);
   if (RR && !RR.closed) { const b2 = document.createElement("button"); b2.className = "btn"; b2.textContent = "Rời phòng"; b2.onclick = () => { rBackToRoom(); rLeave(false); }; btns.appendChild(b2); }
   rStandRender();
 }
 function rStandRender() {
   const box = $("rStand"); if (!box || !RR || !G) return;
-  const list = rStandings(RR.room.run, rMyLive()), n = G.R.n;
-  box.innerHTML = list.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name || "Bạn")}</span><span>${esc(rStateText(p, n))}</span></div>`).join("");
-  if (G.mpFin) { // cập nhật lại hạng của mình nếu có bạn về đích sát nút
+  const list = rStandings(RR.room.run, rMyLive()), n = G.R && G.R.n, team = rIsTeam(RR.room);
+  const head = team ? `<div class="r-teams">${[0, 1].map((k) => `<span style="--tc:${R_TEAM_COL[k]}"><b>${R_TEAM_NAMES[k]}</b> ${rGame(RR.room) === "tug" ? rTeamSum(k, "pulls") + " nhịp kéo" : rTeamSum(k, "dmg") + " sát thương"}</span>`).join("")}</div>` : "";
+  box.innerHTML = head + list.map((p, i) => `<div class="${p.uid === auth.id ? "me" : ""}"><span>${i + 1}. ${esc(p.name || "Bạn")}${team ? ` <b style="color:${R_TEAM_COL[rTeamOf(p.uid)]}">●</b>` : ""}</span><span>${esc(rStateText(p, n))}</span></div>`).join("");
+  if (G.kind === "race" && G.mpFin) { // cập nhật lại hạng của mình nếu có bạn về đích sát nút
     const pos = list.findIndex((p) => p.uid === auth.id) + 1, h = document.querySelector("#gOverlay .result-card h2");
     if (h && pos) h.textContent = pos === 1 ? `Về đích đầu tiên! Hạng 1/${list.length}` : `Về đích hạng ${pos}/${list.length}`;
   }
@@ -9879,14 +10041,15 @@ function rBackToRoom() {
   if (RR && RR.closed) { rLeave(true); }
   if (RR) { $("rRoom").hidden = false; rRoomUi(); } else { $("gLobby").hidden = false; if (typeof updateLobby === "function") updateLobby(); }
 }
-// Nút Thoát khi đang đua nhiều người: hỏi lại, xe dừng đua, quay về phòng
+// Nút Thoát khi đang chơi theo phòng: hỏi lại, dừng ván của mình, quay về phòng
 document.addEventListener("click", (e) => {
   if (!e.target || e.target.id !== "gQuit" || !G || !G.cfg.mp) return;
   e.stopImmediatePropagation(); e.preventDefault();
   if (!$("gOverlay").hidden || G.mpFin || G.mpOut) { rBackToRoom(); return; }
-  askConfirm("Thoát cuộc đua? Xe của bạn sẽ dừng lại và xếp sau các bạn còn đang đua.", "Thoát").then((ok) => {
+  askConfirm(G.kind === "race" ? "Thoát cuộc đua? Xe của bạn sẽ dừng lại và xếp sau các bạn còn đang đua." : "Thoát ván chơi? Bạn sẽ dừng lại, điểm đã ghi vẫn được tính.", "Thoát").then((ok) => {
     if (!ok || !G || !G.cfg.mp) return;
-    G.mpOut = true; rWrite({ out: true, prog: Math.round(scene.progress(G.idx) * 1000) / 1000 });
+    G.mpOut = true; const me = rMyLive() || {};
+    rWrite({ out: true, prog: Math.round((me.prog || 0) * 1000) / 1000, score: me.score || 0, correct: me.correct || 0, total: me.total || 0, pulls: me.pulls || 0, dmg: me.dmg || 0 });
     rBackToRoom();
   });
 }, true);
@@ -9895,6 +10058,151 @@ $("rRandom").addEventListener("click", rRandom);
 $("rJoinBtn").addEventListener("click", () => rJoin($("rCode").value));
 $("rCode").addEventListener("keydown", (e) => { if (e.key === "Enter") rJoin($("rCode").value); });
 $("rCode").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 5); });
+
+/* ---------- Kéo co theo phòng: mỗi bạn trả lời trên máy mình, dây theo tổng câu đúng của 2 đội ---------- */
+function startTugMp(cfg) {
+  const R = ROUNDS[cfg.round].tug, my = cfg.team ? 1 : 0, W = R.win + rTeamSize() - 1;
+  scene = TugScene(W, R_TEAM_NAMES.slice());
+  G = { kind: "tug", mpTeam: true, cfg, R, W, my, names: R_TEAM_NAMES.slice(), qn: 0, teams: [{ score: 0, correct: 0 }, { score: 0, correct: 0 }], total: 0, correct: 0, score: 0, pulls: 0, streak: 0, wrong: [], next: makeQueue(cfg.pool, cfg.round), endAt: ((RR && RR.room.startAt) || Date.now()) + R_TEAM_TIME.tug, over: false };
+  updTugHud();
+  $("gPanel").innerHTML = `<div class="gp-msg">Bạn ở <b style="color:${R_TEAM_COL[my]}">${R_TEAM_NAMES[my]}</b>. Mỗi câu đúng kéo dây một nhịp về phía đội mình!</div>`;
+  later(() => askTugMp(), 900);
+  G.syncT = setInterval(() => { if (G && G.kind === "tug" && G.mpTeam) { tugMpSync(); updTugHud(); } }, 400); gameTimers.push(G.syncT);
+}
+function askTugMp() {
+  if (!G || G.over) return;
+  const q = G.next(), order = qType(q) === "mc" ? choiceOrder(q) : null;
+  G.cur = { q, order, t0: performance.now(), locked: [false, true], done: false, uis: [] };
+  const p = $("gPanel"); p.innerHTML = "";
+  const head = document.createElement("div"); head.className = "gp-head";
+  head.innerHTML = `<span class="gp-tag"></span><div class="timebar"${G.R.time ? "" : " hidden"}><i></i></div>`;
+  head.querySelector(".gp-tag").textContent = (qType(q) !== "mc" ? TYPE_NAME[qType(q)] + " · " : "") + `Trả lời đúng để ${R_TEAM_NAMES[G.my]} kéo dây. Sai thì chờ câu sau.`;
+  p.appendChild(head);
+  const qt = document.createElement("div"); qt.className = "gp-q"; rich(qt, q.q, q.qImg, "sm"); p.appendChild(qt);
+  const box = document.createElement("div"); box.className = "team " + (G.my ? "blue" : "red"); box.id = "team" + G.my;
+  box.innerHTML = `<div class="team-name"><b></b><span class="hint"></span></div>`; box.querySelector("b").textContent = R_TEAM_NAMES[G.my] + " · bạn";
+  const wrap = document.createElement("div"); wrap.className = "tug-panels tug-one"; wrap.appendChild(box); p.appendChild(wrap);
+  const ui = answerUI(box, q, { order, cls: "opts", keys: ["1", "2", "3", "4"], onAnswer: (ok) => answerTugMp(ok) });
+  box.querySelector(".hint").textContent = ui.hint;
+  G.cur.ui = ui; G.cur.uis = [ui];
+  const slowType = qType(q) === "mc" ? 1 : qType(q) === "tf" && q.choices.length > 1 ? 1.8 : 1.3;
+  const bar = head.querySelector(".timebar i");
+  if (G.R.time) startTimer(G.R.time * slowType, (left, frac) => { bar.style.width = frac * 100 + "%"; bar.classList.toggle("low", left < 6); }, () => answerTugMp(false, true));
+}
+function answerTugMp(ok, timeout) {
+  if (!G || !G.cur || G.cur.done || G.over) return;
+  G.cur.done = true; clearInterval(qTimer);
+  const { q, t0, ui } = G.cur;
+  if (!ui.done) ui.lock(); ui.reveal();
+  G.total++; G.qn++;
+  const msg = document.createElement("div"); msg.className = "gp-msg " + (ok ? "good" : "");
+  if (ok) {
+    const el = (performance.now() - t0) / 1000, bonus = G.R.time ? Math.round(Math.max(0, 1 - el / G.R.time) * 50) : 0;
+    G.correct++; G.pulls++; G.streak++; G.score += Math.round((100 + bonus + (qType(q) === "mc" ? 0 : 30)) * ROUNDS[G.cfg.round].mult);
+    scene.pull(G.my); sfx("ok");
+    msg.textContent = `Chính xác! ${R_TEAM_NAMES[G.my]} kéo được một nhịp.`;
+    rWrite({ pulls: G.pulls, score: G.score, correct: G.correct, total: G.total });
+  } else {
+    G.streak = 0; G.wrong.push(q); sfx("bad");
+    msg.textContent = timeout ? "Hết giờ! " : "Chưa đúng! ";
+    const s = document.createElement("span"); rich(s, "Đáp án: " + answerText(q)); msg.appendChild(s);
+    rWrite({ score: G.score, correct: G.correct, total: G.total });
+  }
+  $("gPanel").prepend(msg);
+  tugMpSync(); updTugHud();
+  if (!G.over) later(() => askTugMp(), ok ? 1000 : 1900);
+}
+function tugMpSync() {
+  if (!G || !G.mpTeam || G.kind !== "tug" || G.over || !RR) return;
+  const pulls = [0, 1].map((k) => rTeamSum(k, "pulls"));
+  G.teams[0].score = pulls[0]; G.teams[1].score = pulls[1];
+  const D = pulls[1] - pulls[0];
+  let k = 0;
+  while (scene.pos !== D && k < 3) { scene.pull(scene.pos < D ? 1 : 0); k++; }
+  scene.pos = D;
+  if (Math.abs(D) >= G.W) return tugMpEnd(D < 0 ? 0 : 1);
+  if (Date.now() >= G.endAt) return tugMpEnd(D === 0 ? (pulls[0] === pulls[1] ? null : pulls[0] > pulls[1] ? 0 : 1) : D < 0 ? 0 : 1);
+}
+function tugMpEnd(w) {
+  if (!G || G.over) return;
+  G.over = true; clearInterval(qTimer); clearInterval(G.syncT);
+  if (G.cur && G.cur.ui && !G.cur.ui.done) G.cur.ui.lock();
+  if (w !== null) scene.finish(w); sfx(w === G.my ? "win" : "lose");
+  const won = w === G.my, bonus = won ? Math.round(300 * ROUNDS[G.cfg.round].mult) : 0; G.score += bonus;
+  later(() => {
+    if (!G) return;
+    showResult({ title: w === null ? "Hai đội hoà!" : won ? `${R_TEAM_NAMES[G.my]} thắng! 🎉` : `${R_TEAM_NAMES[w]} thắng · đội bạn thua`, win: won, passed: false, rec: null, wrong: G.wrong,
+      lines: [`${R_TEAM_NAMES[0]}: ${G.teams[0].score} nhịp kéo · ${R_TEAM_NAMES[1]}: ${G.teams[1].score} nhịp kéo`, `Bạn kéo ${G.pulls} nhịp · đúng ${G.correct}/${G.total} câu`, `Điểm: ${G.score.toLocaleString("vi-VN")}`, bonus ? `Thưởng đội thắng: +${bonus}` : ""] });
+  }, 2000);
+}
+/* ---------- Phá trụ theo phòng: trụ nhiều máu hơn, câu đúng của cả đội cùng đánh trụ địch ---------- */
+function mobaMpSetup() {
+  const k = 2 * rTeamSize();
+  for (const team of ["blue", "red"]) scene.S[team].forEach((s) => { s.hp = s.max = MOBA_HP[s.i] * k; s.bar.fg.scale.x = 1; });
+  Object.assign(G, { mpTeam: true, my: G.cfg.team ? 1 : 0, dmg: 0, over: false, endAt: ((RR && RR.room.startAt) || Date.now()) + R_TEAM_TIME.moba, attacking: false });
+  G.syncT = setInterval(() => { if (G && G.kind === "moba" && G.mpTeam) { mobaMpSync(); updMobaHud(); } }, 500); gameTimers.push(G.syncT);
+}
+function mobaLost(team) { return scene.S[team].reduce((s, x) => s + (x.max - x.hp), 0); }
+function mobaApply(team, dmg) {
+  let left = dmg, n = 0;
+  while (left > 0 && n++ < 6) { const idx = scene.target(team); if (idx < 0) break; const st = scene.S[team][idx], take = Math.min(left, st.hp); scene.hitStruct(team, idx, take); left -= take; }
+}
+function mobaMpSync() {
+  if (!G || !G.mpTeam || G.kind !== "moba" || G.over || !RR) return;
+  const mine = rTeamSum(G.my, "dmg"), theirs = rTeamSum(1 - G.my, "dmg");
+  if (!G.attacking) { const d = mine - mobaLost("red"); if (d > 0) mobaApply("red", d); }
+  const d2 = theirs - mobaLost("blue"); if (d2 > 0) mobaApply("blue", d2);
+  G.kills = 3 - scene.alive("red"); G.lost = 3 - scene.alive("blue");
+  if (!scene.alive("red")) return mobaMpEnd("win");
+  if (!scene.alive("blue")) return mobaMpEnd("lose");
+  if (Date.now() >= G.endAt) return mobaMpEnd("time");
+}
+function mobaMpEnd(how) {
+  if (!G || G.over) return;
+  G.over = true; clearInterval(qTimer); clearInterval(G.syncT);
+  if (G.cur && G.cur.ui && !G.cur.ui.done) G.cur.ui.lock();
+  const mine = rTeamSum(G.my, "dmg"), theirs = rTeamSum(1 - G.my, "dmg");
+  const win = how === "win" || (how === "time" && mine > theirs), draw = how === "time" && mine === theirs;
+  const mult = ROUNDS[G.cfg.round].mult; if (win) G.score += Math.round((how === "win" ? 600 : 250) * mult);
+  sfx(win ? "win" : "lose");
+  const title = how === "win" ? `${R_TEAM_NAMES[G.my]} thắng! Nhà chính địch đã vỡ` : how === "lose" ? "Thất bại! Nhà chính đội bạn bị phá" : draw ? "Hết giờ · Hai đội hoà" : win ? `Hết giờ · ${R_TEAM_NAMES[G.my]} thắng nhờ gây nhiều sát thương hơn` : "Hết giờ · Đội bạn thua sát thương";
+  later(() => showResult({ title, win, passed: false, rec: null, wrong: G.wrong,
+    lines: [`Đội bạn gây ${mine} sát thương · đội địch gây ${theirs}`, `Bạn gây ${G.dmg} sát thương · đúng ${G.correct}/${G.total} câu`, `Phá ${G.kills}/3 công trình địch · mất ${G.lost}/3 công trình`, `Điểm: ${G.score.toLocaleString("vi-VN")}`] }), 1400);
+}
+
+async function answerMobaMp(ok, info) {
+  if (G.over) return;
+  G.busy = true; clearInterval(qTimer);
+  const { q, t0, ui } = G.cur; ui.reveal(); G.total++;
+  const mult = ROUNDS[G.cfg.round].mult;
+  const box = document.createElement("div"); box.className = "gp-after";
+  const msg = document.createElement("div"); msg.className = "gp-msg " + (ok ? "good" : ""); box.appendChild(msg);
+  if (!ok) { const a = document.createElement("div"); a.className = "gp-msg"; rich(a, "Đáp án: " + answerText(q)); box.appendChild(a); }
+  $("gPanel").appendChild(box);
+  if (ok) {
+    const sk = mobaSkill(), d = sk === 2 ? 2 : 1; G.correct++; G.streak++;
+    const el = (performance.now() - t0) / 1000, fast = G.R.time ? el < G.R.time / 2 : el < 8;
+    G.score += Math.round((100 + (fast ? 50 : 0) + (G.streak >= 3 ? 20 * (G.streak - 2) : 0)) * mult);
+    G.attacking = true; // đặt trước khi ghi: ghi lên phòng có thể gọi đồng bộ ngay lập tức
+    G.dmg += d;
+    rWrite({ dmg: G.dmg, score: G.score, correct: G.correct, total: G.total });
+    msg.textContent = sk === 2 ? `Chính xác ${G.streak} câu liên tiếp! Chiêu cuối ${G.hero.skills[2]} gây 2 sát thương.` : `Chính xác${fast ? " và nhanh" : ""}! ${G.hero.name} tung ${G.hero.skills[sk]} vào trụ địch.`;
+    updMobaHud();
+    G.attacking = true;
+    try { await scene.attack(sk, d); } catch (e) {}
+    if (G && G.kind === "moba") G.attacking = false;
+  } else {
+    G.streak = 0; G.wrong.push(q);
+    rWrite({ score: G.score, correct: G.correct, total: G.total });
+    msg.textContent = (info && info.timeout ? "Hết giờ! " : "Chưa đúng! ") + "Lần này bạn chưa tung được chiêu. Đồng đội vẫn đang tấn công!";
+    updMobaHud();
+    await new Promise((res) => later(res, 1500));
+  }
+  if (!G || G.kind !== "moba" || G.over) return;
+  mobaMpSync(); updMobaHud();
+  if (G && !G.over) askMoba();
+}
+function rLeftText(endAt) { const rest = Math.max(0, endAt - Date.now()); return `Còn ${Math.floor(rest / 60000)}:${String(Math.floor(rest / 1000) % 60).padStart(2, "0")}`; }
 
 /* ================= THI ĐẤU TRỰC TIẾP: nhiều người cùng chơi, giáo viên trình chiếu ================= */
 /* live/{mã}: phòng do giáo viên mở (trò chơi, câu hỏi, trạng thái, hạng)
@@ -10593,7 +10901,7 @@ function roomInviteWire(box, kind, code) {
 function roomQrBig(kind, code) {
   const old = document.querySelector(".r-qrbig"); if (old) old.remove();
   const url = ROOM_URL(kind, code), w = document.createElement("div"); w.className = "r-qrbig"; w.setAttribute("role", "dialog");
-  w.innerHTML = `<div class="r-qrbig-box"><div class="label">${kind === "bom" ? "Đấu bom nước" : kind === "sung" ? "Đấu súng 3D" : "Đua xe"} · quét mã để vào phòng</div><img alt="Mã QR vào phòng"><div class="r-qrbig-code"></div><div class="hint"></div><button class="btn primary" type="button">Đóng</button></div>`;
+  w.innerHTML = `<div class="r-qrbig-box"><div class="label">${kind === "bom" ? "Đấu bom nước" : kind === "sung" ? "Đấu súng 3D" : RR && RR.room ? GAMES[rGame(RR.room)] : "Phòng chơi"} · quét mã để vào phòng</div><img alt="Mã QR vào phòng"><div class="r-qrbig-code"></div><div class="hint"></div><button class="btn primary" type="button">Đóng</button></div>`;
   w.querySelector(".r-qrbig-code").textContent = code; w.querySelector(".hint").textContent = url;
   roomQrData(url).then((d) => { w.querySelector("img").src = d; }, () => {});
   const close = () => { w.remove(); document.removeEventListener("keydown", onEsc, true); };
