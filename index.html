@@ -1333,7 +1333,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           <div class="notice warn section-gap" id="fOnlineNote" hidden>Đăng nhập để tạo phòng và chơi cùng bạn bè. Không cần mạng vẫn chơi được với máy.</div>
           <details class="b-rules section-gap"><summary>Luật chơi và phím bấm</summary>
             <ul>
-              <li><b>Điện thoại</b> (xoay ngang): ngón trái kéo ở nửa trái màn hình để di chuyển (cần điều hướng). <b>Chạm vào bất kỳ chỗ nào ở nửa phải màn hình: nút bắn 🎯 nhảy tới dưới ngón tay và bắn liên thanh khi giữ</b>, vừa giữ vừa kéo để di chuyển tâm ngắm (lên – xuống, trái – phải); thả tay nút về chỗ cũ. Nút 🔪/🔫 đổi vũ khí, nút ⟳ nạp đạn.</li>
+              <li><b>Điện thoại</b> (xoay ngang): ngón trái kéo ở nửa trái màn hình để di chuyển (cần điều hướng). <b>Chạm vào vùng hình quạt ở góc phải dưới (khoảng 1/3 màn hình): nút bắn 🎯 nhảy tới dưới ngón tay và bắn liên thanh khi giữ</b>, vừa giữ vừa kéo để di chuyển tâm ngắm (kéo ra ngoài vùng quạt vẫn ngắm tiếp); thả tay nút về chỗ cũ. Vuốt ở phía trên bên phải (ngoài vùng quạt) để chỉ xoay tâm ngắm, không bắn. Nút 🔪/🔫 đổi vũ khí, nút ⟳ nạp đạn.</li>
               <li><b>Máy tính</b>: W A S D di chuyển, bấm vào màn chơi để khoá chuột rồi di chuột để ngắm (cả lên – xuống), <b>giữ chuột trái (hoặc Dấu cách) để bắn liên thanh</b>. Q (hoặc 1 / 2) đổi súng – dao, R nạp đạn, Esc mở lại chuột.</li>
               <li>Súng: băng đạn <b>20 viên</b>, hết băng tự động nạp (1,6 giây) từ đạn dự trữ. Hộp đạn vàng trên bản đồ cho thêm 30 viên, xuất hiện lại sau 12 giây.</li>
               <li><b>Sát thương theo vị trí trúng</b>: đầu 18 (cao nhất 🎯), thân 9, chân 6. Ngắm cao lên đầu để hạ nhanh hơn.</li>
@@ -9239,17 +9239,25 @@ function fPlayBots() {
     const r = st.getBoundingClientRect();
     if (e.clientX - r.left < r.width * 0.45 && ![...tr.values()].some((t) => t.kind === "joy")) {
       tr.set(e.pointerId, { kind: "joy", x0: e.clientX, y0: e.clientY }); joy.hidden = false; joy.style.left = (e.clientX - r.left) + "px"; joy.style.top = (e.clientY - r.top) + "px"; knob.style.transform = "translate(-50%,-50%)";
-    } else if (FM.me && !FM.meDead) {
-      // chạm vào nửa phải màn hình: nút bắn nhảy tới dưới ngón tay, giữ để bắn, kéo để di chuyển tâm ngắm
+    } else if (FM.me && !FM.meDead && fInFan(r, e.clientX, e.clientY)) {
+      // chạm trong vùng hình quạt góc phải dưới: nút bắn nhảy tới dưới ngón tay, giữ để bắn, kéo để di chuyển tâm ngắm.
+      // chạm ngoài vùng quạt (phía trên bên phải): chỉ vuốt để ngắm, không bắn
       const t = { kind: "fire", lx: e.clientX, ly: e.clientY }; tr.set(e.pointerId, t); fFloat(t, e.clientX, e.clientY);
       FM.me.fire = true; fire.classList.add("on");
     } else tr.set(e.pointerId, { kind: "look", lx: e.clientX, ly: e.clientY });
   });
   const fire = $("fFire");
+  // vùng bắn: hình quạt (một phần tư hình tròn) ở góc phải dưới màn chơi
+  const fFanR = (r) => Math.min(r.width / 3, r.height * 0.75); // bán kính ≈ 1/3 chiều ngang màn chơi
+  const fInFan = (r, x, y) => { const dx = r.right - x, dy = r.bottom - y; return dx >= 0 && dy >= 0 && Math.hypot(dx, dy) <= fFanR(r); };
   // nút bắn đi theo ngón tay (giới hạn trong khung chơi), thả tay thì về chỗ cũ
   const fFloat = (t, x, y) => {
     if (t.hx === undefined) { const prev = fire.style.transform; fire.style.transform = "none"; const b = fire.getBoundingClientRect(); fire.style.transform = prev; t.hx = b.left + b.width / 2; t.hy = b.top + b.height / 2; t.hr = b.width / 2; }
-    const r = st.getBoundingClientRect(), cx = Math.max(r.left + r.width * 0.45 + t.hr, Math.min(r.right - t.hr - 4, x)), cy = Math.max(r.top + t.hr + 40, Math.min(r.bottom - t.hr - 4, y));
+    // nút đi theo ngón tay nhưng chỉ trong vùng quạt; ngón tay kéo ra ngoài vẫn tiếp tục ngắm
+    const r = st.getBoundingClientRect(), R = fFanR(r), ox = r.right, oy = r.bottom;
+    let dx = Math.max(t.hr + 4, ox - x), dy = Math.max(t.hr + 4, oy - y); const d = Math.hypot(dx, dy), lim = R - t.hr * 0.6;
+    if (d > lim) { dx *= lim / d; dy *= lim / d; dx = Math.max(t.hr + 4, dx); dy = Math.max(t.hr + 4, dy); }
+    const cx = ox - dx, cy = oy - dy;
     fire.classList.add("float"); fire.style.transform = `translate(${Math.round(cx - t.hx)}px, ${Math.round(cy - t.hy)}px)`;
   };
   fire.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); if (!FM || !FM.me) return; const t = { kind: "fire", lx: e.clientX, ly: e.clientY }; tr.set(e.pointerId, t); fFloat(t, e.clientX, e.clientY); FM.me.fire = true; fire.classList.add("on"); try { fire.setPointerCapture(e.pointerId); } catch (er) {} });
