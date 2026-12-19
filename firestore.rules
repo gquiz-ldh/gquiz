@@ -341,6 +341,52 @@ service cloud.firestore {
         && walletAfter().lastCode == code);
     }
 
+    // ===== Thách đấu bạn bè =====
+    // Danh bạ lớp: mỗi học sinh tự ghi tên và lớp của mình để bạn cùng lớp tìm thấy
+    match /roster/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.key is string && request.resource.data.key.size() <= 120;
+      allow delete: if isTeacher() || (signedIn() && request.auth.uid == uid);
+    }
+    function chNow() { return request.time.toMillis(); }
+    function chScoreOk(x, n) {
+      return x is map && x.score is int && x.score >= 0 && x.score <= n
+        && x.ms is number && x.ok is list && x.ok.size() == n && x.t is list && x.t.size() == n;
+    }
+    // Lời thách đấu: người gửi tạo kèm kết quả của mình; người nhận ghi kết quả một lần trong 24 giờ
+    match /chal/{id} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid
+        || resource.data.to == request.auth.uid || isTeacher());
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.status == 'open' && request.resource.data.b == null
+        && request.resource.data.qids is list
+        && request.resource.data.qids.size() >= 1 && request.resource.data.qids.size() <= 5
+        && chScoreOk(request.resource.data.a, request.resource.data.qids.size())
+        && request.resource.data.at is int
+        && request.resource.data.at > chNow() - 600000 && request.resource.data.at < chNow() + 600000
+        && request.resource.data.exp == request.resource.data.at + 86400000
+        && request.resource.data.aClaimed == false && request.resource.data.bClaimed == false;
+      allow update: if signedIn() && (
+        (resource.data.to == request.auth.uid && resource.data.status == 'open' && chNow() <= resource.data.exp
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b', 'status', 'bClaimed', 'doneAt'])
+          && request.resource.data.status == 'done' && request.resource.data.bClaimed == true
+          && chScoreOk(request.resource.data.b, resource.data.qids.size()))
+        || (resource.data.from == request.auth.uid && resource.data.status == 'done' && resource.data.aClaimed == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aClaimed'])
+          && request.resource.data.aClaimed == true));
+      allow delete: if isTeacher();
+    }
+    // Giáo viên bật/tắt thách đấu theo lớp
+    match /chalcfg/{id} {
+      allow read: if signedIn();
+      allow write: if isTeacher();
+    }
+
     // Hồ sơ: học sinh tự tạo/sửa hồ sơ của mình nhưng không tự phong giáo viên, không tự mở khoá
     match /profiles/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
