@@ -9001,11 +9001,31 @@ function fViewModel(THREE, col, sk, cos) {
   knife.position.set(0.26, -0.24, -0.5); knife.rotation.set(0.15, 0.25, 0.2); knife.visible = false; vm.add(knife);
   return { vm, gun, knife, flash: G.flash, kick: 0, swing: 0, bob: 0, gb: { x: 0.25, y: -0.25, z: -0.52 } };
 }
+/* đồ hoạ bị mất giữa trận (điện thoại thu hồi GPU khi rời app, quá tải…): chờ trình duyệt khôi phục, không được thì dựng lại */
+function fCtxLost(R) {
+  clearTimeout(fCtxLost.t);
+  fCtxLost.t = setTimeout(() => { fCtxLost.t = 0; if (F3 && F3.R === R) fRebuild(); }, 2500);
+}
+function fRebuild() {
+  if (!FM || !F3) return;
+  const old = F3, myFm = FM; F3 = null;
+  try { old.R.dispose(); } catch (e) {}
+  $("fMsg").textContent = "Đang dựng lại đồ hoạ 3D…"; $("fMsg").classList.add("on");
+  fBuild3(myFm.seed, myFm.meta).then((r) => {
+    if (FM !== myFm || !r) { if (r) r.R.dispose(); return; }
+    F3 = r; fFit(); $("fMsg").classList.remove("on");
+  }).catch(() => { if (FM === myFm) $("fMsg").textContent = "Đồ hoạ 3D bị gián đoạn. Bấm Thoát rồi vào lại trận nhé."; });
+}
 async function fBuild3(seed, meta) {
   const THREE = await three();
   if (!FM) return null;
-  const canvas = $("fCanvas");
+  // mỗi trận dùng một khung vẽ mới: khung của trận trước đã bị tắt hẳn (forceContextLoss) nên không dựng lại được
+  let canvas = $("fCanvas");
+  if (canvas.dataset.used) { const c2 = canvas.cloneNode(false); delete c2.dataset.used; canvas.replaceWith(c2); canvas = c2; }
+  canvas.dataset.used = "1";
   const R = new THREE.WebGLRenderer({ canvas, antialias: !B_COARSE, powerPreference: "high-performance" });
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fCtxLost(R); }, false);
+  canvas.addEventListener("webglcontextrestored", () => { clearTimeout(fCtxLost.t); fCtxLost.t = 0; }, false);
   R.setPixelRatio(Math.min(window.devicePixelRatio || 1, B_COARSE ? 1.25 : 1.75));
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#a9dcff"); scene.fog = new THREE.Fog("#a9dcff", 22, 60);
   scene.add(new THREE.HemisphereLight("#ffffff", "#6f8a55", 0.78));
