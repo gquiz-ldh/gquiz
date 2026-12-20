@@ -12748,16 +12748,23 @@ function exSubscribe() {
   setInterval(() => { if (exMode === "list" && !$("view-exam").hidden) exRenderList(); }, 30000);
 }
 const exFinalized = new Set();
-const exRegraded = new Set();
+const exRegraded = new Map();
+let exRegradeN = 0, exRegradeT = 0;
 function exRegrade() {
-  if (!db || !auth.id || typeof isTeacher !== "function" || !isTeacher()) return;
+  if (!db || !auth.id || typeof isTeacher !== "function" || !isTeacher() || !attempts.length || !exams.length) return;
+  const have = new Set(bank.map((q) => q.id));
   for (const a of attempts) {
-    if (a.status !== "done" || a.preview || exRegraded.has(a.id)) continue;
-    const e = exams.find((x) => x.id === a.examId); if (!e || e.by !== auth.id) continue;
-    exRegraded.add(a.id);
+    if (a.status !== "done" || a.preview || typeof a.score !== "number") continue;
+    const e = exams.find((x) => x.id === a.examId); if (!e) continue;
+    const ids = (a.order && a.order.length ? a.order : e.qids) || [];
+    if (!ids.length || !ids.every((id) => have.has(id))) continue; // chưa tải đủ câu hỏi → chưa chấm lại
     let g; try { g = exGrade(e, a); } catch (er) { continue; }
-    if (typeof a.score !== "number" || Math.abs(g.score - a.score) < 1e-6) continue;
-    db.doc("attempts/" + a.id).update({ score: g.score, points: g.points, maxPoints: g.maxPoints, correct: g.correct, total: g.total, pending: g.pending || 0, regradedAt: Date.now() }).catch(() => {});
+    if (g.total !== ids.length || Math.abs(g.score - a.score) < 1e-6) continue;
+    const sig = g.score + "|" + a.score; if (exRegraded.get(a.id) === sig) continue; exRegraded.set(a.id, sig);
+    db.doc("attempts/" + a.id).update({ score: g.score, points: g.points, maxPoints: g.maxPoints, correct: g.correct, total: g.total, pending: g.pending || 0, regradedAt: Date.now(), regradedFrom: a.score }).then(() => {
+      exRegradeN++; clearTimeout(exRegradeT);
+      exRegradeT = setTimeout(() => { toast("✅ Đã tự chấm lại " + exRegradeN + " bài thi bị chấm sai trước đây"); exRegradeN = 0; }, 1500);
+    }, () => exRegraded.delete(a.id));
   }
 }
 function exFinalizeMine() {
@@ -12771,6 +12778,7 @@ function exFinalizeMine() {
 }
 function exShowPane(m) { exMode = m; $("exHome").hidden = m !== "list"; $("exForm").hidden = m !== "form"; $("exRun").hidden = m !== "run" && m !== "result"; $("exDetail").hidden = m !== "detail"; window.scrollTo({ top: $("view-exam").offsetTop - 10 }); }
 function exRender() {
+  try { exRegrade(); } catch (er) {}
   exBadge();
   if (exMode === "list") exRenderList();
   else if (exMode === "detail") exRenderDetail();
