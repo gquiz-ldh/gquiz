@@ -1485,7 +1485,7 @@ details.help { border: 2px solid var(--line); border-radius: 18px; background: v
           </ol>
           <p class="hint">Học sinh vào bằng liên kết công khai với email ngoài trường chỉ được xem: các em vẫn chơi đủ mọi vòng, còn điểm vòng loại và chung kết sẽ thành <b>mã kết quả</b> để gửi bạn nhập ở mục bên dưới.</p>
         </div>
-        <div class="invite-qr"><canvas id="inviteQr" width="232" height="232" aria-label="Mã QR liên kết đăng ký"></canvas><button class="btn small" id="inviteQrSave">Tải mã QR</button></div>
+        <div class="invite-qr"><canvas id="inviteQr" width="232" height="232" aria-label="Mã QR liên kết đăng ký"></canvas><button class="btn small" id="inviteQrSave">Tải mã QR</button><button class="btn small" id="inviteInstQr" type="button" hidden>📲 QR cài ứng dụng</button></div>
       </div>
       <div class="roster section-gap" id="roster">
         <h3>Tạo tài khoản cho học sinh</h3>
@@ -11965,7 +11965,7 @@ function roomPending() {
 roomGrabHash(); window.addEventListener("hashchange", roomGrabHash);
 /* ================= QUÉT MÃ QR NGAY TRONG ỨNG DỤNG ================= */
 const JSQR_LIB = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
-const QR_HASH = /^(vao=\d{6}|bom=\d{5}|dua=\d{5}|sung=\d{5}|dangky(=[A-Za-z0-9]{4,12})?|dangnhap(=[A-Za-z0-9]{4,12})?|caidat)$/;
+const QR_HASH = /^(vao=\d{6}|bom=\d{5}|dua=\d{5}|sung=\d{5}|dangky(=[A-Za-z0-9]{4,12})?|dangnhap(=[A-Za-z0-9]{4,12})?|caidat(=[A-Za-z0-9]{4,12})?)$/;
 let QS = null;
 (function qrTopInit() { const t = $("qrTop"); if (t) t.hidden = !matchMedia("(pointer: coarse)").matches; })();
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-qrscan]"); if (b) { e.preventDefault(); qrScan(); } });
@@ -11977,7 +11977,12 @@ function qrHandle(text) {
   else if (/^\d{6}$/.test(text)) h = "vao=" + text;
   if (!QR_HASH.test(h)) { toast("Mã QR này không phải mã vào phòng của GQUIZ."); return false; }
   const signed = auth && auth.id && auth.role !== "guest";
-  if (h === "caidat") { if (typeof instSheet === "function" && window.GQUIZ_PWA) instSheet(); else toast("Mở mã này bằng camera điện thoại để cài GQUIZ."); return true; }
+  if (/^caidat/.test(h)) {
+    const cm = h.match(/^caidat=([A-Za-z0-9]{4,12})$/);
+    if (cm) { try { localStorage.setItem("gquiz-join", cm[1].toUpperCase()); } catch (e) {} if (signed && typeof joinPending === "function") joinPending(); else toast("Đã nhớ mã lớp — đăng nhập xong GQUIZ sẽ đưa em vào lớp."); }
+    if (typeof instSheet === "function" && window.GQUIZ_PWA && !instStandalone()) instSheet(); else if (!cm) toast("Mở mã này bằng camera điện thoại để cài GQUIZ.");
+    return true;
+  }
   if (/^dang(ky|nhap)/.test(h) && !signed) { location.hash = h; location.reload(); return true; }
   if (location.hash === "#" + h) history.replaceState(null, "", location.pathname + location.search + "#game");
   location.hash = h;
@@ -12071,7 +12076,14 @@ const FB = !!window.GQUIZ_FIREBASE;
 const APP_URL = FB ? location.origin + location.pathname : "https://claude.ai/artifact/AQUWk1WxrD53TpV8bknKHE";
 const SIGNUP_URL = APP_URL + "#dangky";
 const wantsSignup = /^#(dangky|dangnhap)(=[A-Za-z0-9]+)?$/.test(location.hash);
-function grabInvite() { const m = location.hash.match(/^#dangky=([A-Za-z0-9]{4,12})$/); if (m) { try { localStorage.setItem("gquiz-join", m[1].toUpperCase()); } catch (e) {} if (auth.id && auth.role !== "guest" && typeof joinPending === "function") setTimeout(joinPending, 0); } }
+function joinedCodes() { try { return JSON.parse(localStorage.getItem("gquiz-joined") || "[]"); } catch (e) { return []; } }
+function grabInvite() {
+  const m = location.hash.match(/^#(dangky|caidat|lop)=([A-Za-z0-9]{4,12})$/); if (!m) return;
+  const code = m[2].toUpperCase();
+  if (m[1] === "lop") { history.replaceState(null, "", location.pathname + location.search); if (joinedCodes().includes(code)) return; }
+  try { localStorage.setItem("gquiz-join", code); } catch (e) {}
+  if (auth.id && auth.role !== "guest" && typeof joinPending === "function") setTimeout(joinPending, 0);
+}
 grabInvite(); window.addEventListener("hashchange", grabInvite);
 const QR_LIB = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
 const inviteUrl = () => SIGNUP_URL + (myCode ? "=" + myCode.id : "");
@@ -13443,7 +13455,8 @@ async function joinPending() {
   if (!code || !auth.id || auth.role === "guest") return;
   try { localStorage.removeItem("gquiz-join"); } catch (e) {}
   if (isTeacher()) return;
-  try { const lbl = await joinCode(code); toast("Đã tham gia lớp của " + lbl); } catch (e) { toast(e?.message || "Không tham gia được lớp"); }
+  const mark = () => { try { const a = joinedCodes().filter((x) => x !== code); a.push(code); localStorage.setItem("gquiz-joined", JSON.stringify(a.slice(-20))); } catch (e) {} };
+  try { const lbl = await joinCode(code); mark(); toast("🎉 Em đã được vào lớp của " + lbl); } catch (e) { if (/Không tìm thấy|chính bạn/.test(e?.message || "")) mark(); toast(e?.message || "Không tham gia được lớp"); }
 }
 function renderJoins() {
   const box = $("joinList"); if (!box) return;
@@ -14481,7 +14494,7 @@ function renderClass() {
       const passed = mine.some((s) => s.game === g && s.round === "loai" && s.passed);
       const bc = bestOf(p.id, g, "chungket"), bb = bestOf(p.id, g, "banket"), bl = bestOf(p.id, g, "loai");
       const c = document.createElement("span"); c.className = "chip " + (bc ? "lv-de" : bb || passed ? "lv-tb" : "grey");
-      c.textContent = ({ hunt: "Báu vật: ", tug: "Kéo co: ", heist: "Ngân hàng: ", monster: "Quái vật: ", race: "Đua xe: ", moba: "Phá trụ: ", climb: "Leo thang: ", fish: "Câu cá: " }[g]) + (bc ? "CK " + bc.toLocaleString("vi-VN") : bb ? "BK " + bb.toLocaleString("vi-VN") : bl ? "VL " + bl.toLocaleString("vi-VN") : "chưa thi");
+      c.textContent = ({ hunt: "Báu vật: ", tug: "Kéo co: ", heist: "Ngân hàng: ", monster: "Quái vật: ", race: "Đua xe: ", zoo: "Đua thú: ", moba: "Phá trụ: ", climb: "Leo thang: ", fish: "Câu cá: " }[g]) + (bc ? "CK " + bc.toLocaleString("vi-VN") : bb ? "BK " + bb.toLocaleString("vi-VN") : bl ? "VL " + bl.toLocaleString("vi-VN") : "chưa thi");
       chips.appendChild(c);
     }
     box.appendChild(row);
@@ -14550,6 +14563,22 @@ function maybeAskSubject() {
 /* Ứng dụng cài được (PWA): chỉ bật ở bản web có tệp manifest + sw.js (bản Firebase/GitHub).
    Mã QR cài đặt: APP_URL#caidat → điện thoại mở là hiện ngay bảng hướng dẫn cài. */
 const INSTALL_URL = APP_URL + "#caidat";
+// giáo viên đã có mã lớp → mã QR cài đặt kèm mã, học sinh cài xong tự vào lớp
+const instUrl = () => (typeof myCode !== "undefined" && myCode && isTeacher() ? INSTALL_URL + "=" + myCode.id : INSTALL_URL);
+function instCode() { const m = location.hash.match(/^#caidat=([A-Za-z0-9]{4,12})$/); if (m) return m[1].toUpperCase(); try { return localStorage.getItem("gquiz-join") || ""; } catch (e) { return ""; } }
+/* iPhone/iPad: app trên màn hình chính có bộ nhớ riêng, không thấy mã đã lưu trong Safari →
+   đổi manifest để app mở lần đầu với #lop=MÃ (Android dùng chung bộ nhớ nên không cần) */
+function instIOSManifest(code) {
+  if (!code || !instIOS || !window.GQUIZ_PWA) return;
+  const link = document.querySelector('link[rel="manifest"]'); if (!link || link.dataset.code === code) return;
+  fetch(link.dataset.orig || link.href).then((r) => r.json()).then((m) => {
+    const base = new URL(link.dataset.orig || link.href, location.href), abs = (u) => new URL(u, base).href;
+    m.id = abs(m.id || "./"); m.scope = abs(m.scope || "./"); m.start_url = abs(m.start_url || "./").split("#")[0] + "#lop=" + code;
+    (m.icons || []).forEach((i) => { i.src = abs(i.src); });
+    if (!link.dataset.orig) link.dataset.orig = base.href;
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" })); link.dataset.code = code;
+  }).catch(() => {});
+}
 let instDeferred = null;
 const instStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const instUA = navigator.userAgent;
@@ -14573,13 +14602,14 @@ function instOpen(html, wire) {
 // bảng hướng dẫn cài trên điện thoại (mở từ mã QR hoặc nút Cài ứng dụng)
 function instSheet() {
   if (instStandalone()) { toast("GQUIZ đã được cài và đang chạy như ứng dụng."); return; }
-  const head = `<b class="inst-t">📲 Cài GQUIZ vào ${instPhone ? "điện thoại" : "máy"}</b>`;
+  const icode = instCode(); instIOSManifest(icode);
+  const head = `<b class="inst-t">📲 Cài GQUIZ vào ${instPhone ? "điện thoại" : "máy"}</b>` + (icode ? `<p class="inst-p">🏫 Mã lớp <b>${esc(icode)}</b> của thầy/cô đã được ghi nhớ — cài xong, em <b>đăng ký hoặc đăng nhập</b> là tự vào lớp.</p>` : "");
   if (instInApp) {
-    const chrome = instAndroid ? `<a class="btn primary" href="intent://${location.host}${location.pathname}#caidat#Intent;scheme=https;package=com.android.chrome;end">Mở bằng Chrome để cài</a>` : "";
+    const chrome = instAndroid ? `<a class="btn primary" href="intent://${location.host}${location.pathname}#caidat${instCode() ? "=" + instCode() : ""}#Intent;scheme=https;package=com.android.chrome;end">Mở bằng Chrome để cài</a>` : "";
     instOpen(`${head}<p class="inst-p">Em đang mở GQUIZ trong ứng dụng ${/Zalo/i.test(instUA) ? "Zalo" : "nhắn tin"}, nơi không cài được ứng dụng.</p>${chrome}
       <ol class="inst-steps"><li>Bấm nút <b>${instIOS ? "•••" : "⋮"}</b> ở góc trên bên phải.</li><li>Chọn <b>“Mở bằng trình duyệt”</b> (${instIOS ? "Safari" : "Chrome"}).</li><li>Trang GQUIZ sẽ hiện hướng dẫn cài.</li></ol>
       <button class="btn" type="button" data-copy>📋 Sao chép đường dẫn</button>`, (w) => {
-      w.querySelector("[data-copy]").onclick = async () => { try { await navigator.clipboard.writeText(INSTALL_URL); toast("Đã sao chép — dán vào Chrome/Safari để mở."); } catch (e) { prompt("Sao chép đường dẫn này:", INSTALL_URL); } };
+      w.querySelector("[data-copy]").onclick = async () => { try { await navigator.clipboard.writeText(INSTALL_URL + (instCode() ? "=" + instCode() : "")); toast("Đã sao chép — dán vào Chrome/Safari để mở."); } catch (e) { prompt("Sao chép đường dẫn này:", INSTALL_URL + (instCode() ? "=" + instCode() : "")); } };
     });
     return;
   }
@@ -14604,12 +14634,14 @@ function instSheet() {
 }
 // máy tính của thầy cô: hiện mã QR to để học sinh quét bằng camera điện thoại là ra trang cài
 function instQr() {
+  const url = instUrl(), withCode = url !== INSTALL_URL;
   instOpen(`<div class="label">Cài GQUIZ trên điện thoại</div><img alt="Mã QR cài GQUIZ"><b class="inst-t">Quét mã bằng camera điện thoại</b>
     <p class="inst-p">Mở camera (hoặc Zalo → Quét mã QR), hướng vào mã này rồi bấm vào đường dẫn hiện ra. Trang GQUIZ sẽ mở và hướng dẫn cài ngay.</p>
+    ${withCode ? `<p class="inst-p">🏫 Mã này kèm <b>mã lớp ${esc(myCode.id)}</b>: học sinh cài xong, đăng ký hoặc đăng nhập là <b>tự vào lớp của thầy/cô</b>.</p>` : ""}
     <div class="hint inst-url"></div>
     ${instDeferred ? '<button class="btn primary" type="button" data-here>💻 Cài trên máy tính này</button>' : ""}`, (w) => {
-    w.querySelector(".inst-url").textContent = INSTALL_URL;
-    roomQrData(INSTALL_URL).then((d) => { const i = w.querySelector("img"); if (i) i.src = d; }, () => {});
+    w.querySelector(".inst-url").textContent = url;
+    roomQrData(url).then((d) => { const i = w.querySelector("img"); if (i) i.src = d; }, () => {});
     const h = w.querySelector("[data-here]"); if (h) h.onclick = async () => { const d = instDeferred; if (!d) return; instDeferred = null; instClose(); d.prompt(); try { await d.userChoice; } catch (e) {} };
   });
 }
@@ -14633,13 +14665,15 @@ function instQr() {
     const w = document.querySelector(".inst"); if (w) { const st = w.querySelector("[data-st]"); if (st) st.innerHTML = "✅ Đã cài xong! Mở GQUIZ từ biểu tượng trên màn hình chính."; }
     else toast("Đã cài GQUIZ! Mở từ biểu tượng trên màn hình chính hoặc màn hình máy tính.");
   });
-  btn.addEventListener("click", () => { if (instPhone) instSheet(); else instQr(); });
+  btn.addEventListener("click", () => { if (instPhone && !isTeacher()) instSheet(); else instQr(); });
+  const ib = $("inviteInstQr"); if (ib) { ib.hidden = false; ib.addEventListener("click", () => instQr()); }
   // mở từ mã QR cài đặt
   const grab = () => {
-    if (location.hash !== "#caidat") return;
+    if (!/^#caidat(=[A-Za-z0-9]{4,12})?$/.test(location.hash)) return;
+    const gc = instCode();
     history.replaceState(null, "", location.pathname + location.search + (auth && auth.id ? "#game" : ""));
-    if (standalone) { toast("GQUIZ đã được cài trên máy này."); return; }
-    setTimeout(instSheet, 300);
+    if (standalone) { if (!gc) toast("GQUIZ đã được cài trên máy này."); return; }
+    instIOSManifest(gc); setTimeout(instSheet, 300);
   };
   grab(); window.addEventListener("hashchange", grab);
 })();
