@@ -2492,7 +2492,7 @@ function essAuto(q, text) {
   const got = (q.rubric || []).reduce((s, x, i) => s + (hits[i] ? +x.p || 0 : 0), 0);
   return { f: Math.max(0, Math.min(1, got / total)), hits };
 }
-function normAns(s) { return String(s ?? "").replace(/\$/g, "").replace(/\\[,;: ]/g, "").replace(/\\(text|mathrm)\{([^}]*)\}/g, "$2").replace(/[\s ]+/g, "").replace(/[−–]/g, "-").replace(/,/g, ".").toLowerCase(); }
+function normAns(s) { return String(s ?? "").normalize("NFKC").replace(/[\u200b-\u200d\u2060\ufeff]/g, "").replace(/\u037e/g, ";").replace(/\\(left|right|bigl|bigr|Bigl|Bigr|big|Big|displaystyle)(?![a-zA-Z])\.?/g, "").replace(/\\([{}])/g, "$1").replace(/\\(dfrac|tfrac)/g, "\\frac").replace(/\$/g, "").replace(/\\(?:[,;: !]|quad|qquad)/g, "").replace(/\\(text|mathrm)\{([^}]*)\}/g, "$2").replace(/[\s ]+/g, "").replace(/[−–]/g, "-").replace(/,/g, ".").toLowerCase(); }
 function numVal(s) {
   const n = normAns(s); let m;
   if (/^[-+]?\d*\.?\d+$/.test(n)) return parseFloat(n);
@@ -2505,6 +2505,8 @@ function checkShort(q, input) {
   const b = numVal(input);
   return [q.answer, ...(q.alts || [])].some((c) => {
     if (normAns(c) === normAns(input)) return true;
+    const nb = (x) => { const n = normAns(x); return n.includes("\\") ? n : n.replace(/[{}]/g, "").replace(/\.$/, ""); };
+    if (nb(c) && nb(c) === nb(input)) return true;
     const a = numVal(c);
     return a !== null && b !== null && Math.abs(a - b) <= Math.max(1e-9, Math.abs(a) * 1e-6);
   });
@@ -12742,10 +12744,22 @@ function exSubscribe() {
   if (exSubbed || !db || auth.kind === "offline") return; exSubbed = true;
   db.collection("exams").onSnapshot((s) => { exams = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((e) => e && Array.isArray(e.qids)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); try { ensureQs(exams.filter((e) => auth && auth.id && exForMe(e)).flatMap((e) => e.qids || [])); } catch (er) {} exRender(); }, () => {});
   db.collection("members").onSnapshot((s) => { membersAll = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m && m.key && m.uid); refreshAll(); renderSrc(); renderJoins(); exRender(); renderClass(); }, () => {});
-  db.collection("attempts").onSnapshot((s) => { attempts = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a && a.examId && a.uid); exFinalizeMine(); exRender(); }, () => {});
+  db.collection("attempts").onSnapshot((s) => { attempts = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a && a.examId && a.uid); exFinalizeMine(); exRegrade(); exRender(); }, () => {});
   setInterval(() => { if (exMode === "list" && !$("view-exam").hidden) exRenderList(); }, 30000);
 }
 const exFinalized = new Set();
+const exRegraded = new Set();
+function exRegrade() {
+  if (!db || !auth.id || typeof isTeacher !== "function" || !isTeacher()) return;
+  for (const a of attempts) {
+    if (a.status !== "done" || a.preview || exRegraded.has(a.id)) continue;
+    const e = exams.find((x) => x.id === a.examId); if (!e || e.by !== auth.id) continue;
+    exRegraded.add(a.id);
+    let g; try { g = exGrade(e, a); } catch (er) { continue; }
+    if (typeof a.score !== "number" || Math.abs(g.score - a.score) < 1e-6) continue;
+    db.doc("attempts/" + a.id).update({ score: g.score, points: g.points, maxPoints: g.maxPoints, correct: g.correct, total: g.total, pending: g.pending || 0, regradedAt: Date.now() }).catch(() => {});
+  }
+}
 function exFinalizeMine() {
   for (const a of attempts) {
     if (a.uid !== auth.id || a.status !== "doing" || exFinalized.has(a.id) || exRunCtx?.att.id === a.id) continue;
