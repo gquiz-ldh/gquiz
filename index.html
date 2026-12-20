@@ -780,6 +780,9 @@ header.top { align-items: center; }
 .tf-lab { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent-soft); }
 .tfb { border-radius: 999px; border-width: 2px; font-weight: 800; }
 .short-in { border-radius: 16px !important; }
+.kbd-tg { flex: 0 0 auto; min-width: 46px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: 700 15px var(--f-display); cursor: pointer; }
+.kbd-tg[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.kbd-tg:disabled { opacity: .5; }
 .progress { height: 10px; border-width: 2px; }
 .progress > i { background: linear-gradient(90deg, var(--mint), var(--sky), var(--grape)); }
 .timebar { height: 10px; border-width: 2px; }
@@ -2521,6 +2524,14 @@ function pickText(q, info, order) {
 }
 function wrongShort(q) { const n = numVal(q.answer); return n !== null ? String(+(n + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3))).toFixed(2)).replace(".", ",") : "?"; }
 /* Build the answer controls for q inside host. o.onAnswer(ok, info) fires once. */
+function shortKbdInit(inp) { inp.inputMode = "text"; inp.setAttribute("autocapitalize", "off"); inp.setAttribute("autocorrect", "off"); inp.spellcheck = false; inp.setAttribute("enterkeyhint", "done"); }
+// nút chuyển bàn phím: mặc định bàn phím chữ (gõ được dấu ; ngoặc, phân số, chữ); bấm 🔢 để dùng bàn phím số, bấm lại để về bàn phím chữ
+function shortKbd(inp) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "kbd-tg"; b.textContent = "🔢"; b.title = "Chuyển sang bàn phím số"; b.setAttribute("aria-label", "Chuyển bàn phím số hoặc bàn phím chữ"); b.setAttribute("aria-pressed", "false");
+  b.addEventListener("pointerdown", (e) => e.preventDefault());   // giữ ô nhập đang mở bàn phím
+  b.onclick = () => { const num = inp.inputMode !== "decimal"; inp.inputMode = num ? "decimal" : "text"; b.textContent = num ? "ABC" : "🔢"; b.title = num ? "Chuyển sang bàn phím chữ" : "Chuyển sang bàn phím số"; b.setAttribute("aria-pressed", String(num)); inp.blur(); setTimeout(() => inp.focus({ preventScroll: true }), 30); };
+  return b;
+}
 function answerUI(host, q, o = {}) {
   const type = qType(q), ctl = { done: false, locked: false, type };
   const finish = (ok, info) => { if (ctl.done) return; ctl.done = true; o.onAnswer && o.onAnswer(ok, info); };
@@ -2581,12 +2592,11 @@ function answerUI(host, q, o = {}) {
     ctl.hint = n === 1 ? `Phím ${keys[0]} = Đúng, ${keys[1]} = Sai` : "Chọn Đúng/Sai từng ý rồi ncp";
   } else {
     const wrap = document.createElement("div"); wrap.className = "short-wrap";
-    const inp = document.createElement("input"); inp.type = "text"; inp.className = "short-in"; inp.placeholder = "Nhập đáp án, ví dụ 2,5"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Đáp án"); inp.inputMode = "decimal";
+    const inp = document.createElement("input"); inp.type = "text"; inp.className = "short-in"; inp.placeholder = "Nhập đáp án, ví dụ 2,5"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Đáp án"); shortKbdInit(inp);
     const sub = document.createElement("button"); sub.type = "button"; sub.className = "btn primary"; sub.textContent = "Trả lời";
-    wrap.append(inp, sub); host.appendChild(wrap);
+    const kb = shortKbd(inp); wrap.append(inp, kb, sub); host.appendChild(wrap);
     const fb = document.createElement("div"); fb.className = "short-fb"; host.appendChild(fb);
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ctl.submit(); } });
-    inp.addEventListener("input", () => { if (/[a-zà-ỹ]/i.test(inp.value)) inp.inputMode = "text"; });
     sub.onclick = () => ctl.submit();
     ctl.submit = (forced) => {
       if (ctl.done || ctl.locked) return;
@@ -2594,7 +2604,7 @@ function answerUI(host, q, o = {}) {
       if (forced === undefined && !normAns(v)) { inp.focus(); return; }
       inp.value = v;
       const ok = checkShort(q, v);
-      inp.disabled = true; sub.disabled = true; wrap.classList.add(ok ? "ok" : "no");
+      inp.disabled = true; sub.disabled = true; kb.disabled = true; wrap.classList.add(ok ? "ok" : "no");
       finish(ok, { text: v });
     };
     ctl.reveal = () => { inp.disabled = true; sub.disabled = true; rich(fb, "Đáp án: " + q.answer + (q.alts && q.alts.length ? "  (cũng chấp nhận: " + q.alts.join("; ") + ")" : "")); };
@@ -13061,9 +13071,9 @@ function exRun(e, att) {
       draw();
       card.append(ta, n, phs);
     } else {
-      const inp = document.createElement("input"); inp.type = "text"; inp.className = "short-in"; inp.placeholder = "Nhập đáp án, ví dụ 2,5"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Đáp án câu " + (i + 1));
+      const inp = document.createElement("input"); inp.type = "text"; inp.className = "short-in"; inp.placeholder = "Nhập đáp án, ví dụ 2,5"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Đáp án câu " + (i + 1)); shortKbdInit(inp);
       inp.value = ctx.answers[q.id] || ""; inp.addEventListener("input", () => { if (ctx.done) return; ctx.answers[q.id] = inp.value; changed(); });
-      const w = document.createElement("div"); w.className = "short-wrap"; w.appendChild(inp); card.appendChild(w);
+      const w = document.createElement("div"); w.className = "short-wrap"; w.append(inp, shortKbd(inp)); card.appendChild(w);
     }
     box.appendChild(card);
   });
