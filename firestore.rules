@@ -207,7 +207,7 @@ service cloud.firestore {
       return up <= 0
         // học sinh tự kiếm: tối đa 20 mỗi lần, 100 mỗi ngày
         || (!isTeacher() && up <= 20 && n.get('earnDay', 0) == today
-            && n.get('earnToday', 0) == prevEarn + up && n.get('earnToday', 0) <= 100)
+            && n.get('earnToday', 0) == prevEarn + up && n.get('earnToday', 0) <= 1000)
         // nhận phần chia: phiếu tokentx gửi cho mình, chưa nhận, được đánh dấu đã nhận trong cùng lần ghi
         || (txId != o.get('lastTx', '')
             && get(/databases/$(database)/documents/tokentx/$(txId)).data.to == uid
