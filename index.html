@@ -11102,7 +11102,6 @@ async function rJoin(code, quiet) {
   if (d.host === auth.id && d.status !== "closed") { await rEnter(code, d, true); return true; }
   if (d.status === "closed") { if (!quiet) toast("Phòng đã đóng"); return false; }
   if (roomKicked(d, auth.id)) { if (!quiet) toast("Chủ phòng đã mời bạn ra khỏi phòng này nên bạn không vào lại được"); return false; }
-  if (d.status === "play" && !isTeacher()) { if (!quiet) toast("Phòng đang chơi, chờ ván sau nhé"); return false; }
   try {
     const ps = await withTimeout(db.collection("racerp").where("code", "==", code).get(), 8000);
     if (!isTeacher() && ps.docs.length >= R_MAX && !ps.docs.some((x) => (x.data() || {}).uid === auth.id)) { if (!quiet) toast("Phòng đã đủ 8 người"); return false; }
@@ -11116,13 +11115,15 @@ async function rEnter(code, room, host) {
   const watch = (host && room.spec) || (!host && isTeacher()); // giáo viên: luôn là khán giả, không chơi
   try { if (!watch) await db.doc("racerp/" + rPid(code, auth.id)).set(me); }
   catch (e) { toast(permErr(e) ? "Tài khoản này chưa có quyền vào phòng." : "Không vào được phòng, kiểm tra mạng"); if (host) db.doc("racer/" + code).update({ status: "closed" }).catch(() => {}); return; }
-  RR = { code, host, watch, room, players: watch ? new Map() : new Map([[auth.id, me]]), unsubs: [], hb: null, ranRun: room.status === "play" ? room.run : (room.run || 0), sendT: null, last: "" };
+  const late = !host && !watch && room.status === "play";
+  RR = { code, host, watch, room, players: watch ? new Map() : new Map([[auth.id, me]]), unsubs: [], hb: null, ranRun: room.status === "play" ? room.run : (room.run || 0), sendT: null, last: "", late };
   if (G) stopGame();
   $("gLobby").hidden = true; $("gStage").hidden = true; $("rRoom").hidden = false;
   RR.unsubs.push(db.doc("racer/" + code).onSnapshot((s) => { if (!RR || RR.code !== code) return; if (!s.exists) { rGone("Phòng đã bị xoá"); return; } RR.room = s.data(); rOnRoom(); }, () => {}));
   RR.unsubs.push(db.collection("racerp").where("code", "==", code).onSnapshot((snap) => { if (!RR || RR.code !== code) return; RR.players = new Map(snap.docs.map((d) => { const x = d.data(); return [x.uid, x]; })); rOnPlayers(); }, () => {}));
   if (host) RR.hb = setInterval(() => { if (RR && RR.host && RR.room.status !== "closed") db.doc("racer/" + code).update({ hb: Date.now() }).catch(() => {}); }, 20000);
   sfx("ok");
+  if (late) { toast("Phòng đang chơi: bạn vào giữa ván"); rCountdown(); return; }
   rRoomUi();
   if (watch && room.status === "play") rSpecStart();
 }
@@ -11164,7 +11165,7 @@ function rOnPlayers() {
     if (out.length) writeMany(out.map((p) => ({ path: "racerp/" + rPid(RR.code, p.uid), op: "delete" }))).catch(() => {});
     if ((r.n || 0) !== list.length && r.status !== "closed") { r.n = list.length; db.doc("racer/" + RR.code).update({ n: list.length }).catch(() => {}); }
     // chia đội: người mới vào được xếp vào đội ít người hơn
-    if (rIsTeam(r) && r.status === "lobby") {
+    if (rIsTeam(r) && r.status !== "closed") {
       const teams = { ...(r.teams || {}) }; let changed = false;
       for (const p of list) if (teams[p.uid] !== 0 && teams[p.uid] !== 1) { const c = [0, 1].map((k) => list.filter((x) => teams[x.uid] === k).length); teams[p.uid] = c[0] <= c[1] ? 0 : 1; changed = true; }
       if (changed) { r.teams = teams; db.doc("racer/" + RR.code).update({ teams }).catch(() => {}); }
@@ -11232,18 +11233,20 @@ async function rStart() {
   try { await db.doc("racer/" + RR.code).update({ status: "play", run, startAt: Date.now() + 4500, qids: shuffle((RR.room.qids || []).slice()), hb: Date.now() }); }
   catch (e) { toast("Không bắt đầu được, thử lại"); rRoomUi(); }
 }
+const R_LATE_MS = 3200;
 function rCountdown() {
   const r = RR.room, rr = RR, game = rGame(r);
+  const late = !!RR.late || (r.startAt || 0) < Date.now() - 500, at = late ? Date.now() + R_LATE_MS : r.startAt; RR.late = false;
   RR.counting = true;
   rWrite({ run: r.run, prog: 0, fin: 0, out: false, hearts: null, score: 0, correct: 0, total: 0, pulls: 0, dmg: 0, car: selCar, zoo: zooMine() });
   ensureQs(r.qids || []).catch(() => {});
   if (G) { stopGame(); $("gOverlay").hidden = true; }
   $("gStage").hidden = true; $("gLobby").hidden = true; $("rRoom").hidden = false;
   const tm = rIsTeam(r) ? `<div class="notice" style="margin:8px auto;max-width:360px;border-color:${R_TEAM_COL[rTeamOf(auth.id)]}">Bạn ở <b style="color:${R_TEAM_COL[rTeamOf(auth.id)]}">${R_TEAM_NAMES[rTeamOf(auth.id)]}</b></div>` : "";
-  $("rRoom").innerHTML = `<div style="text-align:center"><div class="label">Phòng ${esc(RR.code)} · ${esc(GAMES[game] || "")} · ván ${r.run}</div><h2>${game === "race" ? "Chuẩn bị xuất phát!" : "Chuẩn bị!"}</h2>${tm}<div class="b-code" id="rCount" style="font-size:72px">3</div><div class="hint">${game === "race" ? "Trả lời đúng và nhanh để xe bứt tốc." : rIsTeam(r) ? "Mỗi câu đúng của bạn giúp cả đội." : "Trả lời đúng để ghi thật nhiều điểm."}</div></div>`;
+  $("rRoom").innerHTML = `<div style="text-align:center"><div class="label">Phòng ${esc(RR.code)} · ${esc(GAMES[game] || "")} · ván ${r.run}</div><h2>${late ? "Vào giữa ván!" : game === "race" ? "Chuẩn bị xuất phát!" : "Chuẩn bị!"}</h2>${late ? `<div class="hint">Các bạn đang chơi, bạn vào ngay sau khi đếm ngược.</div>` : ""}${tm}<div class="b-code" id="rCount" style="font-size:72px">3</div><div class="hint">${game === "race" ? "Trả lời đúng và nhanh để xe bứt tốc." : rIsTeam(r) ? "Mỗi câu đúng của bạn giúp cả đội." : "Trả lời đúng để ghi thật nhiều điểm."}</div></div>`;
   const step = () => {
     if (RR !== rr) return;
-    const left = r.startAt - Date.now();
+    const left = at - Date.now();
     if (left <= 0) { RR.counting = false; rLaunch(); return; }
     const el = $("rCount"); const n = Math.ceil(left / 1000);
     if (el && el.textContent !== String(n)) { el.textContent = n; sfx("tick"); }
@@ -12154,7 +12157,8 @@ function liveWaitRender() {
   if (d.status === "lobby") {
     w.innerHTML = `${head}<h2>Xin chào ${esc(auth.name || "bạn")}!</h2><div class="lw-sub">Em đã vào phòng. Chờ thầy cô bắt đầu trận đấu nhé.</div><div class="lw-dots"><span></span><span></span><span></span></div><div class="lw-sub">${d.n ? `Đã có ${d.n} bạn trong phòng` : ""}</div><div class="lw-sub" style="font-size:14px">Trò chơi: <b>${esc(GAMES[d.game] || d.game)}</b>. Thời gian ${Math.round(d.dur / 60000)} phút. Ai nhiều điểm nhất sẽ thắng.</div><button class="btn" id="lwLeave">Rời phòng</button>`;
   } else if (d.status === "play" && !LP.final) {
-    w.innerHTML = `${head}<h2>Chuẩn bị!</h2><div class="lw-count" id="lwCount">3</div><div class="lw-sub">Trận đấu sắp bắt đầu…</div>`;
+    const late = (d.startAt || 0) < Date.now() - 1000;
+    w.innerHTML = late ? `${head}<h2>Vào giữa trận!</h2><div class="lw-count" id="lwCount">3</div><div class="lw-sub">Trận đấu đang diễn ra. Em vào chơi ngay, thời gian còn lại tính chung với cả lớp.</div>` : `${head}<h2>Chuẩn bị!</h2><div class="lw-count" id="lwCount">3</div><div class="lw-sub">Trận đấu sắp bắt đầu…</div>`;
   } else if (d.status === "play") {
     w.innerHTML = `${head}<h2>${LP.me.state === "quit" ? "Em đã rời trận" : LP.me.state === "out" ? "Em đã dừng cuộc chơi" : "Em đã hoàn thành!"}</h2><div class="lw-big">${(LP.me.score || 0).toLocaleString("vi-VN")}</div><div class="lw-sub">điểm · đúng ${LP.me.correct || 0}/${LP.me.total || 0} câu</div><div class="lw-sub"><b>${liveRankText()}</b> (đang cập nhật)</div><div class="lw-sub">Chờ các bạn khác hoàn thành…</div><div class="lw-top">${top}</div>`;
   } else {
@@ -12175,7 +12179,7 @@ function liveOnDoc() {
 }
 function liveCountdown() {
   liveWaitRender();
-  const startIn = Math.max(0, Math.min(5000, LP.doc.startAt - Date.now()));
+  const startIn = LP.doc.startAt < Date.now() - 1000 ? 3000 : Math.max(0, Math.min(5000, LP.doc.startAt - Date.now()));
   let n = Math.max(1, Math.ceil(startIn / 1000));
   const step = () => {
     if (!LP || LP.final) return;
