@@ -388,6 +388,11 @@ service cloud.firestore {
     }
 
     // Hồ sơ: học sinh tự tạo/sửa hồ sơ của mình nhưng không tự phong giáo viên, không tự mở khoá
+    // Bản đồ năng lực: mỗi học sinh ghi tỉ lệ đúng theo chủ đề của chính mình; giáo viên được xem
+    match /skills/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
     match /profiles/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
       allow write: if isTeacher() && (request.auth.uid == uid || !isAdminUid(uid));
