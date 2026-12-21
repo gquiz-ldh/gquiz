@@ -393,6 +393,11 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
       allow write: if signedIn() && request.auth.uid == uid;
     }
+    // Sổ tay kiến thức: giáo viên thêm / sửa / ẩn bài cho học sinh
+    match /ktx/{id} {
+      allow read: if signedIn();
+      allow write: if isTeacher();
+    }
     match /profiles/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
       allow write: if isTeacher() && (request.auth.uid == uid || !isAdminUid(uid));
