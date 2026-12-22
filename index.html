@@ -4446,7 +4446,7 @@ function packPreview(j, name) {
     const cnt = {}; (e.qkeys || []).forEach((k) => { const t = qType(byKey.get(k) || {}); cnt[t] = (cnt[t] || 0) + 1; });
     const li = document.createElement("li");
     li.textContent = `${e.title} · ${e.duration || 90} phút · ` + Object.keys(TN).filter((t) => cnt[t]).map((t) => `${cnt[t]} ${TN[t]}`).join(", ")
-      + (Array.isArray(e.classes) && e.classes.length ? ` · lớp ${e.classes.join(", ")}` : "") + (+e.maxAttempts === 0 && "maxAttempts" in e ? " · không giới hạn lượt" : "") + (e.open && e.classes?.length ? " · mở đề ngay" : "");
+      + (Array.isArray(e.classes) && e.classes.length ? ` · ${e.classes.map((c) => exGradeOf(c) ? "tất cả lớp " + exGradeOf(c) : "lớp " + c).join(", ")}` : "") + (+e.maxAttempts === 0 && "maxAttempts" in e ? " · không giới hạn lượt" : "") + (e.open && e.classes?.length ? " · mở đề ngay" : "");
     ul.appendChild(li);
   }
   box.appendChild(ul);
@@ -13263,22 +13263,30 @@ const exFromLocal = (v) => v ? new Date(v).getTime() || 0 : 0;
 function exStatus(e, now = Date.now()) { if (!e.open) return "draft"; if (e.openAt && now < e.openAt) return "soon"; if (e.closeAt && now > e.closeAt) return "closed"; return "open"; }
 const exIsTx = (e) => e.kind === "tx";
 /* Một đề giao cho nhiều lớp: e.classes = ["6A","6B"] (đề cũ chỉ có e.cls = "6A") */
-const exClsKey = (c) => String(c || "").toLowerCase().replace(/\s+/g, "").replace(/^lớp/, "");
+const exClsKey = (c) => String(c || "").toLowerCase().replace(/\s+/g, "").replace(/^(lớp|khối)/, "");
+/* "8" hoặc "Khối 8" = cả khối: khớp mọi lớp 8 (8, 8A, 8C8…), không khớp 18 hay 80 */
+const exGradeOf = (c) => { const m = exClsKey(c).match(/^(6|7|8|9|10|11|12)$/); return m ? m[1] : ""; };
+function exClsMatch(want, cls) {
+  const w = exClsKey(want), k = exClsKey(cls); if (!w || !k) return false; if (w === k) return true;
+  const g = exGradeOf(want); return !!g && k.startsWith(g) && !/\d/.test(k.charAt(g.length));
+}
+const exClsName = (c) => exGradeOf(c) ? "Tất cả lớp " + exGradeOf(c) : "Lớp " + String(c).trim().replace(/^lớp\s*/i, "");
 const exSplitCls = (t) => String(t || "").split(/[,;\/]+/).map((x) => x.trim().replace(/^lớp\s*/i, "")).filter(Boolean);
 function exClassesOf(e) {
   const list = Array.isArray(e && e.classes) && e.classes.length ? e.classes : exSplitCls(e && e.cls);
   const seen = new Set(); return list.filter((c) => { const k = exClsKey(c); if (!k || seen.has(k)) return false; seen.add(k); return true; });
 }
-const exClsLabel = (e) => { const c = exClassesOf(e); return c.length ? "Lớp " + c.join(", ") : "Mọi lớp"; };
+const exClsLabel = (e) => { const c = exClassesOf(e); if (!c.length) return "Mọi lớp"; const t = c.map((x) => exGradeOf(x) ? "tất cả lớp " + exGradeOf(x) : x).join(", "); return /^tất cả/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : "Lớp " + t; };
 function exClsRender() {
   const box = $("exClsPick"); if (!box) return;
   const sel = new Set(exClsSel.map(exClsKey));
   const all = exClsKnown.slice(); for (const c of exClsSel) if (!all.some((x) => exClsKey(x) === exClsKey(c))) all.push(c);
+  for (const c of all.slice()) { const g = (exClsKey(c).match(/^(6|7|8|9|10|11|12)(?!\d)/) || [])[1]; if (g && !all.some((x) => exClsKey(x) === g)) all.push(g); }
   all.sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
-  box.innerHTML = all.map((c) => `<button type="button" class="ex-cls-chip" data-c="${esc(c)}" aria-pressed="${sel.has(exClsKey(c))}">${sel.has(exClsKey(c)) ? "✓ " : ""}Lớp ${esc(c)}</button>`).join("")
+  box.innerHTML = all.map((c) => `<button type="button" class="ex-cls-chip" data-c="${esc(c)}" aria-pressed="${sel.has(exClsKey(c))}">${sel.has(exClsKey(c)) ? "✓ " : ""}${esc(exClsName(c))}</button>`).join("")
     + (all.length > 1 ? `<button type="button" class="btn small" data-all>${sel.size === all.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}</button>` : "");
   if (!all.length) box.innerHTML = `<span class="hint">Chưa có lớp nào trong danh sách học sinh. Gõ tên lớp ở ô dưới rồi bấm “+ Thêm lớp”.</span>`;
-  $("exClsHint").textContent = exClsSel.length ? `Giao cho ${exClsSel.length} lớp: ${exClsSel.join(", ")}. Học sinh các lớp khác không thấy đề này.` : "Chưa chọn lớp nào: đề được giao cho mọi lớp.";
+  $("exClsHint").textContent = exClsSel.length ? `Giao cho: ${exClsSel.map((c) => exGradeOf(c) ? "tất cả lớp " + exGradeOf(c) : c).join(", ")}. Học sinh các lớp khác không thấy đề này. Gõ số khối (ví dụ 8) để giao cho tất cả các lớp của khối đó.` : "Chưa chọn lớp nào: đề được giao cho mọi lớp.";
 }
 function exClsAddText() {
   const add = exSplitCls($("exCls").value); if (!add.length) return false;
@@ -13303,7 +13311,7 @@ function exForMe(e) {
   if (isTeacher()) return true;
   if (!e.open) return false;
   const want = exClassesOf(e), mine = exClsKey(auth.profile?.cls);
-  return !want.length || want.some((c) => exClsKey(c) === mine);
+  return !want.length || want.some((c) => exClsMatch(c, mine));
 }
 function exQs(e, order) { const by = new Map(bank.map((q) => [q.id, q])); return (order || e.qids || []).map((id) => by.get(id)).filter(Boolean); }
 function exWeight(e, q) { const t = qType(q); return e.scoring === "equal" ? 1 : t === "mc" ? 0.25 : t === "tf" ? 1 : t === "essay" ? (+q.pts || 1) : 0.5; }
@@ -13345,7 +13353,7 @@ const exPendList = (e) => exAtts(e).filter((a) => exPend(e, a) > 0).sort((x, y) 
 const exBest = (list) => list.filter((a) => a.status === "done").sort((x, y) => (y.score - x.score) || ((x.submittedAt - x.startedAt) - (y.submittedAt - y.startedAt)) || (x.submittedAt - y.submittedAt))[0] || null;
 function exRanking(e, cls = "") {
   const by = new Map();
-  for (const a of exAtts(e)) { if (cls && exClsKey(a.cls) !== exClsKey(cls)) continue; if (!by.has(a.uid)) by.set(a.uid, []); by.get(a.uid).push(a); }
+  for (const a of exAtts(e)) { if (cls && !exClsMatch(cls, a.cls)) continue; if (!by.has(a.uid)) by.set(a.uid, []); by.get(a.uid).push(a); }
   const rows = [];
   for (const [uid, list] of by) { const best = exBest(list); if (best) rows.push({ uid, name: best.name || "Học sinh", cls: best.cls || "", best, tries: list.length }); }
   rows.sort((x, y) => (y.best.score - x.best.score) || ((x.best.submittedAt - x.best.startedAt) - (y.best.submittedAt - y.best.startedAt)) || (x.best.submittedAt - y.best.submittedAt));
@@ -13917,12 +13925,12 @@ Trả lời CHỈ bằng JSON: {"pts": số điểm (bội của 0.25, từ 0 đ
 function exOpenDetail(id) { exDetailId = id; exDetailCls = ""; exShowPane("detail"); location.hash = "exam"; show("exam"); exRenderDetail(); }
 /* Bảng so sánh các lớp cùng làm một đề */
 function exClsCompare(e, classes, all) {
-  const roster = (c) => (profilesAll || []).concat(accountsAll || []).filter((p) => p && p.role !== "teacher" && exClsKey(p.cls) === exClsKey(c)).reduce((m, p) => m.add(p.id || p.uid || p.username || p.name), new Set()).size;
+  const roster = (c) => (profilesAll || []).concat(accountsAll || []).filter((p) => p && p.role !== "teacher" && exClsMatch(c, p.cls)).reduce((m, p) => m.add(p.id || p.uid || p.username || p.name), new Set()).size;
   const wrap = document.createElement("div"); wrap.className = "ex-tablewrap section-gap";
   const rowsHtml = classes.map((c) => {
-    const sc = all.filter((r) => exClsKey(r.cls) === exClsKey(c)).map((r) => r.best.score), n = roster(c);
+    const sc = all.filter((r) => exClsMatch(c, r.cls)).map((r) => r.best.score), n = roster(c);
     const avg = sc.length ? sc.reduce((s, x) => s + x, 0) / sc.length : null, pass = sc.filter((x) => x >= 5).length;
-    return `<tr><td><button class="btn small" type="button" data-c="${esc(c)}">Lớp ${esc(c)}</button></td><td>${sc.length}${n ? " / " + n : ""}</td><td><b>${avg === null ? "–" : exNum(avg)}</b></td><td>${sc.length ? exNum(Math.max(...sc)) : "–"}</td><td>${sc.length ? Math.round(pass / sc.length * 100) + "%" : "–"}</td><td>${sc.length ? sc.filter((x) => x >= 8).length : "–"}</td></tr>`;
+    return `<tr><td><button class="btn small" type="button" data-c="${esc(c)}">${esc(exClsName(c))}</button></td><td>${sc.length}${n ? " / " + n : ""}</td><td><b>${avg === null ? "–" : exNum(avg)}</b></td><td>${sc.length ? exNum(Math.max(...sc)) : "–"}</td><td>${sc.length ? Math.round(pass / sc.length * 100) + "%" : "–"}</td><td>${sc.length ? sc.filter((x) => x >= 8).length : "–"}</td></tr>`;
   }).join("");
   wrap.innerHTML = `<div class="label" style="margin-bottom:6px">So sánh các lớp</div><table class="ex-table ex-cmp"><thead><tr><th>Lớp</th><th>Đã nộp</th><th>Điểm TB</th><th>Cao nhất</th><th>Trên TB (≥ 5)</th><th>Giỏi (≥ 8)</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="hint" style="margin-top:6px">Bấm tên lớp để xem bảng điểm riêng của lớp đó.</div>`;
   wrap.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => { exDetailCls = b.dataset.c; exRenderDetail(); });
