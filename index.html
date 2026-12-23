@@ -4502,7 +4502,7 @@ async function packImport(j, btn) {
         if (exams.some((x) => x.title === title && x.by === auth.id)) { skipped++; continue; }
         const cl = (Array.isArray(e.classes) ? e.classes : []).map((c) => String(c).trim().slice(0, 40)).filter(Boolean).slice(0, 30);
         const doc = { title, kind: PACK_KIND[e.kind] || "ck1", subject: e.subject || curSubject, cls: cl.join(", "), classes: cl, proctor: true, proctorMax: 0, proctorFull: false,
-          school: teacherKey(), schoolName: mySchoolName(), duration: Math.min(240, Math.max(1, Math.round(+e.duration || 90))), maxAttempts: [0, 1, 2, 3, 5].includes(+e.maxAttempts) ? +e.maxAttempts : 1, openAt: null, closeAt: null,
+          school: teacherKey(), schoolName: mySchoolName(), duration: Math.min(240, Math.max(1, Math.round(+e.duration || 90))), maxAttempts: [0, 1, 2, 3, 5].includes(+e.maxAttempts) ? +e.maxAttempts : 1, openAt: 0, closeAt: 0,
           scoring: "2025", review: "full", essayMode: "teacher", shuffle: true, showRank: true, qids, open: !!e.open && cl.length > 0, by: auth.id, byName: auth.name, createdAt: now + i, updatedAt: now + i, paidQ: [] };
         await db.collection("exams").add(doc); made++; if (doc.open) opened++;
       }
@@ -13397,6 +13397,17 @@ function exSubscribe() {
 /* Bài làm: học sinh chỉ theo dõi bài của mình; giáo viên theo dõi tất cả. Bài của bạn khác (để xếp hạng) tải một lần khi cần. */
 let exAttMine = [], exAttAll = null, exAttMineReady = false, exAttAllUnsub = null, exAttMineUnsub = null, exAttMineUid = "";
 const exOthers = new Map();
+/* đề cũ (nhập từ gói trước v103) có openAt/closeAt = null: luật Firestore không cho học sinh bắt đầu → giáo viên tự sửa về 0 */
+const exNullFixed = new Set();
+function exFixNullTimes() {
+  if (!db || !auth.id || typeof isTeacher !== "function" || !isTeacher()) return;
+  for (const e of exams) {
+    if (exNullFixed.has(e.id) || (e.by && e.by !== auth.id && !amAdmin())) continue;
+    const bad = {}; for (const k of ["openAt", "closeAt"]) if (k in e && typeof e[k] !== "number") bad[k] = 0;
+    if (!Object.keys(bad).length) continue;
+    exNullFixed.add(e.id); db.doc("exams/" + e.id).update(bad).catch(() => exNullFixed.delete(e.id));
+  }
+}
 function exAttMerge() {
   const src = exAttAll || exAttMine, ids = new Set(src.map((a) => a.id)), extra = [];
   if (!exAttAll) for (const [, v] of exOthers) for (const a of v.list) if (!ids.has(a.id)) { ids.add(a.id); extra.push(a); }
@@ -13454,6 +13465,7 @@ function exFinalizeMine() {
 function exShowPane(m) { exMode = m; $("exHome").hidden = m !== "list"; $("exForm").hidden = m !== "form"; $("exRun").hidden = m !== "run" && m !== "result"; $("exDetail").hidden = m !== "detail"; window.scrollTo({ top: $("view-exam").offsetTop - 10 }); }
 function exRender() {
   try { exAttSub(); } catch (er) {}
+  try { exFixNullTimes(); } catch (er) {}
   try { exRegrade(); } catch (er) {}
   exBadge();
   if (exMode === "list") exRenderList();
@@ -13695,6 +13707,7 @@ async function exStart(e, preview = false) {
   const base = { examId: e.id, uid: auth.id, name: auth.name, cls: auth.profile?.cls || "", status: "doing", startedAt: Date.now(), order, perm, answers: {} };
   if (preview) { exReqFull(e); exRun(e, { ...base, id: "preview", n: 0, preview: true }); return; }
   if (exStatus(e) !== "open") { toast("Đề chưa mở hoặc đã đóng"); return; }
+  if (["openAt", "closeAt"].some((k) => k in e && typeof e[k] !== "number")) { toast("Đề này cần thầy cô mở GQUIZ bằng tài khoản giáo viên một lần để cập nhật. Em thử lại sau ít phút."); return; }
   const mine = exMine(e), doing = mine.find((a) => a.status === "doing"); if (doing) { exReqFull(e); exRun(e, doing); return; }
   if (e.proctor) {
     const max = +e.proctorMax || 0;
