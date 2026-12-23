@@ -2,7 +2,7 @@
    - Trang chính: lấy bản mới từ mạng trước, mất mạng thì dùng bản đã lưu.
    - Thư viện (cdnjs, gstatic firebasejs, Google Fonts): dùng bản đã lưu, cập nhật ngầm.
    - Không đụng tới dữ liệu Firestore/đăng nhập (Firebase tự xử lý). */
-const VER = "1e9cefd1e7";
+const VER = "339b13b3aa";
 const CACHE = "gquiz-" + VER;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./icon.svg"];
 self.addEventListener("install", (e) => {
