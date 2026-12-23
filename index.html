@@ -13850,6 +13850,7 @@ function exSubBusy(on, tries) {
   if (tries && !on) { if (!n) { n = document.createElement("div"); n.id = "exSubNote"; n.className = "ex-subnote"; document.querySelector("#exRun .ex-runbar")?.after(n); } if (n) n.textContent = `Chưa nộp được (lần thử ${tries}). Bài làm vẫn được giữ trên máy, GQUIZ đang tự thử lại. Không tải lại trang.`; }
   else if (n && !tries) n.remove();
 }
+const EX_TOK_MIN = 3; /* bài kiểm tra dưới 3 điểm không được cộng token */
 async function exSubmit(auto, reason) {
   const c = exRunCtx; if (!c || c.done) return;
   c.done = true; clearTimeout(c.saveT); clearTimeout(c.subT);
@@ -13879,7 +13880,7 @@ async function exSubmit(auto, reason) {
   if (!c.att.preview) { const i = attempts.findIndex((x) => x.id === c.att.id); if (i >= 0) attempts[i] = { ...attempts[i], ...fin }; else attempts.push({ ...c.att, ...fin }); exBadge(); }
   try { localStorage.removeItem("gquiz-exam-" + c.att.id); } catch (er) {}
   if (auto && reason !== "away") toast("Hết giờ, bài đã được nộp tự động");
-  if (!c.att.preview) tokEarn(10 + (g.score >= 8 ? 5 : 0), "Nộp bài kiểm tra" + (g.score >= 8 ? " (điểm cao)" : ""));
+  if (!c.att.preview) { if (g.score >= EX_TOK_MIN) tokEarn(10 + (g.score >= 8 ? 5 : 0), "Nộp bài kiểm tra" + (g.score >= 8 ? " (điểm cao)" : "")); else setTimeout(() => toast(`Bài dưới ${EX_TOK_MIN} điểm nên không được cộng token. Cố gắng ở lần sau nhé!`), 1800); }
   exShowResult(c.e, { ...c.att, ...fin });
 }
 
@@ -14744,7 +14745,7 @@ function tokModalRender() {
       <p class="hint" style="margin-top:10px"><b>Tổng: ${tokFmt(tokBal(w))} token.</b> Khi dùng, token được trừ theo thứ tự: miễn phí → tự kiếm thêm → đã nạp.</p>`;
     body += isTeacher()
       ? `<ul class="tok-rules"><li>Dùng câu hỏi <b>của giáo viên khác</b> trên ngân hàng chung: <b>1 token</b>/câu trắc nghiệm (TN, Đ/S, trả lời ngắn), <b>2 token</b>/câu tự luận — khi đưa vào đề kiểm tra, lấy về ngân hàng trường hoặc mở phòng chơi/thi đấu.</li><li>80% số token chuyển cho giáo viên đã đăng câu hỏi (vào ô Tự kiếm thêm của họ), 20% cho quản trị.</li><li>Câu hỏi bạn tự đăng hoặc câu trong ngân hàng trường: không tốn token.</li><li>Phòng chơi/thi đấu: mỗi phòng tối đa ${TOK_ROOM_MAX} câu của giáo viên khác; câu đã trả trong ngày không tính lại.</li></ul>`
-      : `<ul class="tok-rules"><li>Kiếm thêm: nộp bài kiểm tra +10 (điểm từ 8 trở lên +5 nữa), Luyện nhanh và các trò Đấu trường: cứ 2 câu đúng +1 token (tối đa 20 mỗi lượt). Mỗi ngày nhận tối đa ${TOK_EARN_CAP} token thưởng.</li><li>Dùng token mua trang phục, màu súng, màu dao, gói đạn và thêm giờ chơi ở tab <a href="#fun">Giải trí</a>.</li></ul>`;
+      : `<ul class="tok-rules"><li>Kiếm thêm: nộp bài kiểm tra từ 3 điểm trở lên +10 (từ 8 điểm +5 nữa; dưới 3 điểm không được cộng), Luyện nhanh và các trò Đấu trường: cứ 2 câu đúng +1 token (tối đa 20 mỗi lượt). Mỗi ngày nhận tối đa ${TOK_EARN_CAP} token thưởng.</li><li>Dùng token mua trang phục, màu súng, màu dao, gói đạn và thêm giờ chơi ở tab <a href="#fun">Giải trí</a>.</li></ul>`;
   } else if (tokTab === "topup") {
     const b = TK.bank || {}, hasBank = !!(b.bank && b.acct);
     body = `<h3>Nạp bằng chuyển khoản</h3><p class="hint">Mỗi ${TOK_VND.toLocaleString("vi-VN")} đ = ${TOK_PER} token. Token nạp nằm ở ô riêng và không bị đặt lại.</p>
