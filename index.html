@@ -359,6 +359,7 @@ div.optbtn { cursor: default; }
 .ia-opt .ex-bar i { background: var(--bad) !important; opacity: .55; } .ia-opt.ok .ex-bar i { background: var(--good) !important; opacity: 1; } .ia-opt.ok .ia-l { color: var(--good); font-weight: 800; } .ia-c { font-size: 12px; color: var(--muted); text-align: right; }
 .ia-edit { justify-self: start; margin-top: 4px; } .ia-head .ia-sort { width: auto; flex: 0 1 230px; }
 @media (max-width: 560px) { .ia-row summary { grid-template-columns: 50px 34px minmax(0, 1fr) 42px; } .ia-row summary .ex-bar { display: none; } .ia-opt { grid-template-columns: 54px minmax(0, 1fr) 80px; } .ia-opt .ex-bar { display: none; } }
+.ex-subnote { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: #fff3e0; color: #b45309; font-weight: 700; font-size: 13px; }
 .ex-qstats { display: grid; gap: 6px; }
 .ex-qs-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 120px 44px; gap: 10px; align-items: center; font-size: 14px; }
 .ex-qs-row .ct { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -3066,10 +3067,18 @@ async function qMigrate() {
   } catch (e) { console.warn("qscope", e); }
 }
 /* Câu hỏi của đề kiểm tra nằm ngoài các ngân hàng đang tải: lấy riêng từng câu */
+const qLoading = new Map();
 async function ensureQs(ids) {
   if (!col || localMode) return;
-  const have = new Set(bank.map((q) => q.id)), miss = [...new Set(ids)].filter((id) => id && !have.has(id) && !qExtra.has(id));
-  if (!miss.length) return;
+  const have = new Set(bank.map((q) => q.id)), want = [...new Set(ids)].filter((id) => id && !have.has(id));
+  const wait = want.filter((id) => qLoading.has(id)).map((id) => qLoading.get(id));
+  const miss = want.filter((id) => !qExtra.has(id) && !qLoading.has(id));
+  if (!miss.length) { if (wait.length) await Promise.all(wait); return; }
+  let done; const pr = new Promise((r) => { done = r; }); miss.forEach((id) => qLoading.set(id, pr));
+  try { await ensureQsLoad(miss); } finally { miss.forEach((id) => qLoading.delete(id)); done(); }
+  if (wait.length) await Promise.all(wait);
+}
+async function ensureQsLoad(miss) {
   miss.forEach((id) => qExtra.set(id, null));
   await Promise.all(miss.map(async (id) => { try { const d = await col.doc(id).get(); if (d.exists) qExtra.set(id, { id, ...d.data() }); } catch (e) {} }));
   for (const [id, q] of [...qExtra]) if (!q) qExtra.delete(id);
@@ -13264,6 +13273,14 @@ const EX_TYPE_NAME = { mc: "Trắc nghiệm", tf: "Đúng/Sai", short: "Trả l�
 let exClsSel = [], exClsKnown = [];
 let exams = [], attempts = [], exSubbed = false, exMode = "list", exFilter = "all", exRunCtx = null, exEditId = null, exPicked = [], exDetailId = null, exDetailCls = "";
 const exUidPart = (id) => String(id || "").replace(/[^A-Za-z0-9_-]/g, "-");
+let exStarting = false, exFlushHooked = false;
+function exNetMsg(er, what) {
+  const c = String(er?.code || "");
+  if (/resource-exhausted/.test(c)) return what + ": máy chủ GQUIZ đã hết hạn mức miễn phí trong hôm nay. Báo thầy cô; bài làm vẫn được giữ trên máy em.";
+  if (permErr(er)) return what + ": đề đã đóng, đã hết giờ hoặc em đã hết lượt.";
+  if (/unavailable|deadline|network/.test(c) || !navigator.onLine) return what + ": mất kết nối mạng. GQUIZ sẽ tự thử lại.";
+  return what + " (" + (c || er?.message || "lỗi") + "). GQUIZ sẽ tự thử lại.";
+}
 const exNum = (x) => (Math.round((+x || 0) * 100) / 100).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
 const exWhen = (ms) => ms ? new Date(ms).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }) : "";
 const exClock = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
@@ -13374,8 +13391,36 @@ function exSubscribe() {
   if (exSubbed || !db || auth.kind === "offline") return; exSubbed = true;
   db.collection("exams").onSnapshot((s) => { exams = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((e) => e && Array.isArray(e.qids)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); try { ensureQs(exams.filter((e) => auth && auth.id && exForMe(e)).flatMap((e) => e.qids || [])); } catch (er) {} exRender(); }, () => {});
   db.collection("members").onSnapshot((s) => { membersAll = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m && m.key && m.uid); refreshAll(); renderSrc(); renderJoins(); exRender(); renderClass(); }, () => {});
-  db.collection("attempts").onSnapshot((s) => { attempts = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a && a.examId && a.uid); exFinalizeMine(); exRegrade(); exRender(); }, () => {});
+  exAttSub();
   setInterval(() => { if (exMode === "list" && !$("view-exam").hidden) exRenderList(); }, 30000);
+}
+/* Bài làm: học sinh chỉ theo dõi bài của mình; giáo viên theo dõi tất cả. Bài của bạn khác (để xếp hạng) tải một lần khi cần. */
+let exAttMine = [], exAttAll = null, exAttMineReady = false, exAttAllUnsub = null, exAttMineUnsub = null, exAttMineUid = "";
+const exOthers = new Map();
+function exAttMerge() {
+  const src = exAttAll || exAttMine, ids = new Set(src.map((a) => a.id)), extra = [];
+  if (!exAttAll) for (const [, v] of exOthers) for (const a of v.list) if (!ids.has(a.id)) { ids.add(a.id); extra.push(a); }
+  attempts = src.concat(extra);
+}
+function exAttSub() {
+  if (!db || !auth.id) return;
+  if (exAttMineUid !== auth.id) {
+    if (exAttMineUnsub) try { exAttMineUnsub(); } catch (er) {}
+    exAttMineUid = auth.id; exAttMineReady = false; exAttMine = []; exOthers.clear();
+    const me = auth.id;
+    exAttMineUnsub = db.collection("attempts").where("uid", "==", auth.id).onSnapshot((s) => { if (exAttMineUid !== me) return; exAttMine = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a && a.examId && a.uid); exAttMineReady = true; exAttMerge(); exFinalizeMine(); exRegrade(); exRender(); }, () => { exAttMineReady = true; });
+  }
+  const tch = typeof isTeacher === "function" && isTeacher();
+  if (exAttAllUnsub && !tch) { try { exAttAllUnsub(); } catch (er) {} exAttAllUnsub = null; exAttAll = null; exAttMerge(); }
+  if (!exAttAllUnsub && tch) {
+    exAttAllUnsub = db.collection("attempts").onSnapshot((s) => { exAttAll = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a && a.examId && a.uid); exAttMerge(); exFinalizeMine(); exRegrade(); exRender(); }, () => {});
+  }
+}
+async function exLoadOthers(e, force) {
+  if (!db || exAttAll || !e || e.showRank === false) return false;
+  const c = exOthers.get(e.id); if (!force && c && Date.now() - c.at < 60000) return false;
+  try { const s = await db.collection("attempts").where("examId", "==", e.id).get(); exOthers.set(e.id, { at: Date.now(), list: s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((a) => a && a.uid && a.status === "done") }); exAttMerge(); return true; }
+  catch (er) { return false; }
 }
 const exFinalized = new Set();
 const exRegraded = new Map();
@@ -13408,6 +13453,7 @@ function exFinalizeMine() {
 }
 function exShowPane(m) { exMode = m; $("exHome").hidden = m !== "list"; $("exForm").hidden = m !== "form"; $("exRun").hidden = m !== "run" && m !== "result"; $("exDetail").hidden = m !== "detail"; window.scrollTo({ top: $("view-exam").offsetTop - 10 }); }
 function exRender() {
+  try { exAttSub(); } catch (er) {}
   try { exRegrade(); } catch (er) {}
   exBadge();
   if (exMode === "list") exRenderList();
@@ -13632,6 +13678,14 @@ function exProcWarn(ctx, text, final) {
   (document.fullscreenElement || document.body).appendChild(w); w.querySelector("button").focus();
 }
 async function exStart(e, preview = false) {
+  if (exStarting) return;
+  if ((e.qids || []).some((id) => !bank.some((q) => q.id === id))) {
+    exStarting = true; toast("Đang tải đề…");
+    try { await ensureQs(e.qids || []); } catch (er) {} finally { exStarting = false; }
+    if ((e.qids || []).some((id) => !bank.some((q) => q.id === id))) { try { await ensureQs(e.qids || []); } catch (er) {} }
+    if (!preview && (e.qids || []).some((id) => !bank.some((q) => q.id === id))) { toast("Chưa tải được đủ câu hỏi của đề. Kiểm tra mạng rồi bấm Làm bài lại."); return; }
+  }
+  if (!preview && !exAttMineReady && db && auth.kind !== "offline") { for (let i = 0; i < 40 && !exAttMineReady; i++) await new Promise((r) => setTimeout(r, 250)); }
   const qids = (e.qids || []).filter((id) => bank.some((q) => q.id === id));
   if (!qids.length) { toast("Đề chưa có câu hỏi"); return; }
   /* xáo trộn trong từng phần (TN → Đ/S → TLN) để giữ cấu trúc đề */
@@ -13650,9 +13704,24 @@ async function exStart(e, preview = false) {
   }
   const used = new Set(mine.map((a) => a.n)), max = +e.maxAttempts || 0; let n = 1; while (used.has(n)) n++;
   if (max && n > max) { toast("Bạn đã hết lượt làm bài này"); return; }
-  const id = e.id + "__" + exUidPart(auth.id) + "__" + n, att = { ...base, n };
-  try { await db.doc("attempts/" + id).set(att); }
-  catch (er) { toast(permErr(er) ? "Không bắt đầu được: đề đã đóng hoặc bạn đã hết lượt." : "Không bắt đầu được, kiểm tra mạng rồi thử lại."); return; }
+  let id = e.id + "__" + exUidPart(auth.id) + "__" + n, att = { ...base, n };
+  exStarting = true;
+  try {
+    for (let k = 0; ; k++) {
+      try { await db.doc("attempts/" + id).set(att); break; }
+      catch (er) {
+        /* mã lượt làm đã có (danh sách bài chưa kịp tải) → thử lượt tiếp theo */
+        let ex = null; try { ex = await db.doc("attempts/" + id).get(); } catch (e2) {}
+        if (ex && ex.exists && k < 5) {
+          const d = { id, ...ex.data() }; if (!exAttMine.some((x) => x.id === id)) { exAttMine.push(d); exAttMerge(); }
+          if (d.status === "doing") { exReqFull(e); exRun(e, exView(e, d)); return; }
+          n++; if (max && n > max) { toast("Bạn đã hết lượt làm bài này"); exRender(); return; }
+          id = e.id + "__" + exUidPart(auth.id) + "__" + n; att = { ...base, n }; continue;
+        }
+        toast(exNetMsg(er, "Không bắt đầu được")); return;
+      }
+    }
+  } finally { exStarting = false; }
   if (!attempts.some((x) => x.id === id)) attempts.push({ id, ...att });
   exRun(e, { id, ...att });
 }
@@ -13675,8 +13744,10 @@ function exRun(e, att) {
     refresh();
     try { localStorage.setItem("gquiz-exam-" + att.id, JSON.stringify(ctx.answers)); } catch (er) {}
     if (att.preview) return;
-    clearTimeout(ctx.saveT); ctx.saveT = setTimeout(() => db.doc("attempts/" + att.id).update({ answers: ctx.answers, savedAt: Date.now() }).catch(() => {}), 1200);
+    ctx.dirty = true; if (!ctx.saveT) ctx.saveT = setTimeout(ctx.flush, Math.max(3000, 20000 - (Date.now() - (ctx.lastSave || 0))));
   };
+  ctx.flush = () => { clearTimeout(ctx.saveT); ctx.saveT = null; if (att.preview || ctx.done || !ctx.dirty) return; ctx.dirty = false; ctx.lastSave = Date.now(); db.doc("attempts/" + att.id).update({ answers: ctx.answers, savedAt: Date.now() }).catch(() => { ctx.dirty = true; }); };
+  if (!exFlushHooked) { exFlushHooked = true; const fl = () => { try { if (exRunCtx && exRunCtx.flush && document.visibilityState === "hidden") exRunCtx.flush(); } catch (er) {} }; document.addEventListener("visibilitychange", fl); window.addEventListener("pagehide", () => { try { exRunCtx?.flush?.(); } catch (er) {} }); }
   let part = "", partN = 0;
   qs.forEach((q, i) => {
     const t = qType(q);
@@ -13742,7 +13813,7 @@ function exRun(e, att) {
     box.appendChild(card);
   });
   const foot = document.createElement("div"); foot.className = "row section-gap"; foot.innerHTML = `<span class="spacer"></span>`;
-  const sub2 = document.createElement("button"); sub2.className = "btn primary"; sub2.textContent = "Nộp bài"; foot.appendChild(sub2); box.appendChild(foot);
+  const sub2 = document.createElement("button"); sub2.className = "btn primary ex-sub2"; sub2.textContent = "Nộp bài"; foot.appendChild(sub2); box.appendChild(foot);
   const askSubmit = (b) => {
     const left = qs.length - qs.filter(answered).length;
     if (!b.dataset.c) { b.dataset.c = "1"; b.textContent = left ? `Còn ${left} câu chưa làm · bấm lần nữa để nộp` : "Bấm lần nữa để nộp bài"; setTimeout(() => { if (b.isConnected && !ctx.done) { b.dataset.c = ""; b.textContent = "Nộp bài"; } }, 4000); return; }
@@ -13760,16 +13831,35 @@ function exRun(e, att) {
   mathReady().catch(() => {});
 }
 window.addEventListener("beforeunload", (ev) => { if (exRunCtx && !exRunCtx.done && !exRunCtx.att.preview) { ev.preventDefault(); ev.returnValue = ""; } });
+function exSubBusy(on, tries) {
+  document.querySelectorAll("#exRun .ex-runbar .btn.primary, #exRun .ex-sub2").forEach((b) => { b.disabled = !!on; if (on) b.textContent = "Đang nộp…"; else if (tries) b.textContent = "Nộp lại"; });
+  let n = document.getElementById("exSubNote");
+  if (tries && !on) { if (!n) { n = document.createElement("div"); n.id = "exSubNote"; n.className = "ex-subnote"; document.querySelector("#exRun .ex-runbar")?.after(n); } if (n) n.textContent = `Chưa nộp được (lần thử ${tries}). Bài làm vẫn được giữ trên máy, GQUIZ đang tự thử lại. Không tải lại trang.`; }
+  else if (n && !tries) n.remove();
+}
 async function exSubmit(auto, reason) {
   const c = exRunCtx; if (!c || c.done) return;
-  c.done = true; clearTimeout(c.saveT);
+  c.done = true; clearTimeout(c.saveT); clearTimeout(c.subT);
   const g = exGrade(c.e, { ...c.att, answers: c.answers, photos: c.photos });
   const fin = { answers: c.answers, ...(Object.keys(c.photos || {}).length ? { photos: c.photos } : {}), status: "done", submittedAt: Math.min(Date.now(), c.att.preview ? Date.now() : exDeadline(c.e, c.att) + 30000), ...g, auto: !!auto };
   if (reason) fin.autoReason = reason;
   if (c.away) { fin.away = c.away; fin.awayN = c.away.length; fin.awayMs = c.away.reduce((s, x) => s + x.ms, 0); }
   if (!c.att.preview) {
+    try { localStorage.setItem("gquiz-exam-" + c.att.id, JSON.stringify(c.answers)); } catch (er) {}
+    exSubBusy(true);
     try { await db.doc("attempts/" + c.att.id).update(fin); }
-    catch (er) { c.done = false; toast("Chưa nộp được bài. Kiểm tra mạng, trang sẽ tự thử lại."); setTimeout(() => exSubmit(auto, reason), 5000); return; }
+    catch (er) {
+      /* bài có thể đã được nộp (máy khác, hoặc tự nộp khi hết giờ) */
+      let cur = null; try { cur = await db.doc("attempts/" + c.att.id).get({ source: "server" }); } catch (e2) {}
+      if (cur && cur.exists && cur.data().status === "done") { Object.assign(fin, cur.data()); }
+      else {
+        c.done = false; c.subTry = (c.subTry || 0) + 1; exSubBusy(false, c.subTry);
+        const wait = Math.min(30000, 3000 * c.subTry);
+        if (c.subTry === 1 || c.subTry % 3 === 0) toast(exNetMsg(er, "Chưa nộp được bài"));
+        clearTimeout(c.subT); c.subT = setTimeout(() => { if (exRunCtx === c && !c.done) exSubmit(auto, reason); }, wait); return;
+      }
+    }
+    exSubBusy(false);
   }
   clearInterval(c.timer); if (c.procStop) c.procStop(); exRunCtx = null;
   if (!c.att.preview) try { for (const q of exQs(c.e, c.att.order)) { const r = exPoints(c.e, q, (c.answers || {})[q.id], c.att); if (!r.pending && qType(q) !== "essay") skRecord(q, !!r.full); } } catch (er) {}
@@ -14026,7 +14116,7 @@ async function exMakeReview(e, stats, btn) {
   try { await db.collection("exams").add(doc); toast(`Đã tạo nháp "${title}" (${qids.length} câu). Thầy cô xem lại rồi bấm Mở đề.`); exShowPane("list"); exRenderList(); }
   catch (er) { toast("Không tạo được đề ôn (" + (er?.code || "lỗi") + ")"); btn.disabled = false; }
 }
-function exOpenDetail(id) { exDetailId = id; exDetailCls = ""; exShowPane("detail"); location.hash = "exam"; show("exam"); exRenderDetail(); }
+function exOpenDetail(id) { exDetailId = id; exDetailCls = ""; exShowPane("detail"); location.hash = "exam"; show("exam"); exRenderDetail(); const e = exams.find((x) => x.id === id); exLoadOthers(e).then((ch) => { if (ch && exMode === "detail" && exDetailId === id) exRenderDetail(); }); }
 /* Bảng so sánh các lớp cùng làm một đề */
 function exClsCompare(e, classes, all) {
   const roster = (c) => (profilesAll || []).concat(accountsAll || []).filter((p) => p && p.role !== "teacher" && exClsMatch(c, p.cls)).reduce((m, p) => m.add(p.id || p.uid || p.username || p.name), new Set()).size;
