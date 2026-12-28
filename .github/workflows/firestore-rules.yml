@@ -1,0 +1,46 @@
+# Tự động cập nhật firestore.rules lên Firebase mỗi khi file này thay đổi trên nhánh main.
+# Cần một secret của repo tên FIREBASE_SERVICE_ACCOUNT (nội dung file khoá JSON của tài khoản dịch vụ Firebase).
+name: Cập nhật Firestore rules
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - .github/workflows/firestore-rules.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-rules
+  cancel-in-progress: false
+
+jobs:
+  deploy-rules:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Kiểm tra secret
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::Chưa có secret FIREBASE_SERVICE_ACCOUNT nên bỏ qua bước cập nhật rules."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+
+      - name: Đăng nhập Google Cloud bằng tài khoản dịch vụ
+        if: env.HAS_KEY == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 20
+
+      - name: Deploy firestore.rules
+        if: env.HAS_KEY == 'true'
+        run: npx --yes firebase-tools@13 deploy --only firestore:rules --project gquiz-167d4 --non-interactive
