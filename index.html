@@ -1941,7 +1941,7 @@ ol.kt-steps > li.kt-kl { margin-top: 8px; padding: 6px 10px; border-radius: 8px;
 
 
     <section id="view-learn" role="tabpanel" aria-labelledby="tab-learn" hidden>
-      <div class="ln-head"><div><h2>Ôn tập</h2><p class="lead" id="lnLead" style="margin:0">Xem chủ đề nào đã vững, chủ đề nào cần ôn, và tra cứu sổ tay kiến thức: từng bài, các dạng bài tập kèm ví dụ có lời giải.</p></div></div>
+      <div class="ln-head"><div><h2>Ôn tập</h2><p class="lead" id="lnLead" style="margin:0">Xem chủ đề nào đã vững, chủ đề nào cần ôn, và tra cứu sổ tay kiến thức: từng bài, các dạng bài tập kèm ví dụ có lời giải.</p><button type="button" class="btn primary" id="btnRetryWrong" hidden style="margin-top:10px">🔄 Làm lại câu sai (<span id="cntWrong">0</span>)</button></div></div>
       <div class="seg section-gap" id="lnSeg" role="radiogroup" aria-label="Mục ôn tập"><button type="button" data-s="map" class="on" aria-checked="true">📊 Bản đồ năng lực</button><button type="button" data-s="kt" aria-checked="false">📘 Sổ tay kiến thức</button></div>
       <div id="lnMap" class="section-gap"></div>
       <div id="lnKt" class="section-gap" hidden>
@@ -2340,7 +2340,7 @@ function show(view) {
   for (const v of VIEWS) { $("view-" + v).hidden = v !== view; $("tab-" + v).setAttribute("aria-selected", String(v === view)); }
   if (view === "rank" && typeof rwLoad === "function") rwLoad(true).catch(() => {});
   if (view === "fun") { try { fLobbyUi(); tokShopRender(); } catch (e) {} try { oralSub(); oralCardRender(); } catch (e) {} }
-  if (view === "learn") { try { lnRender(); } catch (e) {} }
+  if (view === "learn") { try { lnRender(); } catch (e) {} try { updateWrongBtn(); } catch (e) {} }
   if (typeof flushMath === "function") requestAnimationFrame(flushMath);
 }
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.view; show(b.dataset.view); }));
@@ -3416,6 +3416,59 @@ function choiceOrder(q) {
   if (q.choices.some((c) => FIXED.test(c))) return idx;
   return shuffle(idx);
 }
+/* ---------- Local Wrong Questions Store ---------- */
+const WRONG_LS_KEY = "gquiz-cv-wrong-qs";
+function getWrongQs() {
+  try { return JSON.parse(localStorage.getItem(WRONG_LS_KEY) || "[]") || []; } catch (e) { return []; }
+}
+function saveWrongQs(list) {
+  try { localStorage.setItem(WRONG_LS_KEY, JSON.stringify(list.slice(-50))); } catch (e) {}
+  updateWrongBtn();
+}
+function addWrongQ(q) {
+  if (!q || !q.q) return;
+  const list = getWrongQs();
+  const k = qKey(q);
+  const filtered = list.filter((item) => qKey(item) !== k);
+  filtered.push(q);
+  saveWrongQs(filtered);
+}
+function removeWrongQ(q) {
+  if (!q) return;
+  const k = qKey(q);
+  const list = getWrongQs().filter((item) => qKey(item) !== k);
+  saveWrongQs(list);
+}
+function updateWrongBtn() {
+  try {
+    const btn = $("btnRetryWrong"), cnt = $("cntWrong");
+    if (!btn) return;
+    const list = getWrongQs();
+    btn.hidden = list.length === 0;
+    if (cnt) cnt.textContent = esc(String(list.length));
+  } catch (e) {}
+}
+function startWrongReview() {
+  const list = getWrongQs();
+  if (!list.length) { toast("Không có câu sai nào cần ôn tập!"); return; }
+  mathReady().catch(() => {});
+  const items = list.map((q) => ({ q, order: qType(q) === "mc" ? choiceOrder(q) : null, info: null, ok: false }));
+  game = { items, i: 0, score: 0, limit: 0, isWrongReview: true };
+  location.hash = "play"; show("play");
+  $("playSetup").hidden = true; $("playDone").hidden = true; $("playRun").hidden = false;
+  renderQ();
+}
+window.addWrongQ = addWrongQ;
+window.removeWrongQ = removeWrongQ;
+window.getWrongQs = getWrongQs;
+window.updateWrongBtn = updateWrongBtn;
+window.startWrongReview = startWrongReview;
+try {
+  const bRetry = $("btnRetryWrong");
+  if (bRetry) bRetry.addEventListener("click", startWrongReview);
+  updateWrongBtn();
+} catch (e) {}
+
 let game = null, tick = null;
 function startGame() {
   const p = pool();
@@ -3448,7 +3501,12 @@ function answer(ok, info) {
   clearInterval(tick);
   it.info = info; it.ok = ok;
   it.ui.reveal();
-  if (ok) game.score++;
+  if (ok) {
+    game.score++;
+    if (game.isWrongReview) removeWrongQ(q);
+  } else {
+    addWrongQ(q);
+  }
   const fb = $("qFeedback");
   fb.innerHTML = `<div class="notice ${ok ? "good" : "bad"}" style="margin-top:16px"><b>${ok ? "Chính xác!" : info.timeout ? "Hết giờ." : "Chưa đúng."}</b> <span class="fbt"></span></div>`;
   const extra = qType(q) === "tf" && info.n > 1 ? `Đúng ${info.nRight}/${info.n} ý. ` : "";
@@ -3486,7 +3544,7 @@ function finish() {
 $("startBtn").addEventListener("click", startGame);
 $("nextBtn").addEventListener("click", next);
 $("quitBtn").addEventListener("click", () => { if (chQuit()) return; clearInterval(tick); $("playRun").hidden = true; $("playSetup").hidden = false; game = null; });
-$("againBtn").addEventListener("click", () => { if (game && game.chal) { chBack(); return; } startGame(); });
+$("againBtn").addEventListener("click", () => { if (game && game.chal) { chBack(); return; } if (game && game.isWrongReview) { startWrongReview(); return; } startGame(); });
 $("setupBtn").addEventListener("click", () => { if (game && game.chal) { chBack(); return; } $("playDone").hidden = true; $("playSetup").hidden = false; });
 document.addEventListener("keydown", (e) => {
   if (!$("editor").hidden && e.key === "Escape") { closeEditor(); return; }
@@ -8723,7 +8781,7 @@ async function showResult(r) {
   mk("Về sảnh", false, () => $("gQuit").click());
   const wd = card.querySelector(".res-wrong");
   const uniq = [...new Set(r.wrong)];
-  if (uniq.length) { wd.querySelector("summary").textContent = `Xem lại ${uniq.length} câu chưa đúng`; uniq.forEach((q) => wd.querySelector(".qlist").appendChild(qItem(q, {}))); } else wd.hidden = true;
+  if (uniq.length) { wd.querySelector("summary").textContent = `Xem lại ${uniq.length} câu chưa đúng`; uniq.forEach((q) => { addWrongQ(q); wd.querySelector(".qlist").appendChild(qItem(q, {})); }); } else wd.hidden = true;
   ov.innerHTML = ""; ov.appendChild(card);
   if (live) { liveResultExtra(card); return; }
   if (mpRoom) { rResultExtra(); return; }
