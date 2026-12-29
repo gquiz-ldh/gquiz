@@ -1,0 +1,26 @@
+const fs = require('fs');
+const { initializeTestEnvironment } = require('@firebase/rules-unit-testing');
+const { doc, setDoc, getDoc, updateDoc, deleteDoc, addDoc, collection, query, where, getDocs } = require('firebase/firestore');
+const R = []; const check = async (name, want, p) => { let ok; try { await p; ok = true; } catch (e) { ok = false; } R.push(`${ok === want ? '✓' : '✗ SAI'} ${name} (${ok ? 'cho phép' : 'chặn'})`); };
+(async () => {
+  const env = await initializeTestEnvironment({ projectId: 'gq-or-' + Date.now(), firestore: { rules: fs.readFileSync(process.argv[2], 'utf8'), host: '127.0.0.1', port: 8181 } });
+  await env.withSecurityRulesDisabled(async (c) => { const f = c.firestore(); await setDoc(doc(f, 'teachers/gv'), { at: 1 }); await setDoc(doc(f, 'oral/o2'), { uid: 's2', score: 7, by: 'gv' }); });
+  const s1 = env.authenticatedContext('s1').firestore(), gv = env.authenticatedContext('gv').firestore(), anon = env.unauthenticatedContext().firestore();
+  const O = { uid: 's1', name: 'An', cls: '6A', by: 'gv', byName: 'Thầy Hoài', subject: 'Toán', topic: '', score: 8, ok: 1, total: 2, qs: [], at: Date.now() };
+  await check('GV ghi điểm miệng', true, setDoc(doc(gv, 'oral/o1'), O));
+  await check('GV ghi điểm 11 (ngoài thang)', false, setDoc(doc(gv, 'oral/o3'), { ...O, score: 11 }));
+  await check('GV ghi đứng tên GV khác', false, setDoc(doc(gv, 'oral/o4'), { ...O, by: 'gv2' }));
+  await check('HS tự ghi điểm miệng', false, setDoc(doc(s1, 'oral/o5'), { ...O, by: 's1' }));
+  await check('HS sửa điểm của mình', false, updateDoc(doc(s1, 'oral/o1'), { score: 10 }));
+  await check('HS đọc điểm của mình (where uid)', true, getDocs(query(collection(s1, 'oral'), where('uid', '==', 's1'))));
+  await check('HS đọc điểm của bạn', false, getDoc(doc(s1, 'oral/o2')));
+  await check('HS đọc tất cả điểm miệng', false, getDocs(collection(s1, 'oral')));
+  await check('Chưa đăng nhập đọc', false, getDocs(collection(anon, 'oral')));
+  await check('GV đọc tất cả', true, getDocs(collection(gv, 'oral')));
+  await check('GV xoá điểm', true, deleteDoc(doc(gv, 'oral/o1')));
+  await check('GV lưu danh sách tên', true, setDoc(doc(gv, 'oralcls/c_7a'), { cls: '7A', names: ['An'], by: 'gv', at: 1 }));
+  await check('HS đọc danh sách tên', false, getDoc(doc(s1, 'oralcls/c_7a')));
+  await check('HS sửa danh sách tên', false, setDoc(doc(s1, 'oralcls/c_7a'), { cls: '7A', names: [] }));
+  await check('GV xoá danh sách', true, deleteDoc(doc(gv, 'oralcls/c_7a')));
+  console.log(R.join('\n')); await env.cleanup(); process.exit(0);
+})();

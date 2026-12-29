@@ -1,0 +1,82 @@
+<script>
+/* ===== AI: Gemini qua Firebase AI Logic (thay cho "Thêm bằng Claude") ===== */
+window.GQUIZ_AI = true;
+(function () {
+  if (!window.claude) return;
+  var BASE = "https://www.gstatic.com/firebasejs/AIV/";
+  var MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"];
+  var KEY = "gquiz-ai-model", st = null;
+  function init() {
+    if (st) return st;
+    var own = !!window.GQUIZ_AI_CONFIG; /* dự án Firebase riêng cho AI (không dùng chung đăng nhập) */
+    st = Promise.all([import(BASE + "firebase-app.js"), import(BASE + "firebase-ai.js"), own ? null : import(BASE + "firebase-auth.js").catch(function () { return null; })]).then(async function (m) {
+      /* cùng dự án: app mặc định đọc lại phiên đăng nhập đã lưu để gửi kèm mã xác thực Firebase cho AI */
+      var app = own ? m[0].initializeApp(window.GQUIZ_AI_CONFIG, "gquiz-ai") : m[0].initializeApp(window.GQUIZ_FB_CONFIG);
+      if (m[2]) { try { var au = m[2].getAuth(app); await Promise.race([au.authStateReady(), new Promise(function (ok) { setTimeout(ok, 4000); })]); window.gqAiAuth = au; } catch (e) { console.warn("AI auth", e); } }
+      return { AI: m[1], ai: m[1].getAI(app, { backend: new m[1].GoogleAIBackend() }) };
+    });
+    st.catch(function () { st = null; });
+    return st;
+  }
+  function b64(blob) {
+    return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(",")[1]); }; fr.onerror = no; fr.readAsDataURL(blob); });
+  }
+  function parse(text) {
+    var t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    try { return JSON.parse(t); } catch (e) {}
+    var a = t.indexOf("["), b = t.lastIndexOf("]");
+    if (a >= 0 && b > a) { var u = t.slice(a, b + 1); try { return JSON.parse(u); } catch (e) {}
+      try { return JSON.parse(u.replace(/\\(?!["\\\/bfnrtu])/g, "\\\\")); } catch (e) {} }
+    throw { code: "invalid_json" };
+  }
+  function mapErr(e) {
+    var code = e && e.code, sc = e && e.customErrorData && e.customErrorData.status, msg = String((e && e.message) || "");
+    var detail = msg.replace(/^[\s\S]*?\[\d{3}[^\]]*\]\s*/, "").slice(0, 400);
+    if (code === "api-not-enabled") return { code: "ai_off", message: detail };
+    if (sc === 403) return { code: "ai_403", message: detail };
+    if (sc === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) return { code: /quota|exhausted/i.test(msg) ? "quota" : "rate_limited" };
+    if (/token count|too long|exceeds the maximum/i.test(msg)) return { code: "prompt_too_large" };
+    if (/SAFETY|blocked/i.test(msg)) return { code: "refused" };
+    if (code === "parse-failed") return { code: "invalid_json" };
+    if (sc === 401 && /app ?check/i.test(msg)) return { code: "ai_appcheck" };
+    if (sc === 401) return { code: "ai_auth", message: detail };
+    return { code: "other", message: msg.replace(/^AI:\s*/, "").slice(0, 400) };
+  }
+  var sample = {
+    limits: async function () { return { images: { maxCount: 10, maxBytes: 1500000 } }; },
+    json: async function (prompt, o) {
+      o = o || {};
+      var S; try { S = await init(); } catch (e) { throw { code: "ai_load", message: String(e && e.message || e) }; }
+      var parts = [prompt];
+      for (var i = 0; i < (o.images || []).length; i++) parts.push({ inlineData: { mimeType: o.images[i].type || "image/jpeg", data: await b64(o.images[i]) } });
+      var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+      var order = saved && MODELS.indexOf(saved) >= 0 ? [saved].concat(MODELS.filter(function (m) { return m !== saved; })) : MODELS.slice();
+      var last = null;
+      for (var k = 0; k < order.length; k++) {
+        var model = S.AI.getGenerativeModel(S.ai, { model: order[k], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } });
+        var text = "";
+        try {
+          var res = await model.generateContentStream(parts, o.signal ? { signal: o.signal } : undefined);
+          for await (var ch of res.stream) {
+            if (o.signal && o.signal.aborted) throw { code: "cancelled" };
+            var t = ""; try { t = ch.text(); } catch (e) {}
+            if (t) { text += t; if (o.onText) o.onText({ text: text }); }
+          }
+          try { localStorage.setItem(KEY, order[k]); } catch (e) {}
+          return parse(text);
+        } catch (e) {
+          if ((o.signal && o.signal.aborted) || (e && (e.code === "cancelled" || e.name === "AbortError"))) throw { code: "cancelled" };
+          if (e && e.code === "invalid_json") throw e;
+          var sc = e && e.customErrorData && e.customErrorData.status;
+          if (!text && (sc === 404 || /not found|is not supported|NOT_FOUND/i.test(String(e && e.message)))) { last = e; continue; }
+          console.warn("Gemini", order[k], e);
+          throw mapErr(e);
+        }
+      }
+      throw { code: "no_model", message: last ? String(last.message || "").slice(0, 120) : "" };
+    }
+  };
+  var use0 = window.claude.use;
+  window.claude.use = async function (n) { return n === "sample" ? sample : use0(n); };
+})();
+</script>
