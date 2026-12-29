@@ -4,7 +4,7 @@ Mỗi sáng khoảng 6:12, phần mềm đọc số liệu và góp ý, nghĩ **
 
 ## Cài đặt (một lần)
 
-1. **Tạo khoá AI:** vào https://aistudio.google.com/apikey, tạo khoá trong một dự án **không bật thanh toán**. Vào kho gquiz trên GitHub: Settings → Secrets and variables → Actions → New repository secret. Tên: `GEMINI_API_KEY`. Dán khoá vào ô Secret. Không gửi khoá cho ai và không dán vào mã nguồn.
+1. **Tạo khoá AI:** vào https://aistudio.google.com/apikey, tạo khoá trong một dự án **không bật thanh toán**. Nên dùng Gmail cá nhân: tài khoản trường có thể bị quản trị viên chặn. Vào kho gquiz trên GitHub: Settings → Secrets and variables → Actions → New repository secret. Tên: `GEMINI_API_KEY`. Dán khoá vào ô Secret. Không gửi khoá cho ai và không dán vào mã nguồn.
 2. **Cho phép mở Pull request:** Settings → Actions → General → cuối trang, đánh dấu **Allow GitHub Actions to create and approve pull requests** → Save.
 3. **Nhận thông báo:** ở trang chính của kho, bấm Watch → All Activity. Cài thêm ứng dụng GitHub trên điện thoại nếu muốn.
 4. **Chạy thử ngay:** Actions → **Cố vấn – Ý tưởng mới** → Run workflow. Vài phút sau, mở mục Issues để xem phiếu.
