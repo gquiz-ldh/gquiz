@@ -36,7 +36,9 @@ for g in list(data):
 print("units", {g: sum(len(c.get("u", [])) for c in v) for g, v in data.items()})
 import subprocess, glob
 ALL = {"Toán": data}
-for fn in sorted(glob.glob("ks_*.py")):  # sổ tay các môn khác: SUBJ = "tên môn"; G = {"lớp": [chương {t,k,f,u}]}
+import os, re as _re
+_MAXG = int(os.environ.get("KT_MAXG", "12"))  # KT_MAXG=10: bỏ qua sổ tay lớp 11–12 đang viết dở
+for fn in sorted(f for f in glob.glob("ks_*.py") if f != "ks_check.py" and int(_re.search(r"(\d+)\.py$", f).group(1)) <= _MAXG):  # sổ tay các môn khác: SUBJ = "tên môn"; G = {"lớp": [chương {t,k,f,u}]}
     m = importlib.import_module(fn[:-3]); sj = m.SUBJ
     for g, chs in m.G.items():
         ALL.setdefault(sj, {})[g] = fixall(chs)

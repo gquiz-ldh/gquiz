@@ -95,7 +95,7 @@ CH(r"Chương 2. Bảo quản và chế biến thực phẩm", [
    r"<b>Chế biến</b>: không dùng nhiệt (trộn dầu giấm, muối chua) và dùng nhiệt (luộc, nấu, kho, hấp, nướng, rán, xào).",
    r"<b>An toàn thực phẩm</b>: chọn thực phẩm tươi; rửa sạch, nấu chín; dùng riêng thớt cho đồ sống và đồ chín; bảo quản đúng nhiệt độ; giữ vệ sinh khi chế biến.",
    r"Nhiệt độ an toàn: tủ lạnh ngăn mát khoảng $0 - 5^\circ C$, ngăn đá dưới $-18^\circ C$; vi khuẩn phát triển mạnh khoảng $20 - 50^\circ C$.",
-  ], S(360, 110, L(30, 60, 330, 60, "s") + R(30, 50, 40, 20, "s f2") + T(50, 90, "< −18°C", "t sm") + R(110, 50, 30, 20, "s f2") + T(125, 90, "0–5°C", "t sm") + R(170, 50, 90, 20, "s f1") + T(215, 90, "20–50°C: nguy hiểm", "t sm") + T(50, 40, "ngăn đá", "t sm") + T(125, 40, "ngăn mát", "t sm"), cap="Nhiệt độ và sự phát triển của vi khuẩn"),
+  ], S(360, 110, L(30, 60, 330, 60, "s") + R(30, 50, 40, 20, "s f2") + T(50, 90, "&lt; −18°C", "t sm") + R(110, 50, 30, 20, "s f2") + T(125, 90, "0–5°C", "t sm") + R(170, 50, 90, 20, "s f1") + T(215, 90, "20–50°C: nguy hiểm", "t sm") + T(50, 40, "ngăn đá", "t sm") + T(125, 40, "ngăn mát", "t sm"), cap="Nhiệt độ và sự phát triển của vi khuẩn"),
   [(r"Chọn phương pháp bảo quản, chế biến", r"Xét loại thực phẩm và thời gian cần giữ: dùng trong ngày ⇒ ngăn mát; lâu dài ⇒ đông lạnh, phơi khô, ướp muối.",
     [(r"Gia đình mua 2 kg cá tươi, ăn trong 1 tuần. Nên bảo quản thế nào?", [
       r"Làm sạch cá, chia thành các phần vừa đủ cho từng bữa.",

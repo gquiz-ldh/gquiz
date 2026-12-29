@@ -1,0 +1,748 @@
+# Sổ tay Vật lí 10 (Kết nối tri thức). Lời giải: list các bước ("#..." tiêu đề phần, "Vậy..." kết luận)
+from ku_common import *
+SUBJ = "Vật lí"
+
+def CH(t, k, units, f=""):
+    return {"t": t, "k": k, "f": f, "u": units}
+
+def box(x, y, w, h, lines, c="s f1", tc="t sm"):
+    """Hộp bo góc có các dòng chữ căn giữa."""
+    out = R(x, y, w, h, c, 8); n = len(lines); y0 = y + h / 2 - (n - 1) * 7 + 4
+    for i, s in enumerate(lines): out += T(x + w / 2, y0 + 14 * i, s, tc)
+    return out
+
+def ground(x1, x2, y, n=None):
+    """Mặt sàn có gạch chéo."""
+    out = L(x1, y, x2, y, "s"); n = n or int((x2 - x1) / 14)
+    for i in range(n): xx = x1 + 6 + i * (x2 - x1 - 6) / n; out += L(xx, y, xx - 7, y + 7, "s thin")
+    return out
+
+G10 = [
+# ======================= CHƯƠNG I =======================
+CH(r"Chương I. Mở đầu", [
+  r"Vật lí nghiên cứu các dạng vận động của <b>vật chất</b> và <b>năng lượng</b>; hai phương pháp chính: <b>thực nghiệm</b> và <b>lí thuyết (mô hình)</b>.",
+  r"Tuân thủ quy tắc an toàn, hiểu các kí hiệu trên thiết bị khi làm thí nghiệm.",
+  r"Kết quả đo ghi dạng $A=\overline{A}\pm\Delta A$; sai số tỉ đối $\delta A=\dfrac{\Delta A}{\overline{A}}\cdot100\%$.",
+ ], [
+ U(r"Bài 1. Làm quen với vật lí", [
+   r"<b>Đối tượng nghiên cứu</b> của vật lí là các dạng vận động của vật chất (chất, trường) và năng lượng. <b>Mục tiêu</b>: khám phá quy luật tổng quát nhất chi phối sự vận động đó, từ thế giới vi mô (hạt nhân, electron) đến vĩ mô (hành tinh, thiên hà).",
+   r"<b>Phương pháp thực nghiệm</b>: quan sát, suy luận → đề xuất giả thuyết → thiết kế và tiến hành thí nghiệm kiểm tra → rút ra kết luận (giả thuyết đúng thì thành quy luật; sai thì đề xuất giả thuyết mới). Ví dụ: Galilei thả vật từ tháp nghiêng Pisa để bác bỏ quan niệm “vật nặng rơi nhanh hơn vật nhẹ”.",
+   r"<b>Phương pháp lí thuyết</b>: dùng ngôn ngữ toán học và <b>mô hình</b> (mô hình vật chất như chất điểm, tia sáng; mô hình lí thuyết; mô hình toán học như công thức, đồ thị) để suy ra quy luật mới, rồi được thực nghiệm kiểm chứng. Hai phương pháp hỗ trợ nhau.",
+   r"<b>Vai trò</b>: vật lí là cơ sở của khoa học tự nhiên và công nghệ; gắn với các cuộc cách mạng công nghiệp: lần 1 (máy hơi nước), lần 2 (điện), lần 3 (điện tử, máy tính), lần 4 (trí tuệ nhân tạo, Internet vạn vật, dữ liệu lớn). Ứng dụng trong y tế (X-quang, cộng hưởng từ), nông nghiệp, thông tin liên lạc…",
+  ], S(420, 120, box(6, 30, 82, 44, ["Quan sát,", "suy luận"]), Ar(90, 52, 104, 52),
+      box(106, 30, 92, 44, ["Đề xuất", "giả thuyết"]), Ar(200, 52, 214, 52),
+      box(216, 30, 92, 44, ["Thiết kế, làm", "thí nghiệm"]), Ar(310, 52, 324, 52),
+      box(326, 30, 88, 44, ["Kết luận", "(quy luật)"], "s f2"),
+      P([(370, 76), (370, 100), (152, 100), (152, 82)], "s d", False), Ar(152, 90, 152, 77, "s a"),
+      T(261, 114, "giả thuyết sai → đề xuất lại", "t sm g"), T(210, 18, "Phương pháp thực nghiệm", "t b"), cap="Các bước của phương pháp thực nghiệm"),
+  [(r"Nhận biết phương pháp nghiên cứu", r"Nếu kết luận rút ra từ thí nghiệm, đo đạc → phương pháp thực nghiệm. Nếu dùng toán học, mô hình để suy ra, tiên đoán → phương pháp lí thuyết.",
+    [(r"Hãy cho biết phương pháp được dùng trong mỗi trường hợp: (a) Galilei thả hai quả cầu nặng nhẹ khác nhau từ trên tháp và thấy chúng chạm đất gần như cùng lúc; (b) Từ các phương trình toán học, nhà khoa học tiên đoán sự tồn tại của sóng hấp dẫn, nhiều năm sau mới đo được.", [
+      r"(a) Kết luận dựa trên thí nghiệm, quan sát trực tiếp → phương pháp thực nghiệm.",
+      r"(b) Tiên đoán dựa trên tính toán, mô hình toán học, sau đó mới được thực nghiệm xác nhận → phương pháp lí thuyết.",
+      r"Vậy (a) là phương pháp thực nghiệm, (b) là phương pháp lí thuyết."])]),
+   (r"Chỉ ra ứng dụng của vật lí", r"Gắn thiết bị/công nghệ với kiến thức vật lí làm nền tảng (cơ, nhiệt, điện, quang, hạt nhân…).",
+    [(r"Nêu kiến thức vật lí làm nền tảng cho: máy hơi nước, máy phát điện, máy chụp X-quang.", [
+      r"Máy hơi nước: nhiệt học (chuyển hoá nhiệt năng thành cơ năng) – cách mạng công nghiệp lần thứ nhất.",
+      r"Máy phát điện: hiện tượng cảm ứng điện từ – cách mạng công nghiệp lần thứ hai.",
+      r"Máy X-quang: tia X có khả năng đâm xuyên, dùng chẩn đoán hình ảnh trong y học.",
+      r"Vậy mỗi thiết bị đều dựa trên một phát hiện vật lí: nhiệt học, điện từ học và vật lí tia X."])]),
+  ]),
+ U(r"Bài 2. Các quy tắc an toàn trong phòng thực hành vật lí", [
+   r"<b>Quy tắc chung</b>: chỉ làm thí nghiệm khi có sự hướng dẫn của giáo viên; đọc kĩ hướng dẫn và kí hiệu trên thiết bị; kiểm tra thiết bị trước khi dùng; không ăn uống, đùa nghịch; làm xong phải tắt nguồn, sắp xếp dụng cụ gọn gàng.",
+   r"<b>An toàn điện</b>: tắt công tắc nguồn trước khi lắp hoặc tháo mạch; không chạm tay trần vào dây dẫn hở, ổ điện; dùng đúng điện áp ghi trên thiết bị; không để nước gần thiết bị điện. Nguy hiểm khi tiếp xúc với nhiệt độ cao, tia laser, chất dễ cháy nổ.",
+   r"<b>Biển báo</b>: hình tam giác viền đen nền vàng – <b>cảnh báo</b> nguy hiểm; hình tròn viền đỏ – <b>cấm</b>; hình tròn nền xanh – <b>bắt buộc</b> thực hiện (đeo kính, găng tay…).",
+   r"<b>Kí hiệu trên thiết bị</b>: DC hoặc dấu “—” là dòng điện một chiều; AC hoặc dấu “~” là dòng điện xoay chiều; “+” cực dương, “−” cực âm; kí hiệu nối đất; Input (đầu vào), Output (đầu ra); “ON/OFF” bật/tắt.",
+  ], S(440, 130, P([(25, 85), (65, 20), (105, 85)], "s f2"), T(65, 72, "!", "t b"), T(65, 108, "cảnh báo", "t sm"),
+      C(165, 53, 32, "s"), L(143, 75, 187, 31, "s a"), T(165, 108, "cấm", "t sm a"),
+      C(265, 53, 32, "s f1"), T(265, 57, "đeo kính", "t sm"), T(265, 108, "bắt buộc", "t sm"),
+      table(306, 18, [["Kí hiệu", "Ý nghĩa"], ["DC, —", "một chiều"], ["AC, ~", "xoay chiều"], ["+ / −", "cực dương, âm"]], [46, 86], 22),
+      cap="Ba loại biển báo và một số kí hiệu trên thiết bị"),
+  [(r"Nhận biết ý nghĩa kí hiệu, biển báo", r"Dựa vào hình dạng và màu biển báo (tam giác – cảnh báo, tròn viền đỏ – cấm, tròn xanh – bắt buộc) và quy ước kí hiệu điện.",
+    [(r"Trên một nguồn điện thí nghiệm có ghi “Output: 12 V ~ / 12 V —”. Hãy giải thích.", [
+      r"“Output” là đầu ra của nguồn.",
+      r"“12 V ~” là đầu ra điện áp xoay chiều 12 V; “12 V —” là đầu ra điện áp một chiều 12 V.",
+      r"Khi lắp mạch dùng đầu ra một chiều phải nối đúng cực “+” và “−”.",
+      r"Vậy nguồn có hai đầu ra 12 V: một xoay chiều (~) và một một chiều (—)."])]),
+   (r"Xử lí tình huống mất an toàn", r"Chỉ ra hành động sai, nguy cơ có thể xảy ra và cách làm đúng.",
+    [(r"Một bạn cắm điện rồi mới lắp dây nối vào bóng đèn, tay còn ướt. Hành động này sai ở đâu?", [
+      r"Lắp mạch khi đang có điện: dễ bị điện giật, chập mạch.",
+      r"Tay ướt làm giảm điện trở cơ thể, dòng điện qua người lớn hơn, càng nguy hiểm.",
+      r"Cách đúng: lau khô tay, ngắt nguồn, lắp mạch xong, kiểm tra rồi mới bật nguồn.",
+      r"Vậy bạn đã vi phạm quy tắc an toàn điện: phải ngắt nguồn trước khi lắp mạch và không thao tác khi tay ướt."])]),
+  ]),
+ U(r"Bài 3. Thực hành tính sai số trong phép đo. Ghi kết quả đo", [
+   r"<b>Phép đo trực tiếp</b>: đọc giá trị ngay trên dụng cụ (đo chiều dài bằng thước). <b>Phép đo gián tiếp</b>: tính qua công thức từ các đại lượng đo trực tiếp (tốc độ $v=\dfrac{s}{t}$).",
+   r"<b>Sai số hệ thống</b>: do dụng cụ (độ chia nhỏ nhất, chưa hiệu chỉnh vạch 0), lệch về một phía. <b>Sai số ngẫu nhiên</b>: do các yếu tố ngẫu nhiên (thao tác, môi trường) → khắc phục bằng cách đo nhiều lần.",
+   r"Đo $n$ lần: giá trị trung bình $\overline{A}=\dfrac{A_1+A_2+\dots+A_n}{n}$; sai số tuyệt đối mỗi lần $\Delta A_i=|\overline{A}-A_i|$; sai số ngẫu nhiên $\overline{\Delta A}=\dfrac{\Delta A_1+\dots+\Delta A_n}{n}$; sai số tuyệt đối $\Delta A=\overline{\Delta A}+\Delta A_{dc}$ ($\Delta A_{dc}$ là sai số dụng cụ, thường lấy bằng nửa hoặc một độ chia nhỏ nhất).",
+   r"Sai số tỉ đối $\delta A=\dfrac{\Delta A}{\overline{A}}\cdot100\%$ cho biết độ chính xác của phép đo. Kết quả: $A=\overline{A}\pm\Delta A$ ($\Delta A$ thường lấy 1 chữ số có nghĩa).",
+   r"<b>Sai số phép đo gián tiếp</b>: nếu $F=x\pm y$ thì $\Delta F=\Delta x+\Delta y$; nếu $F=\dfrac{x^m y^n}{z^k}$ thì $\delta F=m\,\delta x+n\,\delta y+k\,\delta z$.",
+  ], S(400, 120, L(30, 60, 370, 60, "s"), *[L(30 + 34 * i, 55, 30 + 34 * i, 65, "s thin") for i in range(11)],
+      D(150, 60, "dot a"), T(150, 48, "$\\overline{A}$", "t a"), L(100, 85, 200, 85, "s a"), L(100, 79, 100, 91, "s a"), L(200, 79, 200, 91, "s a"),
+      T(100, 106, "$\\overline{A}-\\Delta A$", "t sm"), T(200, 106, "$\\overline{A}+\\Delta A$", "t sm"),
+      D(110, 60), D(140, 60), D(165, 60), D(185, 60), T(290, 40, "các lần đo", "t sm"), Ar(250, 44, 192, 56, "s g"),
+      T(322, 95, "giá trị thực nằm", "t sm"), T(322, 110, "trong khoảng này", "t sm"), cap="Kết quả đo được ghi dưới dạng một khoảng giá trị"),
+  [(r"Tính sai số phép đo trực tiếp", r"Tính $\overline{A}$ → các $\Delta A_i$ → $\overline{\Delta A}$ → $\Delta A=\overline{\Delta A}+\Delta A_{dc}$ → $\delta A$ → viết $A=\overline{A}\pm\Delta A$.",
+    [(r"Đo thời gian rơi của một vật bằng đồng hồ có độ chia nhỏ nhất 0,01 s, ba lần đo được: 2,12 s; 2,16 s; 2,14 s. Lấy sai số dụng cụ bằng 0,01 s. Viết kết quả đo.", [
+      r"$\overline{t}=\dfrac{2{,}12+2{,}16+2{,}14}{3}=2{,}14\ \mathrm{s}$.",
+      r"$\Delta t_1=0{,}02$ s; $\Delta t_2=0{,}02$ s; $\Delta t_3=0$ s $\Rightarrow\overline{\Delta t}=\dfrac{0{,}04}{3}\approx0{,}013\ \mathrm{s}$.",
+      r"$\Delta t=0{,}013+0{,}01\approx0{,}02\ \mathrm{s}$; $\delta t=\dfrac{0{,}023}{2{,}14}\cdot100\%\approx1{,}1\%$.",
+      r"Vậy $t=2{,}14\pm0{,}02\ \mathrm{s}$, sai số tỉ đối khoảng 1,1%."])]),
+   (r"Tính sai số phép đo gián tiếp", r"Với tích, thương: cộng các sai số tỉ đối; sau đó $\Delta F=\delta F\cdot\overline{F}$.",
+    [(r"Đo quãng đường $s=1{,}000\pm0{,}005$ m và thời gian $t=0{,}50\pm0{,}01$ s. Tính tốc độ và sai số của nó.", [
+      r"$\overline{v}=\dfrac{\overline{s}}{\overline{t}}=\dfrac{1{,}000}{0{,}50}=2{,}00\ \mathrm{m/s}$.",
+      r"$\delta v=\delta s+\delta t=\dfrac{0{,}005}{1{,}000}+\dfrac{0{,}01}{0{,}50}=0{,}5\%+2\%=2{,}5\%$.",
+      r"$\Delta v=2{,}5\%\cdot2{,}00=0{,}05\ \mathrm{m/s}$.",
+      r"Vậy $v=2{,}00\pm0{,}05\ \mathrm{m/s}$."])]),
+  ]),
+ ]),
+# ======================= CHƯƠNG II – mô tả chuyển động =======================
+CH(r"Chương II. Động học – Mô tả chuyển động", [
+  r"<b>Độ dịch chuyển</b> $\vec d$ là vectơ nối vị trí đầu với vị trí cuối; <b>quãng đường</b> $s$ là độ dài quỹ đạo.",
+  r"Tốc độ trung bình $v=\dfrac{s}{t}$; vận tốc trung bình $\vec v=\dfrac{\vec d}{t}$; công thức cộng vận tốc $\vec v_{13}=\vec v_{12}+\vec v_{23}$.",
+  r"Chuyển động thẳng đều: đồ thị $d$–$t$ là đường thẳng, độ dốc bằng vận tốc.",
+ ], [
+ U(r"Bài 4. Độ dịch chuyển và quãng đường đi được", [
+   r"Để xác định vị trí của vật cần <b>vật làm gốc</b>, <b>hệ trục toạ độ</b> gắn với vật gốc. <b>Hệ quy chiếu</b> gồm: hệ toạ độ gắn với vật làm gốc, mốc thời gian và đồng hồ.",
+   r"<b>Độ dịch chuyển</b> $\vec d$ là đại lượng vectơ: gốc ở vị trí đầu, ngọn ở vị trí cuối của vật; cho biết độ dài và hướng của sự thay đổi vị trí. Trên trục Ox: $d=x_2-x_1$ (có thể âm). Đơn vị: m.",
+   r"<b>Quãng đường</b> $s$ là độ dài quỹ đạo vật đi được, luôn không âm. Chỉ khi vật chuyển động thẳng và <b>không đổi chiều</b> thì $d=s$; nói chung $|\vec d|\le s$. Vật đi rồi quay về chỗ cũ: $d=0$ nhưng $s>0$.",
+   r"<b>Tổng hợp độ dịch chuyển</b>: $\vec d=\vec d_1+\vec d_2$ (quy tắc cộng vectơ). Nếu $\vec d_1\perp\vec d_2$ thì $d=\sqrt{d_1^2+d_2^2}$.",
+  ], S(400, 150, P([(40, 120), (90, 60), (170, 40), (250, 80), (330, 50)], "s d", False), D(40, 120), D(330, 50),
+      T(30, 138, "A (đầu)", "t sm"), T(345, 40, "B (cuối)", "t sm"), Ar(40, 120, 326, 51, "s a"), T(210, 108, "$\\vec d$", "t a"),
+      T(170, 28, "quỹ đạo dài s", "t sm g"), cap="Độ dịch chuyển nối điểm đầu đến điểm cuối; quãng đường là độ dài quỹ đạo"),
+  [(r"Tính quãng đường và độ dịch chuyển", r"Quãng đường: cộng độ dài các đoạn. Độ dịch chuyển: cộng vectơ (cùng phương thì cộng đại số, vuông góc thì dùng định lí Pythagore).",
+    [(r"Một người chạy trên đường thẳng từ vị trí $x_1=0$ đến $x=100$ m rồi quay lại chạy 40 m. Tính quãng đường và độ dịch chuyển.", [
+      r"Quãng đường: $s=100+40=140$ m.",
+      r"Vị trí cuối: $x_2=100-40=60$ m $\Rightarrow d=x_2-x_1=60$ m.",
+      r"Vậy $s=140$ m, độ dịch chuyển 60 m theo chiều dương."]),
+     (r"Một ô tô đi 6 km về hướng đông rồi rẽ đi 8 km về hướng bắc. Tính quãng đường và độ dịch chuyển của xe.", [
+      r"Quãng đường: $s=6+8=14$ km.",
+      r"Hai độ dịch chuyển vuông góc: $d=\sqrt{6^2+8^2}=10$ km.",
+      r"Hướng: $\tan\alpha=\dfrac{8}{6}\Rightarrow\alpha\approx53^\circ$ (lệch từ hướng đông sang hướng bắc).",
+      r"Vậy $s=14$ km, độ dịch chuyển 10 km theo hướng đông – bắc lệch 53° so với hướng đông."])]),
+  ]),
+ U(r"Bài 5–6. Tốc độ và vận tốc. Thực hành đo tốc độ", [
+   r"<b>Tốc độ trung bình</b> $v_{tb}=\dfrac{s}{t}$ (đặc trưng cho độ nhanh chậm). <b>Tốc độ tức thời</b> là tốc độ tại một thời điểm (số chỉ tốc kế). Đơn vị m/s; $1\ \mathrm{m/s}=3{,}6\ \mathrm{km/h}$.",
+   r"<b>Vận tốc trung bình</b> $\vec v=\dfrac{\vec d}{t}$ là đại lượng vectơ, cùng hướng với độ dịch chuyển; cho biết độ nhanh chậm <b>và hướng</b> chuyển động. Vận tốc tức thời có độ lớn bằng tốc độ tức thời.",
+   r"<b>Tổng hợp vận tốc</b>: $\vec v_{13}=\vec v_{12}+\vec v_{23}$ (1: vật, 2: hệ quy chiếu chuyển động, 3: hệ quy chiếu đứng yên). Cùng chiều: $v_{13}=v_{12}+v_{23}$; ngược chiều: $v_{13}=|v_{12}-v_{23}|$; vuông góc: $v_{13}=\sqrt{v_{12}^2+v_{23}^2}$.",
+   r"<b>Đo tốc độ</b> bằng đồng hồ hiện số và cổng quang điện: đo thời gian $t$ vật đi giữa hai cổng cách nhau $s$ → $v=\dfrac{s}{t}$; hoặc đo thời gian $\Delta t$ tấm chắn bề rộng $d$ đi qua một cổng → tốc độ tức thời $v\approx\dfrac{d}{\Delta t}$.",
+  ], S(400, 160, R(20, 50, 360, 70, "s f2"), T(200, 145, "bờ sông", "t sm g"), L(20, 50, 380, 50, "s"), L(20, 120, 380, 120, "s"),
+      Ar(80, 110, 80, 62, "s a"), T(68, 88, "$\\vec v_{12}$", "t sm a", "end"), Ar(80, 110, 150, 110, "s"), T(118, 103, "$\\vec v_{23}$", "t sm"),
+      Ar(80, 110, 150, 62, "s a"), T(150, 76, "$\\vec v_{13}$", "t sm a", "start"), L(150, 110, 150, 62, "s d"),
+      T(290, 72, "1: thuyền", "t sm", "start"), T(290, 88, "2: nước", "t sm", "start"), T(290, 104, "3: bờ", "t sm", "start"),
+      Ar(220, 30, 300, 30, "s"), T(260, 22, "dòng chảy", "t sm"), cap="Cộng vận tốc khi thuyền chèo vuông góc với dòng nước"),
+  [(r"Phân biệt tốc độ trung bình và vận tốc trung bình", r"Tốc độ trung bình dùng quãng đường $s$; vận tốc trung bình dùng độ dịch chuyển $d$.",
+    [(r"Một học sinh bơi hết chiều dài bể 50 m rồi bơi ngược lại về chỗ xuất phát, tổng thời gian 80 s. Tính tốc độ trung bình và vận tốc trung bình.", [
+      r"Quãng đường $s=100$ m; độ dịch chuyển $d=0$ (về chỗ cũ).",
+      r"$v_{tb}=\dfrac{100}{80}=1{,}25\ \mathrm{m/s}$; $v=\dfrac{d}{t}=0$.",
+      r"Vậy tốc độ trung bình 1,25 m/s, còn vận tốc trung bình bằng 0."]),
+     (r"Tấm chắn rộng 2,0 cm gắn trên xe đi qua cổng quang điện trong 0,010 s. Tính tốc độ tức thời của xe.", [
+      r"Đổi $d=2{,}0$ cm $=0{,}020$ m.",
+      r"$v\approx\dfrac{d}{\Delta t}=\dfrac{0{,}020}{0{,}010}=2{,}0\ \mathrm{m/s}$.",
+      r"Vậy tốc độ tức thời của xe khi qua cổng khoảng 2,0 m/s."])]),
+   (r"Tổng hợp vận tốc", r"Xác định vật (1), hệ chuyển động (2), hệ đứng yên (3); dùng $\vec v_{13}=\vec v_{12}+\vec v_{23}$ theo trường hợp cùng chiều, ngược chiều hay vuông góc.",
+    [(r"Ca nô chạy với tốc độ 15 km/h so với nước, nước chảy 3 km/h so với bờ. Tính tốc độ ca nô so với bờ khi xuôi dòng và ngược dòng.", [
+      r"Xuôi dòng (cùng chiều): $v_{13}=15+3=18$ km/h.",
+      r"Ngược dòng (ngược chiều): $v_{13}=15-3=12$ km/h.",
+      r"Vậy tốc độ so với bờ là 18 km/h khi xuôi dòng và 12 km/h khi ngược dòng."]),
+     (r"Thuyền chèo vuông góc với bờ với vận tốc 4 m/s so với nước; nước chảy 3 m/s. Tính vận tốc của thuyền so với bờ.", [
+      r"$\vec v_{12}\perp\vec v_{23}$ nên $v_{13}=\sqrt{4^2+3^2}=5\ \mathrm{m/s}$.",
+      r"Góc lệch so với phương vuông góc bờ: $\tan\alpha=\dfrac{3}{4}\Rightarrow\alpha\approx37^\circ$ về phía hạ lưu.",
+      r"Vậy thuyền đi với vận tốc 5 m/s so với bờ, lệch 37° về phía hạ lưu."])]),
+  ]),
+ U(r"Bài 7. Đồ thị độ dịch chuyển – thời gian", [
+   r"<b>Chuyển động thẳng đều</b>: vật đi trên đường thẳng, không đổi chiều, vận tốc không đổi. Phương trình: $d=v\,t$, hay toạ độ $x=x_0+v\,t$.",
+   r"Đồ thị độ dịch chuyển – thời gian ($d$–$t$) của chuyển động thẳng đều là <b>đường thẳng</b>. <b>Độ dốc</b> của đồ thị bằng vận tốc: $v=\dfrac{\Delta d}{\Delta t}$.",
+   r"Đoạn đồ thị <b>nằm ngang</b>: vật đứng yên; độ dốc <b>dương</b>: vật chuyển động theo chiều dương; độ dốc <b>âm</b>: vật chuyển động ngược chiều dương. Đồ thị càng dốc, vật chuyển động càng nhanh.",
+   r"Hai vật gặp nhau khi có cùng toạ độ: giải $x_1=x_2$ (giao điểm của hai đồ thị).",
+  ], S(400, 170, *(lambda g: [g.axes("t (s)", "d (m)", ticks=False), P([(g.X(0), g.Y(0)), (g.X(4), g.Y(20)), (g.X(6), g.Y(20)), (g.X(9), g.Y(5))], "s a", False),
+      g.dash(4, 20), T(g.X(4), g.oy + 15, "4", "t sm"), T(g.X(6), g.oy + 15, "6", "t sm"), T(g.X(9), g.oy + 15, "9", "t sm"), T(g.ox - 14, g.Y(20) + 4, "20", "t sm"),
+      L(g.X(6), g.Y(20), g.X(6), g.oy, "s d"),
+      T(g.X(1.6) - 6, g.Y(13), "v &gt; 0", "t sm", "end"), T(g.X(5), g.Y(20) - 8, "đứng yên", "t sm"), T(g.X(8) + 8, g.Y(11), "v &lt; 0", "t sm", "start")])(Ax(50, 140, 30, 5, 0, 10, 0, 24)),
+      cap="Độ dốc của đồ thị d–t cho biết vận tốc"),
+  [(r"Đọc đồ thị độ dịch chuyển – thời gian", r"Chọn hai điểm trên đoạn thẳng, tính $v=\dfrac{d_2-d_1}{t_2-t_1}$ cho từng giai đoạn.",
+    [(r"Dựa vào đồ thị trong hình, tính vận tốc của vật trong các giai đoạn 0 – 4 s, 4 – 6 s và 6 – 9 s.", [
+      r"0 – 4 s: $v_1=\dfrac{20-0}{4-0}=5\ \mathrm{m/s}$.",
+      r"4 – 6 s: $d$ không đổi nên $v_2=0$ (vật đứng yên).",
+      r"6 – 9 s: $v_3=\dfrac{5-20}{9-6}=-5\ \mathrm{m/s}$ (chuyển động ngược chiều dương).",
+      r"Vậy vận tốc lần lượt là 5 m/s; 0; −5 m/s."])]),
+   (r"Bài toán hai xe gặp nhau", r"Chọn gốc toạ độ, chiều dương, mốc thời gian; viết $x=x_0+vt$ cho từng xe (vận tốc ngược chiều dương mang dấu âm); giải $x_1=x_2$.",
+    [(r"Lúc 7 h, xe A đi từ Hà Nội với vận tốc 60 km/h về phía Hải Phòng; cùng lúc xe B đi từ Hải Phòng về Hà Nội với tốc độ 40 km/h. Hai nơi cách nhau 120 km (coi đường thẳng). Hỏi hai xe gặp nhau lúc nào, ở đâu?", [
+      r"Gốc toạ độ tại Hà Nội, chiều dương Hà Nội → Hải Phòng, gốc thời gian 7 h.",
+      r"$x_A=60t$; $x_B=120-40t$ (km, h).",
+      r"Gặp nhau: $60t=120-40t\Rightarrow t=1{,}2$ h $=1$ h 12 phút; $x=60\cdot1{,}2=72$ km.",
+      r"Vậy hai xe gặp nhau lúc 8 h 12 phút, cách Hà Nội 72 km."])]),
+  ]),
+ ]),
+# ======================= CHƯƠNG II – chuyển động biến đổi =======================
+CH(r"Chương II (tiếp). Động học – Chuyển động biến đổi", [
+  r"Gia tốc $\vec a=\dfrac{\Delta\vec v}{\Delta t}$ (m/s²). Thẳng nhanh dần đều: $\vec a$ cùng chiều $\vec v$; chậm dần đều: $\vec a$ ngược chiều $\vec v$.",
+  r"$v=v_0+at$; $d=v_0t+\dfrac12at^2$; $v^2-v_0^2=2ad$.",
+  r"Rơi tự do: $g\approx9{,}8\ \mathrm{m/s^2}$, $v=gt$, $h=\dfrac12gt^2$. Ném ngang: $L=v_0\sqrt{\dfrac{2h}{g}}$.",
+ ], [
+ U(r"Bài 8. Chuyển động biến đổi. Gia tốc", [
+   r"<b>Chuyển động biến đổi</b> là chuyển động có vận tốc thay đổi (về độ lớn hoặc hướng). <b>Gia tốc</b> là đại lượng vectơ đặc trưng cho độ biến thiên nhanh hay chậm của vận tốc: $\vec a=\dfrac{\Delta\vec v}{\Delta t}=\dfrac{\vec v-\vec v_0}{t-t_0}$.",
+   r"Đơn vị gia tốc: $\mathrm{m/s^2}$. Ví dụ $a=2\ \mathrm{m/s^2}$ nghĩa là cứ mỗi giây vận tốc tăng thêm 2 m/s.",
+   r"Chuyển động thẳng: <b>nhanh dần</b> khi $\vec a$ cùng chiều $\vec v$ ($a\cdot v>0$); <b>chậm dần</b> khi $\vec a$ ngược chiều $\vec v$ ($a\cdot v<0$). Lưu ý: $a<0$ chưa chắc là chậm dần, phải so với dấu của $v$.",
+   r"<b>Chuyển động thẳng biến đổi đều</b>: gia tốc không đổi theo thời gian (độ lớn và hướng).",
+  ], S(400, 130, T(20, 30, "nhanh dần:", "t sm", "start"), R(110, 18, 36, 20, "s f1", 4), Ar(150, 28, 240, 28, "s"), T(260, 33, "$\\vec v$", "t sm", "start"),
+      Ar(150, 48, 210, 48, "s a"), T(230, 53, "$\\vec a$", "t sm a", "start"),
+      T(20, 90, "chậm dần:", "t sm", "start"), R(110, 78, 36, 20, "s f1", 4), Ar(150, 88, 240, 88, "s"), T(260, 93, "$\\vec v$", "t sm", "start"),
+      Ar(210, 108, 150, 108, "s a"), T(230, 113, "$\\vec a$", "t sm a", "start"), T(330, 40, "cùng chiều", "t sm a"), T(330, 100, "ngược chiều", "t sm a"),
+      cap="Chiều của gia tốc so với chiều vận tốc"),
+  [(r"Tính gia tốc", r"Đổi vận tốc ra m/s; $a=\dfrac{v-v_0}{t}$; xét dấu $a$ so với $v$ để biết nhanh dần hay chậm dần.",
+    [(r"Một ô tô tăng tốc từ trạng thái đứng yên đến 72 km/h trong 10 s. Tính gia tốc.", [
+      r"Đổi $v=72\ \mathrm{km/h}=20\ \mathrm{m/s}$; $v_0=0$.",
+      r"$a=\dfrac{20-0}{10}=2\ \mathrm{m/s^2}$.",
+      r"Vậy gia tốc của ô tô là $2\ \mathrm{m/s^2}$ (cùng chiều chuyển động – nhanh dần)."]),
+     (r"Xe máy đang chạy 54 km/h thì hãm phanh, dừng lại sau 5 s. Tính gia tốc.", [
+      r"Đổi $v_0=54\ \mathrm{km/h}=15\ \mathrm{m/s}$; $v=0$.",
+      r"$a=\dfrac{0-15}{5}=-3\ \mathrm{m/s^2}$.",
+      r"Vậy gia tốc là $-3\ \mathrm{m/s^2}$, ngược chiều vận tốc (chuyển động chậm dần)."])]),
+  ]),
+ U(r"Bài 9. Chuyển động thẳng biến đổi đều", [
+   r"Vận tốc: $v=v_0+at$. Đồ thị vận tốc – thời gian ($v$–$t$) là đường thẳng; <b>độ dốc</b> của đồ thị bằng gia tốc $a$.",
+   r"<b>Độ dịch chuyển</b> bằng <b>diện tích</b> giới hạn bởi đồ thị $v$–$t$ và trục thời gian: $d=v_0t+\dfrac12at^2$.",
+   r"Công thức liên hệ (không chứa thời gian): $v^2-v_0^2=2ad$. Vận tốc trung bình: $v_{tb}=\dfrac{v_0+v}{2}$.",
+   r"Khi chuyển động chậm dần đều đến lúc dừng ($v=0$): thời gian $t=-\dfrac{v_0}{a}$, quãng đường hãm $d=-\dfrac{v_0^2}{2a}$.",
+  ], S(400, 170, *(lambda g: [P([(g.X(0), g.oy), (g.X(0), g.Y(10)), (g.X(5), g.Y(20)), (g.X(5), g.oy)], "s f2"), g.axes("t (s)", "v (m/s)", ticks=False),
+      L(g.X(0), g.Y(10), g.X(7), g.Y(24), "s a"), L(g.X(5), g.Y(20), g.ox, g.Y(20), "s d"),
+      T(g.ox - 8, g.Y(10) + 4, "10", "t sm", "end"), T(g.ox - 8, g.Y(20) + 4, "20", "t sm", "end"), T(g.X(5), g.oy + 15, "5", "t sm"),
+      T(g.X(2.5), g.Y(5), "d = diện tích", "t sm"), T(g.X(6) + 30, g.Y(20), "độ dốc = a", "t sm a")])(Ax(60, 145, 36, 5, 0, 8, 0, 25)),
+      cap="Đồ thị v–t: độ dốc là gia tốc, diện tích là độ dịch chuyển"),
+  [(r"Áp dụng công thức chuyển động thẳng biến đổi đều", r"Chọn chiều dương là chiều chuyển động; liệt kê $v_0, v, a, t, d$ đã biết; chọn công thức phù hợp.",
+    [(r"Một xe đang chạy 10 m/s thì tăng tốc với gia tốc $2\ \mathrm{m/s^2}$. Tính vận tốc và độ dịch chuyển sau 5 s.", [
+      r"$v=v_0+at=10+2\cdot5=20\ \mathrm{m/s}$.",
+      r"$d=v_0t+\dfrac12at^2=10\cdot5+\dfrac12\cdot2\cdot5^2=75\ \mathrm{m}$.",
+      r"Vậy sau 5 s xe có vận tốc 20 m/s và đi được 75 m."]),
+     (r"Ô tô chạy 72 km/h thì phanh, chuyển động chậm dần đều với gia tốc có độ lớn $4\ \mathrm{m/s^2}$. Tính thời gian và quãng đường từ lúc phanh đến khi dừng.", [
+      r"$v_0=20\ \mathrm{m/s}$, $a=-4\ \mathrm{m/s^2}$, $v=0$.",
+      r"$t=\dfrac{0-20}{-4}=5\ \mathrm{s}$.",
+      r"$d=\dfrac{v^2-v_0^2}{2a}=\dfrac{0-400}{-8}=50\ \mathrm{m}$.",
+      r"Vậy xe dừng sau 5 s và đi thêm được 50 m."])]),
+   (r"Đọc đồ thị vận tốc – thời gian", r"Gia tốc = độ dốc; độ dịch chuyển = diện tích hình thang (tam giác) dưới đồ thị.",
+    [(r"Đồ thị trong hình: vận tốc tăng đều từ 10 m/s lên 20 m/s trong 5 s. Tính gia tốc và độ dịch chuyển.", [
+      r"$a=\dfrac{20-10}{5}=2\ \mathrm{m/s^2}$.",
+      r"Diện tích hình thang: $d=\dfrac{(10+20)\cdot5}{2}=75\ \mathrm{m}$.",
+      r"Vậy $a=2\ \mathrm{m/s^2}$ và $d=75$ m (khớp với công thức)."])]),
+  ]),
+ U(r"Bài 10–11. Sự rơi tự do. Thực hành đo gia tốc rơi tự do", [
+   r"<b>Sự rơi tự do</b> là sự rơi chỉ dưới tác dụng của trọng lực. Trong không khí, vật nặng, nhỏ, gọn rơi gần như tự do; trong chân không mọi vật rơi nhanh như nhau.",
+   r"Đặc điểm: phương <b>thẳng đứng</b>, chiều <b>từ trên xuống</b>; là chuyển động <b>thẳng nhanh dần đều</b> với gia tốc rơi tự do $g$. Ở gần mặt đất thường lấy $g\approx9{,}8\ \mathrm{m/s^2}$ (hoặc $10\ \mathrm{m/s^2}$); $g$ phụ thuộc vĩ độ và độ cao.",
+   r"Công thức (thả không vận tốc đầu): $v=gt$; $h=\dfrac12gt^2$; $v^2=2gh$. Thời gian rơi $t=\sqrt{\dfrac{2h}{g}}$.",
+   r"<b>Đo $g$</b> (Bài 11): cho vật rơi qua cổng quang điện, đo quãng đường $h$ (thước) và thời gian $t$ (đồng hồ hiện số), tính $g=\dfrac{2h}{t^2}$; đo nhiều lần, lấy trung bình và tính sai số.",
+  ], S(400, 170, L(60, 15, 60, 160, "s thin"), *[C(60, 18 + 5.5 * k * k, 6, "s f1") for k in range(6)],
+      *[T(76 if k % 2 else 44, 22 + 5.5 * k * k, "t = %d s" % k, "t sm", "start" if k % 2 else "end") for k in range(6)],
+      Ar(170, 40, 170, 120, "s a"), T(180, 85, "$\\vec g$", "t a", "start"),
+      T(300, 50, "quãng đường trong", "t sm"), T(300, 66, "các giây liên tiếp", "t sm"), T(300, 86, "tỉ lệ 1 : 3 : 5 : 7…", "t sm a"),
+      cap="Ảnh hoạt nghiệm vật rơi tự do: khoảng cách tăng dần"),
+  [(r"Tính thời gian rơi, vận tốc chạm đất", r"$t=\sqrt{\dfrac{2h}{g}}$; $v=gt=\sqrt{2gh}$. Quãng đường trong giây thứ $n$: $\Delta h=h_n-h_{n-1}$.",
+    [(r"Thả một hòn đá từ độ cao 45 m, lấy $g=10\ \mathrm{m/s^2}$. Tính thời gian rơi, vận tốc chạm đất và quãng đường đi được trong giây cuối.", [
+      r"$t=\sqrt{\dfrac{2\cdot45}{10}}=3\ \mathrm{s}$.",
+      r"$v=gt=10\cdot3=30\ \mathrm{m/s}$.",
+      r"Trong 2 s đầu: $h_2=\dfrac12\cdot10\cdot2^2=20$ m $\Rightarrow$ giây cuối: $45-20=25$ m.",
+      r"Vậy đá rơi 3 s, chạm đất với vận tốc 30 m/s, giây cuối đi được 25 m."])]),
+   (r"Xử lí số liệu đo gia tốc rơi tự do", r"$g=\dfrac{2h}{t^2}$; sai số $\delta g=\delta h+2\,\delta t$.",
+    [(r"Thả viên bi qua hai cổng quang điện cách nhau $h=0{,}800$ m (bi bắt đầu rơi tại cổng thứ nhất), thời gian đo được $t=0{,}404$ s. Tính $g$.", [
+      r"$t^2=0{,}404^2\approx0{,}1632\ \mathrm{s^2}$.",
+      r"$g=\dfrac{2h}{t^2}=\dfrac{2\cdot0{,}800}{0{,}1632}\approx9{,}80\ \mathrm{m/s^2}$.",
+      r"Vậy gia tốc rơi tự do đo được khoảng $9{,}80\ \mathrm{m/s^2}$."])]),
+  ]),
+ U(r"Bài 12. Chuyển động ném", [
+   r"<b>Ném ngang</b> từ độ cao $h$ với vận tốc $v_0$: phân tích thành hai chuyển động thành phần – theo phương ngang ($Ox$) là chuyển động <b>thẳng đều</b> $x=v_0t$; theo phương thẳng đứng ($Oy$) là <b>rơi tự do</b> $y=\dfrac12gt^2$. Quỹ đạo là một nhánh parabol $y=\dfrac{g}{2v_0^2}x^2$.",
+   r"Thời gian rơi $t=\sqrt{\dfrac{2h}{g}}$ (chỉ phụ thuộc $h$, không phụ thuộc $v_0$); tầm xa $L=v_0\sqrt{\dfrac{2h}{g}}$; vận tốc chạm đất $v=\sqrt{v_0^2+2gh}$.",
+   r"<b>Ném xiên</b> góc $\alpha$ từ mặt đất: $v_x=v_0\cos\alpha$ (không đổi), $v_y=v_0\sin\alpha-gt$. Độ cao cực đại $H=\dfrac{v_0^2\sin^2\alpha}{2g}$; tầm xa $L=\dfrac{v_0^2\sin2\alpha}{g}$, lớn nhất khi $\alpha=45^\circ$; thời gian bay $t=\dfrac{2v_0\sin\alpha}{g}$.",
+   r"Ứng dụng: ném bóng, sút bóng, phun nước tưới cây, thả hàng cứu trợ từ máy bay (phải thả trước khi tới mục tiêu một khoảng bằng tầm xa).",
+  ], S(400, 170, *(lambda g: [Ar(g.X(0), g.oy, g.X(10.5), g.oy, "s"), L(g.ox, g.Y(0), g.ox, g.Y(5), "s"),
+      g.plot(lambda x: 5 - 5 * (x / 9) ** 2, 0, 9, "s a"), Ar(g.ox, g.Y(5), g.X(2.3), g.Y(5), "s"), T(g.X(1.1), g.Y(5) - 7, "$\\vec v_0$", "t sm"),
+      D(g.X(5), g.Y(5 - 5 * (5 / 9) ** 2)), Ar(g.X(5), g.Y(5 - 5 * (25 / 81)), g.X(6.8), g.Y(5 - 5 * (25 / 81)), "s"), Ar(g.X(5), g.Y(5 - 5 * (25 / 81)), g.X(5), g.Y(5 - 5 * (25 / 81)) + 34, "s"),
+      Ar(g.X(5), g.Y(5 - 5 * (25 / 81)), g.X(6.8), g.Y(5 - 5 * (25 / 81)) + 34, "s a"), T(g.X(6.8) + 4, g.Y(5 - 5 * (25 / 81)) + 4, "$\\vec v_x$", "t sm", "start"),
+      T(g.X(5) - 6, g.Y(5 - 5 * (25 / 81)) + 34, "$\\vec v_y$", "t sm", "end"), T(g.X(7) + 8, g.Y(5 - 5 * (25 / 81)) + 40, "$\\vec v$", "t sm a", "start"),
+      T(g.ox - 8, g.Y(2.5), "h", "t it", "end"), T(g.X(4.5), g.oy + 16, "tầm xa L", "t sm"), L(g.X(9), g.oy - 4, g.X(9), g.oy + 4, "s")])(Ax(40, 145, 32, 24, 0, 10, 0, 5)),
+      cap="Ném ngang: đều theo phương ngang, rơi tự do theo phương thẳng đứng"),
+  [(r"Bài toán ném ngang", r"Tính $t=\sqrt{\dfrac{2h}{g}}$ → $L=v_0t$ → $v_y=gt$, $v=\sqrt{v_0^2+v_y^2}$.",
+    [(r"Từ độ cao 20 m, một vật được ném ngang với vận tốc 15 m/s. Lấy $g=10\ \mathrm{m/s^2}$. Tính thời gian rơi, tầm xa và vận tốc khi chạm đất.", [
+      r"$t=\sqrt{\dfrac{2\cdot20}{10}}=2\ \mathrm{s}$.",
+      r"$L=v_0t=15\cdot2=30\ \mathrm{m}$.",
+      r"$v_y=gt=20\ \mathrm{m/s}$; $v=\sqrt{15^2+20^2}=25\ \mathrm{m/s}$.",
+      r"Vậy vật rơi trong 2 s, tầm xa 30 m, chạm đất với vận tốc 25 m/s."])]),
+   (r"Bài toán ném xiên", r"Dùng $H=\dfrac{v_0^2\sin^2\alpha}{2g}$, $L=\dfrac{v_0^2\sin2\alpha}{g}$, $t=\dfrac{2v_0\sin\alpha}{g}$ (ném từ mặt đất, bỏ qua sức cản).",
+    [(r"Một quả bóng được đá từ mặt đất với vận tốc 20 m/s hợp với phương ngang góc 30°. Lấy $g=10\ \mathrm{m/s^2}$. Tính độ cao cực đại, thời gian bay và tầm xa.", [
+      r"$H=\dfrac{20^2\cdot\sin^2 30^\circ}{2\cdot10}=\dfrac{400\cdot0{,}25}{20}=5\ \mathrm{m}$.",
+      r"$t=\dfrac{2\cdot20\cdot0{,}5}{10}=2\ \mathrm{s}$.",
+      r"$L=\dfrac{400\cdot\sin60^\circ}{10}\approx34{,}6\ \mathrm{m}$.",
+      r"Vậy bóng lên cao tối đa 5 m, bay 2 s và rơi cách chỗ đá khoảng 34,6 m."])]),
+  ]),
+ ]),
+# ======================= CHƯƠNG III – Newton, một số lực =======================
+CH(r"Chương III. Động lực học – Ba định luật Newton. Một số lực trong thực tiễn", [
+  r"Tổng hợp lực theo quy tắc hình bình hành: $F^2=F_1^2+F_2^2+2F_1F_2\cos\alpha$; vật cân bằng khi hợp lực bằng 0.",
+  r"Định luật 1 (quán tính); định luật 2: $\vec a=\dfrac{\vec F}{m}$; định luật 3: $\vec F_{AB}=-\vec F_{BA}$.",
+  r"Trọng lực $P=mg$; ma sát trượt $F_{mst}=\mu N$; lực đẩy Archimedes $F_A=\rho gV$; lực căng dây hướng dọc theo dây.",
+ ], [
+ U(r"Bài 13. Tổng hợp và phân tích lực. Cân bằng lực", [
+   r"<b>Lực</b> là đại lượng vectơ đặc trưng cho tác dụng của vật này lên vật khác, làm vật biến đổi chuyển động hoặc biến dạng. Đơn vị: newton (N). Lực có điểm đặt, phương, chiều, độ lớn.",
+   r"<b>Tổng hợp lực</b>: thay các lực đồng thời tác dụng bằng một lực có tác dụng giống hệt (hợp lực). Hai lực đồng quy: dùng <b>quy tắc hình bình hành</b>, $\vec F=\vec F_1+\vec F_2$, $F=\sqrt{F_1^2+F_2^2+2F_1F_2\cos\alpha}$ với $\alpha$ là góc giữa hai lực. Luôn có $|F_1-F_2|\le F\le F_1+F_2$.",
+   r"<b>Phân tích lực</b>: thay một lực bằng hai lực thành phần (thường theo hai phương vuông góc): $F_x=F\cos\alpha$, $F_y=F\sin\alpha$. Ví dụ trọng lực trên mặt phẳng nghiêng góc $\alpha$: $P_x=P\sin\alpha$ (dọc mặt nghiêng), $P_y=P\cos\alpha$ (vuông góc mặt nghiêng).",
+   r"<b>Cân bằng lực</b>: các lực tác dụng lên vật có hợp lực bằng 0 ($\vec F_1+\vec F_2+\dots=\vec 0$); khi đó vật đứng yên hoặc chuyển động thẳng đều. Hai lực cân bằng: cùng giá, cùng độ lớn, ngược chiều, cùng đặt vào một vật.",
+  ], S(400, 160, P([(60, 135), (230, 135), (300, 45), (130, 45)], "s d"), Ar(60, 135, 226, 135, "s"), Ar(60, 135, 128, 48, "s"), Ar(60, 135, 297, 48, "s a"),
+      T(150, 152, "$\\vec F_1$", "t"), T(80, 85, "$\\vec F_2$", "t", "end"), T(222, 80, "$\\vec F$", "t a"), arc(60, 135, 26, 0, 52, "s thin"), T(96, 126, "α", "t sm it"),
+      D(60, 135), T(48, 148, "O", "t sm"), T(345, 100, "$\\vec F=\\vec F_1+\\vec F_2$", "t sm a"), cap="Quy tắc hình bình hành"),
+  [(r"Tìm hợp lực của hai lực đồng quy", r"Cùng chiều: $F=F_1+F_2$; ngược chiều: $F=|F_1-F_2|$; vuông góc: $F=\sqrt{F_1^2+F_2^2}$; tổng quát: $F=\sqrt{F_1^2+F_2^2+2F_1F_2\cos\alpha}$.",
+    [(r"Hai lực $F_1=6$ N và $F_2=8$ N cùng tác dụng vào một vật. Tính hợp lực khi hai lực vuông góc và khi chúng hợp với nhau góc 60°.", [
+      r"Vuông góc: $F=\sqrt{6^2+8^2}=10\ \mathrm{N}$.",
+      r"Góc 60°: $F=\sqrt{36+64+2\cdot6\cdot8\cdot0{,}5}=\sqrt{148}\approx12{,}2\ \mathrm{N}$.",
+      r"Vậy hợp lực là 10 N (vuông góc) và khoảng 12,2 N (góc 60°)."])]),
+   (r"Phân tích lực", r"Chọn hai phương vuông góc; chiếu lực: thành phần kề góc nhân $\cos$, thành phần đối góc nhân $\sin$.",
+    [(r"Vật khối lượng 2 kg nằm trên mặt phẳng nghiêng góc 30°. Lấy $g=9{,}8\ \mathrm{m/s^2}$. Phân tích trọng lực theo phương song song và vuông góc với mặt nghiêng.", [
+      r"$P=mg=2\cdot9{,}8=19{,}6\ \mathrm{N}$.",
+      r"Thành phần song song mặt nghiêng: $P_x=P\sin30^\circ=9{,}8\ \mathrm{N}$.",
+      r"Thành phần vuông góc mặt nghiêng: $P_y=P\cos30^\circ\approx17{,}0\ \mathrm{N}$.",
+      r"Vậy $P_x=9{,}8$ N kéo vật xuôi dốc, $P_y\approx17{,}0$ N ép vật vào mặt nghiêng."])]),
+  ]),
+ U(r"Bài 14. Định luật 1 Newton", [
+   r"<b>Định luật 1 Newton</b>: Nếu một vật không chịu tác dụng của lực nào hoặc chịu tác dụng của các lực có hợp lực bằng 0 thì vật đang đứng yên sẽ tiếp tục đứng yên, đang chuyển động sẽ tiếp tục chuyển động <b>thẳng đều</b>.",
+   r"<b>Quán tính</b> là tính chất của mọi vật có xu hướng bảo toàn vận tốc (cả hướng và độ lớn). Định luật 1 còn gọi là <b>định luật quán tính</b>; chuyển động thẳng đều được gọi là chuyển động theo quán tính.",
+   r"Ý nghĩa: lực <b>không phải</b> là nguyên nhân duy trì chuyển động mà là nguyên nhân <b>làm thay đổi vận tốc</b> (gây ra gia tốc). Quan niệm của Aristotle “phải có lực mới có chuyển động” là sai.",
+   r"Ví dụ quán tính: xe phanh gấp, hành khách chúi về phía trước; xe rẽ trái, hành khách nghiêng sang phải; giũ quần áo cho bụi rơi; tra cán búa bằng cách gõ cán xuống đất. Vì vậy cần thắt dây an toàn.",
+  ], S(400, 130, ground(15, 185, 95), R(65, 65, 60, 30, "s f1", 3), Ar(95, 65, 95, 25, "s"), Ar(95, 95, 95, 125, "s"), T(105, 35, "$\\vec N$", "t sm", "start"), T(105, 122, "$\\vec P$", "t sm", "start"),
+      T(100, 15, "đứng yên", "t sm a"),
+      ground(215, 395, 95), R(275, 65, 60, 30, "s f1", 3), Ar(335, 80, 385, 80, "s"), Ar(275, 80, 225, 80, "s"), T(370, 72, "$\\vec F$", "t sm"), T(238, 72, "$\\vec F_{ms}$", "t sm"),
+      Ar(280, 40, 340, 40, "s a"), T(355, 44, "$\\vec v$", "t sm a", "start"), T(305, 15, "thẳng đều", "t sm a"), cap="Hợp lực bằng 0: vật đứng yên hoặc chuyển động thẳng đều"),
+  [(r"Giải thích hiện tượng quán tính", r"Xác định phần nào của vật (hay vật nào) bị thay đổi vận tốc đột ngột; phần còn lại có xu hướng giữ nguyên vận tốc cũ.",
+    [(r"Tại sao khi xe buýt đột ngột khởi hành, hành khách đứng trên xe bị ngả về phía sau?", [
+      r"Khi xe khởi hành, chân hành khách tiếp xúc sàn được kéo theo xe, tăng tốc cùng xe.",
+      r"Phần thân trên do quán tính vẫn có xu hướng giữ trạng thái đứng yên.",
+      r"Vậy chân đi tới còn thân trên “ở lại”, nên hành khách ngả về phía sau."])]),
+   (r"Vận dụng điều kiện hợp lực bằng 0", r"Vật đứng yên hoặc chuyển động thẳng đều ⇒ các lực cân bằng: tổng các lực theo mỗi phương bằng 0.",
+    [(r"Một thùng hàng được kéo trượt thẳng đều trên sàn ngang bằng lực 120 N theo phương ngang. Tính lực ma sát tác dụng lên thùng.", [
+      r"Thùng chuyển động thẳng đều nên hợp lực bằng 0.",
+      r"Theo phương ngang chỉ có lực kéo và lực ma sát: $F_{ms}=F=120\ \mathrm{N}$, ngược chiều lực kéo.",
+      r"Vậy lực ma sát có độ lớn 120 N."])]),
+  ]),
+ U(r"Bài 15. Định luật 2 Newton", [
+   r"<b>Định luật 2 Newton</b>: Gia tốc của một vật cùng hướng với lực tác dụng lên vật; độ lớn tỉ lệ thuận với độ lớn của lực và tỉ lệ nghịch với khối lượng: $\vec a=\dfrac{\vec F}{m}$ hay $\vec F=m\vec a$. Khi có nhiều lực, $\vec F$ là hợp lực.",
+   r"Đơn vị lực: $1\ \mathrm{N}=1\ \mathrm{kg\cdot m/s^2}$ – lực truyền cho vật 1 kg gia tốc $1\ \mathrm{m/s^2}$.",
+   r"<b>Khối lượng</b> là đại lượng đặc trưng cho <b>mức quán tính</b> của vật: cùng một lực, vật có khối lượng lớn thu gia tốc nhỏ (khó thay đổi vận tốc). Khối lượng là đại lượng vô hướng, dương, có tính cộng.",
+   r"Cách giải bài toán: phân tích lực → tìm hợp lực → $a=\dfrac{F}{m}$ → dùng công thức động học ($v=v_0+at$, $d=v_0t+\frac12at^2$, $v^2-v_0^2=2ad$) hoặc ngược lại.",
+  ], S(400, 130, ground(20, 380, 95), R(150, 55, 70, 40, "s f1", 4), T(185, 80, "m", "t it"), Ar(220, 75, 310, 75, "s"), T(320, 80, "$\\vec F$", "t", "start"),
+      Ar(170, 40, 230, 40, "s a"), T(245, 44, "$\\vec a$", "t a", "start"), T(80, 40, "$\\vec a=\\dfrac{\\vec F}{m}$", "t a"), T(200, 120, "F càng lớn, m càng nhỏ → a càng lớn", "t sm"),
+      cap="Gia tốc cùng hướng với hợp lực"),
+  [(r"Áp dụng định luật 2 Newton", r"$F=ma$; kết hợp công thức chuyển động thẳng biến đổi đều. Đổi đơn vị về kg, m, s.",
+    [(r"Một lực 10 N tác dụng vào vật khối lượng 2 kg đang đứng yên trên mặt phẳng nhẵn. Tính gia tốc và quãng đường vật đi được sau 3 s.", [
+      r"$a=\dfrac{F}{m}=\dfrac{10}{2}=5\ \mathrm{m/s^2}$.",
+      r"$s=\dfrac12at^2=\dfrac12\cdot5\cdot3^2=22{,}5\ \mathrm{m}$.",
+      r"Vậy $a=5\ \mathrm{m/s^2}$ và vật đi được 22,5 m."]),
+     (r"Một ô tô khối lượng 1 tấn tăng tốc đều từ đứng yên lên 36 km/h trong 5 s. Tính hợp lực tác dụng lên xe.", [
+      r"$v=36\ \mathrm{km/h}=10\ \mathrm{m/s}$; $a=\dfrac{10-0}{5}=2\ \mathrm{m/s^2}$.",
+      r"$F=ma=1000\cdot2=2000\ \mathrm{N}$.",
+      r"Vậy hợp lực tác dụng lên xe là 2000 N, cùng chiều chuyển động."])]),
+  ]),
+ U(r"Bài 16. Định luật 3 Newton", [
+   r"<b>Định luật 3 Newton</b>: Khi vật A tác dụng lên vật B một lực thì vật B cũng tác dụng lại vật A một lực. Hai lực này cùng giá, cùng độ lớn nhưng ngược chiều: $\vec F_{AB}=-\vec F_{BA}$.",
+   r"Một trong hai lực gọi là <b>lực</b>, lực kia là <b>phản lực</b>. Đặc điểm: luôn xuất hiện (và mất đi) đồng thời; cùng bản chất (cùng loại lực); <b>đặt vào hai vật khác nhau</b> nên <b>không cân bằng nhau</b>.",
+   r"Hai lực bằng nhau nhưng tác dụng (gia tốc) lên hai vật có thể khác nhau vì khối lượng khác nhau: $m_Aa_A=m_Ba_B$.",
+   r"Ví dụ: khi đi bộ, chân đẩy mặt đất về phía sau, mặt đất đẩy người về phía trước; tên lửa đẩy khí ra sau, khí đẩy tên lửa tiến lên; búa đóng đinh – đinh cũng tác dụng lên búa.",
+  ], S(400, 120, C(150, 60, 34, "s f1"), C(240, 60, 34, "s f2"), T(150, 64, "A", "t b"), T(240, 64, "B", "t b"),
+      Ar(196, 60, 300, 60, "s a"), Ar(194, 60, 90, 60, "s a"), T(280, 22, "$\\vec F_{AB}$", "t sm a"), T(110, 22, "$\\vec F_{BA}$", "t sm a"),
+      T(200, 112, "cùng độ lớn, ngược chiều, đặt vào hai vật", "t sm"), cap="Lực và phản lực"),
+  [(r"Xác định cặp lực – phản lực", r"Lực A tác dụng lên B thì phản lực là lực B tác dụng lên A (cùng loại). Không nhầm với cặp lực cân bằng trên cùng một vật.",
+    [(r"Quyển sách nằm yên trên bàn. Trọng lực $\vec P$ và phản lực $\vec N$ của bàn lên sách có phải cặp lực – phản lực không? Phản lực của $\vec P$ là lực nào?", [
+      r"$\vec P$ và $\vec N$ cùng đặt vào quyển sách, khác bản chất (hấp dẫn và đàn hồi) → chúng là cặp lực cân bằng, không phải lực – phản lực.",
+      r"$\vec P$ là lực Trái Đất hút sách → phản lực là lực sách hút Trái Đất (đặt vào Trái Đất).",
+      r"Vậy phản lực của trọng lực là lực hút của sách lên Trái Đất; phản lực của $\vec N$ là lực sách nén lên mặt bàn."])]),
+   (r"Tính gia tốc hai vật tương tác", r"$F_{AB}=F_{BA}\Rightarrow m_Aa_A=m_Ba_B$ (hoặc $m_A\Delta v_A=m_B\Delta v_B$ khi cùng thời gian tương tác).",
+    [(r"Hai xe lăn khối lượng 1 kg và 2 kg đặt cạnh nhau, đẩy nhau ra. Xe 1 kg thu gia tốc $4\ \mathrm{m/s^2}$. Tính gia tốc của xe 2 kg.", [
+      r"Theo định luật 3: lực hai xe tác dụng lên nhau có độ lớn bằng nhau.",
+      r"$m_1a_1=m_2a_2\Rightarrow a_2=\dfrac{1\cdot4}{2}=2\ \mathrm{m/s^2}$.",
+      r"Vậy xe 2 kg thu gia tốc $2\ \mathrm{m/s^2}$, ngược chiều xe kia."])]),
+  ]),
+ U(r"Bài 17. Trọng lực và lực căng", [
+   r"<b>Trọng lực</b> là lực hút của Trái Đất tác dụng lên vật, gây ra gia tốc rơi tự do: $\vec P=m\vec g$, phương thẳng đứng, chiều từ trên xuống, điểm đặt tại <b>trọng tâm</b> của vật. Độ lớn của trọng lực là <b>trọng lượng</b> $P=mg$.",
+   r"Trọng tâm của vật đồng chất, có dạng hình học đối xứng nằm ở tâm đối xứng (thanh đồng chất: trung điểm; tấm tròn: tâm). Khối lượng không đổi, còn trọng lượng thay đổi theo nơi (trên Mặt Trăng trọng lượng ≈ 1/6 trên Trái Đất).",
+   r"<b>Lực căng</b> xuất hiện khi dây (hoặc thanh) bị kéo căng: điểm đặt là điểm mà đầu dây tiếp xúc với vật, phương trùng với dây, chiều hướng từ hai đầu dây <b>vào phần giữa</b> của dây. Với dây nhẹ, không dãn, lực căng tại mọi điểm như nhau.",
+   r"Vật treo đứng yên: $T=P=mg$. Vật treo chuyển động với gia tốc $a$ hướng lên: $T=m(g+a)$; hướng xuống: $T=m(g-a)$.",
+  ], S(400, 160, L(60, 15, 180, 15, "s"), *[L(70 + 14 * i, 15, 63 + 14 * i, 8, "s thin") for i in range(9)], L(120, 15, 120, 85, "s"),
+      R(100, 85, 40, 34, "s f1", 3), D(120, 102), Ar(120, 85, 120, 45, "s a"), T(130, 55, "$\\vec T$", "t a", "start"), Ar(120, 102, 120, 150, "s"), T(130, 148, "$\\vec P$", "t", "start"),
+      T(290, 50, "Vật treo cân bằng:", "t sm"), T(290, 72, "$\\vec T+\\vec P=\\vec 0$", "t sm a"), T(290, 98, "$T=P=mg$", "t sm a"), cap="Lực căng dây và trọng lực tác dụng lên vật treo"),
+  [(r"Tính trọng lượng, lực căng dây", r"$P=mg$; vật cân bằng: $T=P$; vật có gia tốc theo phương thẳng đứng: viết định luật 2 Newton $T-P=ma$ (chiều dương hướng lên).",
+    [(r"Một vật 5 kg treo vào dây và được kéo lên với gia tốc $2\ \mathrm{m/s^2}$. Lấy $g=9{,}8\ \mathrm{m/s^2}$. Tính lực căng dây. So sánh với khi vật đứng yên.", [
+      r"Chọn chiều dương hướng lên: $T-mg=ma$.",
+      r"$T=m(g+a)=5\cdot(9{,}8+2)=59\ \mathrm{N}$.",
+      r"Khi đứng yên: $T=mg=49\ \mathrm{N}$.",
+      r"Vậy lực căng khi kéo lên nhanh dần là 59 N, lớn hơn 49 N lúc đứng yên."]),
+     (r"Một nhà du hành có khối lượng 70 kg. Tính trọng lượng của người đó trên Trái Đất ($g=9{,}8\ \mathrm{m/s^2}$) và trên Mặt Trăng ($g=1{,}6\ \mathrm{m/s^2}$).", [
+      r"Trên Trái Đất: $P=70\cdot9{,}8=686\ \mathrm{N}$.",
+      r"Trên Mặt Trăng: $P=70\cdot1{,}6=112\ \mathrm{N}$.",
+      r"Vậy khối lượng vẫn là 70 kg, còn trọng lượng giảm từ 686 N xuống 112 N."])]),
+  ]),
+ U(r"Bài 18. Lực ma sát", [
+   r"<b>Lực ma sát nghỉ</b> xuất hiện khi vật có xu hướng chuyển động nhưng chưa trượt; cân bằng với thành phần ngoại lực song song mặt tiếp xúc; có giá trị cực đại (lớn hơn một chút so với ma sát trượt). Nhờ ma sát nghỉ mà ta đi lại được, băng chuyền chở được hàng.",
+   r"<b>Lực ma sát trượt</b> xuất hiện khi vật trượt trên bề mặt, ngược chiều chuyển động tương đối: $F_{mst}=\mu N$ ($\mu$: hệ số ma sát trượt, không có đơn vị; $N$: áp lực). Trên mặt ngang chỉ có trọng lực và phản lực theo phương đứng: $N=mg$.",
+   r"Ma sát trượt <b>không phụ thuộc</b> diện tích tiếp xúc và tốc độ của vật; <b>phụ thuộc</b> vật liệu và tình trạng hai bề mặt. <b>Ma sát lăn</b> nhỏ hơn ma sát trượt rất nhiều (vì vậy dùng ổ bi, bánh xe).",
+   r"<b>Lợi và hại</b>: có lợi khi cần giữ vật, phanh xe, đi lại (tăng ma sát: lốp có rãnh, rắc cát); có hại khi làm mòn máy, tốn năng lượng (giảm ma sát: bôi trơn, ổ bi, làm nhẵn bề mặt).",
+  ], S(400, 150, ground(20, 380, 100), R(160, 60, 80, 40, "s f1", 4), D(200, 80), Ar(200, 60, 200, 20, "s"), Ar(200, 100, 200, 140, "s"),
+      T(210, 28, "$\\vec N$", "t sm", "start"), T(210, 138, "$\\vec P$", "t sm", "start"), Ar(240, 80, 320, 80, "s a"), T(330, 84, "$\\vec F$", "t sm a", "start"),
+      Ar(160, 95, 95, 95, "s"), T(90, 86, "$\\vec F_{mst}$", "t sm", "end"), Ar(270, 40, 330, 40, "s g"), T(300, 32, "chiều chuyển động", "t sm g"),
+      cap="Lực ma sát trượt ngược chiều chuyển động"),
+  [(r"Tính lực ma sát và gia tốc", r"Mặt ngang: $N=mg$, $F_{mst}=\mu mg$; định luật 2 Newton: $a=\dfrac{F-F_{mst}}{m}$.",
+    [(r"Kéo thùng hàng 20 kg trên sàn ngang bằng lực 100 N theo phương ngang. Hệ số ma sát trượt 0,3; $g=9{,}8\ \mathrm{m/s^2}$. Tính lực ma sát và gia tốc của thùng.", [
+      r"$N=mg=20\cdot9{,}8=196\ \mathrm{N}$; $F_{mst}=\mu N=0{,}3\cdot196=58{,}8\ \mathrm{N}$.",
+      r"$a=\dfrac{F-F_{mst}}{m}=\dfrac{100-58{,}8}{20}\approx2{,}06\ \mathrm{m/s^2}$.",
+      r"Vậy lực ma sát là 58,8 N và thùng chuyển động nhanh dần với gia tốc khoảng $2{,}06\ \mathrm{m/s^2}$."])]),
+   (r"Chuyển động chậm dần do ma sát", r"Chỉ có ma sát theo phương ngang: $a=-\mu g$; quãng đường dừng $s=\dfrac{v_0^2}{2\mu g}$.",
+    [(r"Một khúc gỗ được đẩy trượt trên sàn với vận tốc ban đầu 10 m/s rồi tự trượt. Hệ số ma sát 0,5; $g=10\ \mathrm{m/s^2}$. Tính quãng đường đến khi dừng.", [
+      r"$a=-\mu g=-0{,}5\cdot10=-5\ \mathrm{m/s^2}$.",
+      r"$s=\dfrac{0-v_0^2}{2a}=\dfrac{-100}{-10}=10\ \mathrm{m}$.",
+      r"Vậy khúc gỗ trượt thêm 10 m thì dừng."])]),
+  ]),
+ U(r"Bài 19. Lực cản và lực nâng", [
+   r"Vật chuyển động trong chất lưu (chất lỏng, chất khí) chịu <b>lực cản</b> ngược chiều chuyển động. Lực cản phụ thuộc <b>hình dạng</b>, <b>diện tích tiết diện</b> và <b>tốc độ</b> của vật (tốc độ càng lớn, lực cản càng lớn). Hình dạng khí động học (giọt nước, thân cá) giảm lực cản.",
+   r"Vật rơi trong không khí: lúc đầu lực cản nhỏ, vật nhanh dần; tốc độ tăng làm lực cản tăng đến khi $F_c=P$ thì vật chuyển động <b>thẳng đều</b> với <b>tốc độ giới hạn</b>. Nhờ dù có diện tích lớn, người nhảy dù tiếp đất với tốc độ nhỏ.",
+   r"<b>Lực nâng</b> của chất lưu: <b>lực đẩy Archimedes</b> $F_A=\rho gV$ ($\rho$: khối lượng riêng chất lưu, $V$: thể tích phần vật chìm), phương thẳng đứng, hướng lên. Máy bay được nâng nhờ lực nâng khí động học do cánh tạo ra.",
+   r"Điều kiện nổi – chìm (vật đặc, chìm hoàn toàn): $\rho_v<\rho_l$ thì vật nổi lên; $\rho_v=\rho_l$ thì lơ lửng; $\rho_v>\rho_l$ thì chìm. Vật nổi cân bằng: $F_A=P$.",
+  ], S(400, 160, R(30, 50, 200, 100, "s f2"), T(60, 140, "nước", "t sm"), C(130, 95, 22, "s f1"), Ar(130, 73, 130, 30, "s a"), T(140, 40, "$\\vec F_A$", "t sm a", "start"),
+      Ar(130, 117, 130, 155, "s"), T(140, 152, "$\\vec P$", "t sm", "start"),
+      T(320, 40, "$F_A=\\rho g V$", "t a"), T(320, 72, "FA &gt; P: nổi lên", "t sm"), T(320, 94, "FA = P: lơ lửng", "t sm"), T(320, 116, "FA &lt; P: chìm", "t sm"),
+      cap="Lực đẩy Archimedes và trọng lực"),
+  [(r"Tính lực đẩy Archimedes, xét điều kiện nổi", r"$F_A=\rho_l gV_{chìm}$; so sánh với $P=\rho_v gV$; vật nổi cân bằng: $\dfrac{V_{chìm}}{V}=\dfrac{\rho_v}{\rho_l}$.",
+    [(r"Một vật thể tích 2 dm³ chìm hoàn toàn trong nước ($\rho=1000\ \mathrm{kg/m^3}$, $g=9{,}8\ \mathrm{m/s^2}$). Tính lực đẩy Archimedes.", [
+      r"Đổi $V=2\ \mathrm{dm^3}=0{,}002\ \mathrm{m^3}$.",
+      r"$F_A=\rho gV=1000\cdot9{,}8\cdot0{,}002=19{,}6\ \mathrm{N}$.",
+      r"Vậy lực đẩy Archimedes là 19,6 N."]),
+     (r"Khối gỗ có khối lượng riêng $600\ \mathrm{kg/m^3}$ thả nổi trên nước. Phần gỗ chìm trong nước chiếm bao nhiêu phần trăm thể tích?", [
+      r"Nổi cân bằng: $F_A=P\Rightarrow\rho_n gV_c=\rho_g gV$.",
+      r"$\dfrac{V_c}{V}=\dfrac{600}{1000}=0{,}6$.",
+      r"Vậy 60% thể tích khối gỗ chìm trong nước."])]),
+   (r"Vật rơi đạt tốc độ giới hạn", r"Khi chuyển động thẳng đều: hợp lực bằng 0, $F_c=P=mg$.",
+    [(r"Người nhảy dù cùng dù có tổng khối lượng 80 kg đang rơi đều. Lấy $g=9{,}8\ \mathrm{m/s^2}$. Tính lực cản của không khí.", [
+      r"Rơi đều ⇒ $F_c=P$.",
+      r"$F_c=mg=80\cdot9{,}8=784\ \mathrm{N}$.",
+      r"Vậy lực cản không khí là 784 N, hướng lên."])]),
+  ]),
+ U(r"Bài 20. Một số ví dụ về cách giải các bài toán động lực học", [
+   r"<b>Bài toán thuận</b>: biết lực → tìm gia tốc → tìm chuyển động. <b>Bài toán ngược</b>: biết chuyển động → tìm gia tốc → tìm lực.",
+   r"Các bước: (1) chọn vật, hệ quy chiếu (trục $Ox$ theo chiều chuyển động, $Oy$ vuông góc); (2) vẽ hình, biểu diễn đủ các lực; (3) viết định luật 2 Newton dạng vectơ $\vec P+\vec N+\vec F+\vec F_{ms}=m\vec a$; (4) chiếu lên $Ox$, $Oy$; (5) giải tìm ẩn và kết hợp công thức động học.",
+   r"Vật trượt xuống mặt phẳng nghiêng góc $\alpha$ có ma sát: chiếu lên $Oy$: $N=mg\cos\alpha$; lên $Ox$: $mg\sin\alpha-\mu mg\cos\alpha=ma$ ⇒ $a=g(\sin\alpha-\mu\cos\alpha)$. Không ma sát: $a=g\sin\alpha$.",
+   r"Lực kéo xiên góc $\alpha$ lên trên trên mặt ngang: $N=mg-F\sin\alpha$ (áp lực giảm), $F_{ms}=\mu(mg-F\sin\alpha)$, $a=\dfrac{F\cos\alpha-F_{ms}}{m}$.",
+  ], S(400, 170, P([(30, 150), (330, 150), (30, 30)], "s"), arc(330, 150, 34, 158, 180, "s thin"), T(282, 144, "α", "t sm it"),
+      P([(140, 106), (180, 90), (191, 118), (151, 134)], "s f1"), D(165, 112), Ar(165, 112, 165, 165, "s"), T(176, 166, "$\\vec P$", "t sm", "start"),
+      Ar(165, 112, 147, 67, "s"), T(140, 64, "$\\vec N$", "t sm", "end"), Ar(165, 112, 128, 127, "s a"), T(120, 136, "$\\vec F_{ms}$", "t sm a", "end"),
+      Ar(205, 70, 260, 92, "s g"), T(260, 75, "trượt xuống", "t sm g", "start"),
+      T(318, 30, "$a=g(\\sin\\alpha-\\mu\\cos\\alpha)$", "t sm a"), cap="Lực tác dụng lên vật trượt xuống mặt phẳng nghiêng"),
+  [(r"Vật trên mặt phẳng nghiêng", r"Chọn $Ox$ dọc mặt nghiêng hướng xuống, $Oy$ vuông góc; $N=mg\cos\alpha$; $a=g(\sin\alpha-\mu\cos\alpha)$.",
+    [(r"Vật trượt từ đỉnh mặt phẳng nghiêng dài 10 m, góc nghiêng 30°, hệ số ma sát 0,2, không vận tốc đầu. Lấy $g=9{,}8\ \mathrm{m/s^2}$. Tính gia tốc và vận tốc ở chân dốc.", [
+      r"$a=g(\sin30^\circ-\mu\cos30^\circ)=9{,}8\cdot(0{,}5-0{,}2\cdot0{,}866)\approx3{,}20\ \mathrm{m/s^2}$.",
+      r"$v=\sqrt{2as}=\sqrt{2\cdot3{,}20\cdot10}=8{,}0\ \mathrm{m/s}$.",
+      r"Vậy gia tốc khoảng $3{,}2\ \mathrm{m/s^2}$, vận tốc ở chân dốc khoảng 8,0 m/s."])]),
+   (r"Lực kéo xiên góc", r"Chiếu lên phương thẳng đứng tìm $N$, rồi tìm $F_{ms}$; chiếu lên phương ngang tìm $a$.",
+    [(r"Kéo vật 10 kg trên sàn ngang bằng lực 50 N hợp với phương ngang góc 30° hướng lên. Hệ số ma sát 0,2; $g=10\ \mathrm{m/s^2}$. Tính gia tốc.", [
+      r"$Oy$: $N=mg-F\sin30^\circ=100-25=75\ \mathrm{N}$ ⇒ $F_{ms}=0{,}2\cdot75=15\ \mathrm{N}$.",
+      r"$Ox$: $F\cos30^\circ-F_{ms}=ma\Rightarrow a=\dfrac{43{,}3-15}{10}\approx2{,}83\ \mathrm{m/s^2}$.",
+      r"Vậy vật chuyển động nhanh dần với gia tốc khoảng $2{,}83\ \mathrm{m/s^2}$."])]),
+  ]),
+ ]),
+# ======================= CHƯƠNG III – moment, cân bằng =======================
+CH(r"Chương III (tiếp). Động lực học – Moment lực. Cân bằng của vật rắn", [
+  r"Moment lực $M=F\cdot d$ ($d$: cánh tay đòn), đơn vị N·m; quy tắc moment: tổng moment làm vật quay theo chiều kim đồng hồ bằng tổng moment ngược chiều.",
+  r"Vật rắn cân bằng khi: hợp lực bằng 0 và tổng moment lực đối với trục bất kì bằng 0.",
+  r"Ngẫu lực: $M=F\cdot d$ ($d$: khoảng cách giữa hai giá); hợp hai lực song song cùng chiều: $F=F_1+F_2$, $\dfrac{F_1}{F_2}=\dfrac{d_2}{d_1}$.",
+ ], [
+ U(r"Bài 21. Moment lực. Quy tắc moment", [
+   r"<b>Moment lực</b> đối với một trục quay là đại lượng đặc trưng cho tác dụng làm quay của lực: $M=F\cdot d$, trong đó $d$ là <b>cánh tay đòn</b> – khoảng cách từ trục quay đến <b>giá</b> của lực (không phải đến điểm đặt). Đơn vị: N·m.",
+   r"Lực có giá đi qua trục quay ($d=0$) hoặc song song với trục quay thì không làm vật quay. Muốn tác dụng làm quay lớn: tăng lực hoặc tăng cánh tay đòn (cờ lê dài, tay nắm cửa đặt xa bản lề).",
+   r"<b>Quy tắc moment</b>: Muốn vật có trục quay cố định cân bằng thì tổng các moment lực có xu hướng làm vật quay theo chiều kim đồng hồ phải bằng tổng các moment lực có xu hướng làm vật quay ngược chiều kim đồng hồ: $\sum M_{\curvearrowright}=\sum M_{\curvearrowleft}$.",
+   r"Ứng dụng: đòn bẩy ($F_1d_1=F_2d_2$), cân đòn, bập bênh, kéo cắt, xà beng, cần cẩu.",
+  ], S(400, 140, L(40, 70, 360, 70, "s"), P([(150, 70), (138, 95), (162, 95)], "s f2"), ground(120, 180, 95, 4),
+      Ar(60, 70, 60, 125, "s a"), T(70, 122, "$\\vec F_1$", "t sm a", "start"), Ar(330, 70, 330, 115, "s"), T(340, 112, "$\\vec F_2$", "t sm", "start"),
+      Ar(105, 50, 60, 50, "s"), Ar(105, 50, 150, 50, "s"), T(105, 42, "$d_1$", "t sm"), Ar(240, 50, 150, 50, "s"), Ar(240, 50, 330, 50, "s"), T(240, 42, "$d_2$", "t sm"),
+      T(150, 112, "O", "t sm it"), T(250, 132, "$F_1d_1=F_2d_2$", "t sm a"), cap="Đòn bẩy cân bằng theo quy tắc moment"),
+  [(r"Tính moment lực", r"Xác định trục quay, giá của lực, cánh tay đòn $d$ (vuông góc từ trục đến giá); $M=Fd$. Lực xiên góc $\alpha$ với tay đòn dài $r$: $d=r\sin\alpha$.",
+    [(r"Dùng cờ lê dài 20 cm vặn ốc, tay tác dụng lực 50 N vuông góc với cờ lê ở đầu cán. Tính moment lực. Nếu lực hợp với cán góc 30° thì moment bằng bao nhiêu?", [
+      r"Lực vuông góc: $d=0{,}20$ m ⇒ $M=50\cdot0{,}20=10\ \mathrm{N\cdot m}$.",
+      r"Lực hợp góc 30° với cán: $d=0{,}20\cdot\sin30^\circ=0{,}10$ m ⇒ $M=5\ \mathrm{N\cdot m}$.",
+      r"Vậy moment là 10 N·m khi lực vuông góc và 5 N·m khi lực xiên 30°."])]),
+   (r"Vận dụng quy tắc moment cho đòn bẩy", r"Viết $F_1d_1=F_2d_2$ đối với trục quay (điểm tựa) rồi tìm ẩn.",
+    [(r"Dùng xà beng nâng một tảng đá nặng 600 N. Điểm tựa cách đầu tì vào đá 0,5 m và cách chỗ tay ấn 1,5 m. Tính lực ấn tối thiểu.", [
+      r"Quy tắc moment đối với điểm tựa: $F\cdot1{,}5=600\cdot0{,}5$.",
+      r"$F=\dfrac{300}{1{,}5}=200\ \mathrm{N}$.",
+      r"Vậy cần ấn lực tối thiểu 200 N."])]),
+  ]),
+ U(r"Bài 21–22. Ngẫu lực. Cân bằng vật rắn. Thực hành tổng hợp lực", [
+   r"<b>Ngẫu lực</b> là hệ hai lực song song, ngược chiều, cùng độ lớn, cùng tác dụng vào một vật; chỉ làm vật quay (không tịnh tiến). Moment ngẫu lực: $M=F\cdot d$ với $d$ là khoảng cách giữa hai giá, không phụ thuộc vị trí trục quay. Ví dụ: vặn vòi nước, xoay vô lăng.",
+   r"<b>Điều kiện cân bằng của vật rắn</b>: (1) hợp lực tác dụng lên vật bằng 0: $\vec F_1+\vec F_2+\dots=\vec 0$; (2) tổng moment lực đối với một trục bất kì bằng 0.",
+   r"<b>Hợp hai lực song song cùng chiều</b> (Bài 22): hợp lực song song, cùng chiều, độ lớn $F=F_1+F_2$; giá của hợp lực chia trong khoảng cách giữa hai giá thành các đoạn tỉ lệ nghịch với độ lớn lực: $\dfrac{F_1}{F_2}=\dfrac{d_2}{d_1}$ (giá hợp lực gần lực lớn hơn).",
+   r"Thí nghiệm tổng hợp lực đồng quy dùng lực kế, dây và bảng: đo $F_1, F_2$, góc giữa chúng và lực $F$ thay thế, so sánh với kết quả vẽ theo quy tắc hình bình hành.",
+  ], S(400, 140, L(50, 50, 350, 50, "s"), D(50, 50), D(350, 50), Ar(50, 50, 50, 100, "s"), Ar(350, 50, 350, 125, "s"), T(40, 100, "$\\vec F_1$", "t sm", "end"), T(360, 125, "$\\vec F_2$", "t sm", "start"),
+      Ar(230, 50, 230, 135, "s a"), T(240, 132, "$\\vec F$", "t sm a", "start"), L(50, 30, 230, 30, "s thin"), L(230, 30, 350, 30, "s thin"),
+      L(50, 25, 50, 35, "s thin"), L(230, 25, 230, 35, "s thin"), L(350, 25, 350, 35, "s thin"), T(140, 22, "$d_1$", "t sm"), T(290, 22, "$d_2$", "t sm"),
+      T(130, 100, "$F=F_1+F_2$", "t sm a"), T(130, 122, "$F_1d_1=F_2d_2$", "t sm a"), cap="Hợp hai lực song song cùng chiều"),
+  [(r"Tổng hợp hai lực song song cùng chiều", r"$F=F_1+F_2$; $\dfrac{d_1}{d_2}=\dfrac{F_2}{F_1}$ và $d_1+d_2=d$.",
+    [(r"Người gánh hai thùng hàng: thùng A nặng 300 N, thùng B nặng 200 N treo ở hai đầu đòn gánh dài 1,5 m. Vai đặt ở đâu để đòn gánh cân bằng nằm ngang? Vai chịu lực bao nhiêu? (Bỏ qua khối lượng đòn gánh.)", [
+      r"Lực vai chịu bằng hợp lực: $F=300+200=500\ \mathrm{N}$.",
+      r"$\dfrac{d_A}{d_B}=\dfrac{F_B}{F_A}=\dfrac{200}{300}=\dfrac23$ và $d_A+d_B=1{,}5$ m ⇒ $d_A=0{,}6$ m; $d_B=0{,}9$ m.",
+      r"Vậy vai đặt cách thùng A 0,6 m (cách thùng B 0,9 m) và chịu lực 500 N."])]),
+   (r"Moment ngẫu lực", r"$M=F\cdot d$, $d$ là khoảng cách giữa hai giá lực.",
+    [(r"Hai tay tác dụng lên vô lăng đường kính 40 cm một ngẫu lực, mỗi lực 5 N tiếp tuyến với vành. Tính moment ngẫu lực.", [
+      r"Hai lực tiếp tuyến ở hai đầu một đường kính: $d=0{,}40$ m.",
+      r"$M=F\cdot d=5\cdot0{,}40=2\ \mathrm{N\cdot m}$.",
+      r"Vậy moment ngẫu lực là 2 N·m."])]),
+  ]),
+ ]),
+# ======================= CHƯƠNG IV =======================
+CH(r"Chương IV. Năng lượng, công, công suất", [
+  r"Công $A=Fs\cos\alpha$ (J); công suất $\mathcal{P}=\dfrac{A}{t}=Fv$ (W).",
+  r"Động năng $W_đ=\dfrac12mv^2$; thế năng trọng trường $W_t=mgh$; cơ năng $W=W_đ+W_t$ được bảo toàn khi vật chỉ chịu lực thế.",
+  r"Hiệu suất $H=\dfrac{W_{ci}}{W_{tp}}\cdot100\%<100\%$.",
+ ], [
+ U(r"Bài 23. Năng lượng. Công cơ học", [
+   r"<b>Năng lượng</b> là đại lượng đặc trưng cho khả năng tác dụng lực (sinh công) của vật; có nhiều dạng: động năng, thế năng, nhiệt năng, điện năng, hoá năng, quang năng, năng lượng hạt nhân… Đơn vị: jun (J); $1\ \mathrm{cal}\approx4{,}186\ \mathrm{J}$; $1\ \mathrm{kWh}=3{,}6\cdot10^6\ \mathrm{J}$.",
+   r"Năng lượng được truyền từ vật này sang vật khác (bằng thực hiện công, truyền nhiệt) hoặc chuyển hoá từ dạng này sang dạng khác. <b>Định luật bảo toàn năng lượng</b>: năng lượng không tự sinh ra cũng không tự mất đi, chỉ chuyển hoá hoặc truyền đi, tổng năng lượng được bảo toàn.",
+   r"<b>Công cơ học</b> của lực không đổi $\vec F$ làm điểm đặt dịch chuyển $s$: $A=Fs\cos\alpha$, $\alpha$ là góc giữa $\vec F$ và hướng dịch chuyển. $1\ \mathrm{J}=1\ \mathrm{N\cdot m}$.",
+   r"$0^\circ\le\alpha<90^\circ$: $A>0$ – <b>công phát động</b>; $\alpha=90^\circ$: $A=0$ (lực vuông góc dịch chuyển không sinh công, như trọng lực khi vật đi trên mặt ngang); $90^\circ<\alpha\le180^\circ$: $A<0$ – <b>công cản</b> (ma sát). Công của trọng lực: $A_P=mgh$ khi vật đi xuống độ cao $h$.",
+  ], S(400, 130, ground(20, 380, 95), R(70, 65, 60, 30, "s f1", 3), R(270, 65, 60, 30, "s f1", 3), Ar(100, 80, 160, 40, "s a"), T(165, 40, "$\\vec F$", "t sm a", "start"),
+      L(100, 80, 175, 80, "s d"), arc(100, 80, 28, 0, 34, "s thin"), T(136, 76, "α", "t sm it"),
+      Ar(100, 112, 300, 112, "s"), T(200, 126, "dịch chuyển s", "t sm"), T(300, 30, "$A=Fs\\cos\\alpha$", "t a"), cap="Công của lực hợp với hướng dịch chuyển góc α"),
+  [(r"Tính công của lực", r"Xác định $F$, $s$ và góc $\alpha$ giữa lực và hướng dịch chuyển; $A=Fs\cos\alpha$. Lực ma sát: $\alpha=180^\circ$, $A=-F_{ms}s$.",
+    [(r"Kéo một xe trượt trên đường ngang 10 m bằng sợi dây hợp với phương ngang 60°, lực kéo 100 N. Lực ma sát 20 N. Tính công của lực kéo, của lực ma sát và của trọng lực.", [
+      r"$A_F=Fs\cos60^\circ=100\cdot10\cdot0{,}5=500\ \mathrm{J}$.",
+      r"$A_{ms}=F_{ms}s\cos180^\circ=-20\cdot10=-200\ \mathrm{J}$.",
+      r"Trọng lực vuông góc với dịch chuyển: $A_P=0$.",
+      r"Vậy lực kéo sinh công 500 J, ma sát sinh công cản −200 J, trọng lực không sinh công."]),
+     (r"Một vật 3 kg rơi từ độ cao 5 m xuống đất. Lấy $g=9{,}8\ \mathrm{m/s^2}$. Tính công của trọng lực.", [
+      r"Trọng lực cùng hướng dịch chuyển: $A=Ph=mgh$.",
+      r"$A=3\cdot9{,}8\cdot5=147\ \mathrm{J}$.",
+      r"Vậy trọng lực sinh công 147 J."])]),
+  ]),
+ U(r"Bài 24. Công suất", [
+   r"<b>Công suất</b> là đại lượng đặc trưng cho tốc độ sinh công: $\mathcal{P}=\dfrac{A}{t}$. Đơn vị: oát (W), $1\ \mathrm{W}=1\ \mathrm{J/s}$; $1\ \mathrm{kW}=1000\ \mathrm{W}$; mã lực $1\ \mathrm{HP}\approx746\ \mathrm{W}$.",
+   r"Khi lực $F$ cùng hướng với vận tốc $v$: $\mathcal{P}=F\cdot v$. Với cùng công suất, muốn lực kéo lớn (lên dốc) thì phải giảm tốc độ – đó là lí do xe về số thấp khi lên dốc.",
+   r"Công suất ghi trên thiết bị là công suất định mức. Điện năng tiêu thụ: $A=\mathcal{P}t$; đơn vị thực tế kWh.",
+   r"Công suất của người, máy: người đi bộ khoảng vài chục oát; xe máy vài kW; ô tô hàng chục đến hàng trăm kW.",
+  ], S(400, 130, ground(20, 380, 100), R(130, 55, 110, 35, "s f1", 8), C(155, 92, 9, "s"), C(215, 92, 9, "s"), Ar(240, 72, 320, 72, "s a"), T(330, 77, "$\\vec F$", "t sm a", "start"),
+      Ar(150, 40, 230, 40, "s"), T(245, 44, "$\\vec v$", "t sm", "start"), T(75, 40, "$\\mathcal{P}=Fv$", "t a"), T(200, 122, "công suất = công / thời gian", "t sm"),
+      cap="Công suất của lực kéo"),
+  [(r"Tính công suất", r"$\mathcal{P}=\dfrac{A}{t}$; chuyển động đều: $\mathcal{P}=Fv$ (đổi $v$ ra m/s).",
+    [(r"Cần cẩu nâng đều kiện hàng 1000 kg lên cao 15 m trong 30 s. Lấy $g=9{,}8\ \mathrm{m/s^2}$. Tính công suất của cần cẩu.", [
+      r"Nâng đều: $F=P=mg=9800\ \mathrm{N}$; $A=Fh=9800\cdot15=147000\ \mathrm{J}$.",
+      r"$\mathcal{P}=\dfrac{A}{t}=\dfrac{147000}{30}=4900\ \mathrm{W}$.",
+      r"Vậy công suất của cần cẩu là 4,9 kW."]),
+     (r"Ô tô chuyển động thẳng đều với tốc độ 72 km/h, lực kéo của động cơ 2000 N. Tính công suất của động cơ.", [
+      r"$v=72\ \mathrm{km/h}=20\ \mathrm{m/s}$.",
+      r"$\mathcal{P}=Fv=2000\cdot20=40000\ \mathrm{W}$.",
+      r"Vậy công suất động cơ là 40 kW."])]),
+  ]),
+ U(r"Bài 25. Động năng, thế năng", [
+   r"<b>Động năng</b> là năng lượng vật có do chuyển động: $W_đ=\dfrac12mv^2$ (J). Động năng là đại lượng vô hướng, không âm, phụ thuộc hệ quy chiếu.",
+   r"<b>Định lí động năng</b>: độ biến thiên động năng bằng tổng công của các lực tác dụng lên vật: $A=W_{đ2}-W_{đ1}=\dfrac12mv_2^2-\dfrac12mv_1^2$. Công dương thì động năng tăng; công âm (lực cản) thì động năng giảm.",
+   r"<b>Thế năng trọng trường</b> là năng lượng vật có do ở một độ cao so với mặt đất: $W_t=mgh$, $h$ là độ cao so với <b>mốc thế năng</b> đã chọn (thường là mặt đất). Thế năng có thể âm nếu vật ở dưới mốc; giá trị phụ thuộc mốc nhưng hiệu thế năng thì không.",
+   r"Công của trọng lực bằng độ giảm thế năng: $A_P=W_{t1}-W_{t2}$, không phụ thuộc hình dạng đường đi.",
+  ], S(400, 160, ground(20, 260, 140), L(20, 140, 260, 140, "s"), C(90, 40, 14, "s f1"), T(112, 44, "m", "t it", "start"),
+      L(60, 40, 60, 140, "s d"), Ar(60, 90, 60, 42, "s thin"), Ar(60, 90, 60, 138, "s thin"), T(50, 95, "h", "t it", "end"),
+      T(200, 132, "mốc thế năng", "t sm g"), C(190, 110, 14, "s f2"), Ar(206, 110, 250, 110, "s a"), T(240, 100, "$\\vec v$", "t sm a"),
+      T(330, 50, "$W_t=mgh$", "t a"), T(330, 90, "$W_đ=\\dfrac12mv^2$", "t a"), cap="Thế năng phụ thuộc độ cao, động năng phụ thuộc tốc độ"),
+  [(r"Tính động năng, áp dụng định lí động năng", r"$W_đ=\dfrac12mv^2$ ($v$ đổi ra m/s); $A_{cản}=W_{đ2}-W_{đ1}$; với lực hãm không đổi: $-F_hs=0-W_{đ1}$.",
+    [(r"Ô tô khối lượng 1000 kg đang chạy 72 km/h. Tính động năng của xe. Nếu phanh với lực hãm không đổi 5000 N thì xe đi thêm bao xa mới dừng?", [
+      r"$v=20\ \mathrm{m/s}$: $W_đ=\dfrac12\cdot1000\cdot20^2=200000\ \mathrm{J}=200\ \mathrm{kJ}$.",
+      r"Định lí động năng: $-F_h s=0-W_đ\Rightarrow s=\dfrac{200000}{5000}=40\ \mathrm{m}$.",
+      r"Vậy động năng của xe là 200 kJ và xe đi thêm 40 m thì dừng."])]),
+   (r"Tính thế năng với các mốc khác nhau", r"$W_t=mgh$ với $h$ đo từ mốc (dưới mốc thì $h<0$).",
+    [(r"Một vật 2 kg đặt trên bàn cao 0,8 m, sàn cao 10 m so với mặt đất. Lấy $g=9{,}8\ \mathrm{m/s^2}$. Tính thế năng của vật khi chọn mốc tại mặt sàn và tại mặt đất.", [
+      r"Mốc tại mặt sàn: $h=0{,}8$ m ⇒ $W_t=2\cdot9{,}8\cdot0{,}8\approx15{,}7\ \mathrm{J}$.",
+      r"Mốc tại mặt đất: $h=10{,}8$ m ⇒ $W_t=2\cdot9{,}8\cdot10{,}8\approx211{,}7\ \mathrm{J}$.",
+      r"Vậy thế năng là khoảng 15,7 J (mốc sàn) và 211,7 J (mốc mặt đất) – phụ thuộc mốc đã chọn."])]),
+  ]),
+ U(r"Bài 26. Cơ năng và định luật bảo toàn cơ năng", [
+   r"<b>Cơ năng</b> của vật là tổng động năng và thế năng: $W=W_đ+W_t=\dfrac12mv^2+mgh$.",
+   r"<b>Định luật bảo toàn cơ năng</b>: khi vật chỉ chịu tác dụng của trọng lực (hoặc lực đàn hồi), cơ năng được bảo toàn: $\dfrac12mv_1^2+mgh_1=\dfrac12mv_2^2+mgh_2$. Động năng và thế năng chuyển hoá qua lại: thế năng giảm bao nhiêu thì động năng tăng bấy nhiêu.",
+   r"Hệ quả: vật rơi tự do từ độ cao $h$ chạm đất với $v=\sqrt{2gh}$; vật ném thẳng đứng lên với $v_0$ đạt độ cao cực đại $h_{max}=\dfrac{v_0^2}{2g}$. Con lắc đơn dao động: ở vị trí cao nhất thế năng cực đại, ở vị trí thấp nhất động năng cực đại.",
+   r"Nếu có lực cản, ma sát: cơ năng không bảo toàn, <b>độ giảm cơ năng bằng độ lớn công của lực cản</b>: $W_2-W_1=A_{cản}$ (cơ năng chuyển hoá thành nhiệt năng).",
+  ], S(400, 160, L(120, 15, 120, 120, "s d"), L(120, 15, 60, 95, "s"), L(120, 15, 180, 95, "s"), L(60, 10, 180, 10, "s"), C(60, 100, 10, "s f1"), C(180, 100, 10, "s f1"), C(120, 125, 10, "s f2"),
+      arc(120, 15, 110, 233, 307, "s thin d"), T(45, 128, "Wt lớn nhất", "t sm"), T(195, 128, "Wt lớn nhất", "t sm"), T(120, 152, "Wđ lớn nhất", "t sm a"),
+      L(255, 130, 385, 130, "s"), R(265, 50, 30, 80, "s f1"), R(305, 50, 30, 80, "s f2"), R(345, 50, 30, 80, "s f1"), T(280, 145, "A", "t sm"), T(320, 145, "giữa", "t sm"), T(360, 145, "B", "t sm"),
+      T(320, 18, "cơ năng không đổi", "t sm a"), R(252, 30, 10, 10, "s f1"), T(265, 39, "thế năng", "t sm", "start"), R(318, 30, 10, 10, "s f2"), T(331, 39, "động năng", "t sm", "start"),
+      cap="Con lắc: động năng và thế năng chuyển hoá, cơ năng bảo toàn"),
+  [(r"Áp dụng định luật bảo toàn cơ năng", r"Chọn mốc thế năng; viết $W_1=W_2$ cho hai vị trí; giải tìm $v$ hoặc $h$.",
+    [(r"Thả một vật từ độ cao 20 m (bỏ qua sức cản, $g=10\ \mathrm{m/s^2}$). Tính vận tốc khi chạm đất và độ cao tại đó động năng bằng thế năng.", [
+      r"Mốc thế năng ở mặt đất: $W=mgh_0=m\cdot10\cdot20=200m$ (J).",
+      r"Chạm đất: $\dfrac12mv^2=200m\Rightarrow v=20\ \mathrm{m/s}$.",
+      r"$W_đ=W_t\Rightarrow 2mgh=200m\Rightarrow h=10\ \mathrm{m}$.",
+      r"Vậy vật chạm đất với vận tốc 20 m/s; động năng bằng thế năng ở độ cao 10 m."]),
+     (r"Ném một quả bóng thẳng đứng lên trên với vận tốc 10 m/s từ mặt đất ($g=10\ \mathrm{m/s^2}$, bỏ qua sức cản). Tính độ cao cực đại.", [
+      r"Ở độ cao cực đại $v=0$: $\dfrac12mv_0^2=mgh_{max}$.",
+      r"$h_{max}=\dfrac{v_0^2}{2g}=\dfrac{100}{20}=5\ \mathrm{m}$.",
+      r"Vậy bóng lên cao tối đa 5 m."])]),
+   (r"Cơ năng khi có lực cản", r"$A_{cản}=W_2-W_1$ (âm); từ đó tìm lực cản hoặc vận tốc.",
+    [(r"Vật 1 kg trượt từ đỉnh dốc cao 5 m, không vận tốc đầu, tới chân dốc có vận tốc 8 m/s ($g=10\ \mathrm{m/s^2}$). Tính công của lực ma sát.", [
+      r"Mốc thế năng tại chân dốc: $W_1=mgh=1\cdot10\cdot5=50\ \mathrm{J}$.",
+      r"$W_2=\dfrac12\cdot1\cdot8^2=32\ \mathrm{J}$.",
+      r"$A_{ms}=W_2-W_1=-18\ \mathrm{J}$.",
+      r"Vậy lực ma sát sinh công −18 J (18 J cơ năng chuyển thành nhiệt)."])]),
+  ]),
+ U(r"Bài 27. Hiệu suất", [
+   r"Khi máy hoạt động, chỉ một phần năng lượng cung cấp (năng lượng toàn phần $W_{tp}$) được chuyển thành dạng mong muốn (năng lượng có ích $W_{ci}$); phần còn lại là <b>hao phí</b> (thường thành nhiệt do ma sát, toả nhiệt): $W_{tp}=W_{ci}+W_{hp}$.",
+   r"<b>Hiệu suất</b>: $H=\dfrac{W_{ci}}{W_{tp}}\cdot100\%=\dfrac{\mathcal{P}_{ci}}{\mathcal{P}_{tp}}\cdot100\%$; luôn có $H<100\%$.",
+   r"Hiệu suất tham khảo: động cơ điện 80–95%; động cơ xăng khoảng 25–30%; bóng đèn sợi đốt chỉ khoảng 5–10% điện năng thành quang năng; đèn LED cao hơn nhiều.",
+   r"Nâng cao hiệu suất: giảm ma sát (bôi trơn), giảm toả nhiệt, chọn thiết bị tiết kiệm năng lượng – góp phần bảo vệ môi trường.",
+  ], S(400, 130, box(15, 45, 110, 40, ["Năng lượng", "toàn phần"]), Ar(127, 65, 165, 65, "s"), box(170, 45, 70, 40, ["Máy"], "s"),
+      Ar(242, 58, 280, 35, "s a"), Ar(242, 72, 280, 98, "s"), box(282, 15, 110, 36, ["có ích"], "s f2"), box(282, 80, 110, 36, ["hao phí (nhiệt)"], "s"),
+      T(205, 120, "$H=\\dfrac{W_{ci}}{W_{tp}}$", "t a"), cap="Năng lượng toàn phần = có ích + hao phí"),
+  [(r"Tính hiệu suất", r"Tính năng lượng (công) có ích và toàn phần; $H=\dfrac{A_{ci}}{A_{tp}}$, $A_{tp}=\mathcal{P}t$.",
+    [(r"Một động cơ điện công suất 2 kW nâng vật 200 kg lên cao 10 m trong 12 s. Lấy $g=9{,}8\ \mathrm{m/s^2}$. Tính hiệu suất của động cơ.", [
+      r"Công có ích: $A_{ci}=mgh=200\cdot9{,}8\cdot10=19600\ \mathrm{J}$.",
+      r"Công toàn phần: $A_{tp}=\mathcal{P}t=2000\cdot12=24000\ \mathrm{J}$.",
+      r"$H=\dfrac{19600}{24000}\cdot100\%\approx81{,}7\%$.",
+      r"Vậy hiệu suất động cơ khoảng 81,7%."]),
+     (r"Một bóng đèn tiêu thụ 60 J điện năng mỗi giây, chỉ phát ra 6 J quang năng. Tính hiệu suất và năng lượng hao phí mỗi giây.", [
+      r"$H=\dfrac{6}{60}\cdot100\%=10\%$.",
+      r"$W_{hp}=60-6=54\ \mathrm{J}$ (chủ yếu thành nhiệt).",
+      r"Vậy hiệu suất là 10%, mỗi giây hao phí 54 J."])]),
+  ]),
+ ]),
+# ======================= CHƯƠNG V =======================
+CH(r"Chương V. Động lượng", [
+  r"Động lượng $\vec p=m\vec v$ (kg·m/s); dạng tổng quát của định luật 2 Newton: $\vec F\Delta t=\Delta\vec p$.",
+  r"Hệ kín: tổng động lượng được bảo toàn $\vec p_{trước}=\vec p_{sau}$; va chạm mềm: $m_1\vec v_1+m_2\vec v_2=(m_1+m_2)\vec V$.",
+ ], [
+ U(r"Bài 28. Động lượng", [
+   r"<b>Động lượng</b> của vật khối lượng $m$ chuyển động với vận tốc $\vec v$: $\vec p=m\vec v$; là vectơ cùng hướng với vận tốc. Đơn vị: $\mathrm{kg\cdot m/s}$. Động lượng đặc trưng cho khả năng truyền chuyển động của vật khi tương tác.",
+   r"<b>Xung lượng của lực</b>: tích $\vec F\Delta t$ khi lực $\vec F$ tác dụng trong thời gian $\Delta t$ (đơn vị N·s).",
+   r"<b>Liên hệ</b> (dạng tổng quát của định luật 2 Newton): $\vec F=\dfrac{\Delta\vec p}{\Delta t}$ hay $\Delta\vec p=\vec F\Delta t$ – độ biến thiên động lượng bằng xung lượng của lực. Cùng một độ biến thiên động lượng, thời gian tương tác càng dài thì lực càng nhỏ.",
+   r"Ứng dụng: túi khí ô tô, nệm nhảy cao, đệm lót, khuỵu gối khi tiếp đất, bắt bóng thu tay về – đều kéo dài thời gian va chạm để giảm lực. Lưu ý: khi vật bật ngược trở lại, $\Delta p=m(v_2-v_1)$ có độ lớn $m(v_1+v_2)$.",
+  ], S(400, 140, L(330, 15, 330, 130, "s"), *[L(330, 22 + 14 * i, 338, 15 + 14 * i, "s thin") for i in range(8)],
+      C(270, 45, 12, "s f1"), Ar(90, 45, 255, 45, "s a"), T(170, 37, "$\\vec p_1=m\\vec v_1$", "t sm a"),
+      C(270, 100, 12, "s f2"), Ar(255, 100, 90, 100, "s"), T(170, 92, "$\\vec p_2=m\\vec v_2$", "t sm"), T(170, 128, "$\\Delta\\vec p=\\vec p_2-\\vec p_1=\\vec F\\Delta t$", "t sm a"),
+      T(60, 49, "trước", "t sm g"), T(60, 104, "sau", "t sm g"), cap="Bóng đập vào tường rồi bật ngược lại"),
+  [(r"Tính động lượng", r"$p=mv$ (đổi đơn vị); động lượng hệ là tổng vectơ: cùng chiều cộng, ngược chiều trừ, vuông góc dùng Pythagore.",
+    [(r"Tính động lượng của quả bóng 0,45 kg bay với vận tốc 20 m/s và của ô tô 1,2 tấn chạy 54 km/h.", [
+      r"Bóng: $p=0{,}45\cdot20=9\ \mathrm{kg\cdot m/s}$.",
+      r"Ô tô: $v=15\ \mathrm{m/s}$, $p=1200\cdot15=18000\ \mathrm{kg\cdot m/s}$.",
+      r"Vậy động lượng của bóng là 9 kg·m/s, của ô tô là 18 000 kg·m/s."])]),
+   (r"Liên hệ lực và độ biến thiên động lượng", r"Chọn chiều dương; $\Delta p=m(v_2-v_1)$ (đại số); $F=\dfrac{\Delta p}{\Delta t}$.",
+    [(r"Quả bóng 0,2 kg bay theo phương ngang với tốc độ 20 m/s đập vào tường rồi bật ngược lại với cùng tốc độ. Thời gian va chạm 0,05 s. Tính lực trung bình tường tác dụng lên bóng.", [
+      r"Chọn chiều dương là chiều bóng bay tới: $v_1=20$ m/s, $v_2=-20$ m/s.",
+      r"$\Delta p=0{,}2\cdot(-20-20)=-8\ \mathrm{kg\cdot m/s}$.",
+      r"$F=\dfrac{\Delta p}{\Delta t}=\dfrac{-8}{0{,}05}=-160\ \mathrm{N}$.",
+      r"Vậy tường tác dụng lực trung bình 160 N, hướng ngược chiều bóng bay tới."])]),
+  ]),
+ U(r"Bài 29–30. Định luật bảo toàn động lượng. Thực hành va chạm", [
+   r"<b>Hệ kín</b> (hệ cô lập): các vật trong hệ chỉ tương tác với nhau, không có ngoại lực, hoặc ngoại lực cân bằng nhau, hoặc nội lực rất lớn so với ngoại lực (va chạm, nổ).",
+   r"<b>Định luật bảo toàn động lượng</b>: động lượng toàn phần của hệ kín được bảo toàn: $m_1\vec v_1+m_2\vec v_2=m_1\vec v_1'+m_2\vec v_2'$.",
+   r"<b>Va chạm mềm</b> (hai vật dính vào nhau): $m_1\vec v_1+m_2\vec v_2=(m_1+m_2)\vec V$; động năng không bảo toàn (một phần thành nhiệt). <b>Va chạm đàn hồi</b>: cả động lượng và động năng đều bảo toàn.",
+   r"<b>Chuyển động bằng phản lực</b>: một phần của hệ phóng ra phía trước thì phần còn lại chuyển động ngược lại (súng giật, tên lửa, pháo). Súng ban đầu đứng yên: $m\vec v+M\vec V=\vec 0\Rightarrow\vec V=-\dfrac{m}{M}\vec v$. Thực hành (Bài 30): dùng hai xe trên đệm khí/ray, đo vận tốc trước, sau va chạm bằng cổng quang điện để kiểm chứng.",
+  ], S(400, 140, ground(20, 380, 60), R(40, 35, 50, 25, "s f1", 3), R(190, 35, 50, 25, "s f2", 3), Ar(95, 47, 150, 47, "s a"), T(120, 40, "$\\vec v_1$", "t sm a"),
+      T(65, 26, "$m_1$", "t sm"), T(215, 26, "$m_2$", "t sm"), T(320, 50, "trước va chạm", "t sm g"),
+      ground(20, 380, 125), R(150, 100, 50, 25, "s f1", 3), R(200, 100, 50, 25, "s f2", 3), Ar(255, 112, 310, 112, "s a"), T(282, 104, "$\\vec V$", "t sm a"),
+      T(80, 115, "sau (dính nhau)", "t sm g"), cap="Va chạm mềm: hai xe dính vào nhau"),
+  [(r"Va chạm mềm", r"Chọn chiều dương; $V=\dfrac{m_1v_1+m_2v_2}{m_1+m_2}$ (vận tốc mang dấu). Phần động năng mất đi: $\Delta W_đ=W_{đ,trước}-W_{đ,sau}$.",
+    [(r"Toa xe 3 tấn chạy 4 m/s đến va chạm và móc vào toa xe 1 tấn đang đứng yên. Tính vận tốc hai toa sau va chạm và phần động năng đã chuyển hoá thành dạng khác.", [
+      r"$V=\dfrac{3000\cdot4+1000\cdot0}{4000}=3\ \mathrm{m/s}$.",
+      r"$W_{đ,trước}=\dfrac12\cdot3000\cdot4^2=24000$ J; $W_{đ,sau}=\dfrac12\cdot4000\cdot3^2=18000$ J.",
+      r"Phần động năng mất: $24000-18000=6000$ J.",
+      r"Vậy hai toa chuyển động cùng chiều cũ với 3 m/s; 6000 J động năng chuyển thành nhiệt và biến dạng."])]),
+   (r"Chuyển động bằng phản lực", r"Hệ ban đầu đứng yên: tổng động lượng sau bằng 0, $MV=-mv$.",
+    [(r"Khẩu súng 4 kg bắn viên đạn 20 g với vận tốc 500 m/s theo phương ngang. Tính vận tốc giật lùi của súng.", [
+      r"Trước khi bắn hệ đứng yên: $\vec p=\vec 0$.",
+      r"$0{,}02\cdot500+4\cdot V=0\Rightarrow V=-2{,}5\ \mathrm{m/s}$.",
+      r"Vậy súng giật lùi với tốc độ 2,5 m/s, ngược chiều viên đạn."])]),
+  ]),
+ ]),
+# ======================= CHƯƠNG VI =======================
+CH(r"Chương VI. Chuyển động tròn", [
+  r"Tốc độ góc $\omega=\dfrac{\Delta\theta}{\Delta t}$ (rad/s); $T=\dfrac{2\pi}{\omega}$; $f=\dfrac1T$; $v=\omega r$.",
+  r"Gia tốc hướng tâm $a_{ht}=\dfrac{v^2}{r}=\omega^2r$; lực hướng tâm $F_{ht}=ma_{ht}=\dfrac{mv^2}{r}$.",
+ ], [
+ U(r"Bài 31. Động học của chuyển động tròn đều", [
+   r"<b>Radian</b>: góc ở tâm chắn cung có độ dài bằng bán kính; $\theta\ (\mathrm{rad})=\dfrac{s}{r}$; $360^\circ=2\pi$ rad, $180^\circ=\pi$ rad. Độ dịch chuyển góc là góc $\theta$ mà bán kính quét được.",
+   r"<b>Chuyển động tròn đều</b>: quỹ đạo tròn, tốc độ không đổi. <b>Tốc độ góc</b> $\omega=\dfrac{\Delta\theta}{\Delta t}$ (rad/s). <b>Chu kì</b> $T$ là thời gian quay một vòng: $T=\dfrac{2\pi}{\omega}$ (s). <b>Tần số</b> $f=\dfrac1T$ là số vòng quay trong 1 s (Hz).",
+   r"<b>Tốc độ</b> (dài) $v=\omega r=\dfrac{2\pi r}{T}$. <b>Vận tốc</b> có phương <b>tiếp tuyến</b> với quỹ đạo, độ lớn không đổi nhưng hướng luôn thay đổi.",
+   r"Các điểm trên một vật rắn quay quanh trục có cùng $\omega$, $T$, $f$; điểm càng xa trục thì tốc độ dài càng lớn. Kim giờ: $T=12$ h; kim phút: $T=60$ phút; Trái Đất tự quay: $T=24$ h.",
+  ], S(400, 170, C(130, 85, 65, "s"), D(130, 85), L(130, 85, 195, 85, "s"), L(130, 85, 176, 39, "s"), arc(130, 85, 22, 0, 45, "s thin"), T(160, 78, "θ", "t sm it"),
+      arc(130, 85, 65, 0, 45, "s a"), T(203, 58, "s", "t it a", "start"), T(160, 100, "r", "t it"), D(176, 39), Ar(176, 39, 222, 85, "s a"), T(228, 92, "$\\vec v$", "t sm a", "start"),
+      T(320, 50, "$\\theta=\\dfrac{s}{r}$", "t"), T(320, 92, "$v=\\omega r$", "t a"), T(320, 130, "$T=\\dfrac{2\\pi}{\\omega}$", "t"), cap="Chuyển động tròn: góc quay, tốc độ góc, vận tốc tiếp tuyến"),
+  [(r"Tính tốc độ góc, chu kì, tần số, tốc độ", r"Đổi số vòng/phút ra Hz: $f=\dfrac{n}{60}$; $\omega=2\pi f=\dfrac{2\pi}{T}$; $v=\omega r$.",
+    [(r"Bánh xe bán kính 0,3 m quay đều 120 vòng/phút. Tính tần số, chu kì, tốc độ góc và tốc độ của điểm trên vành bánh.", [
+      r"$f=\dfrac{120}{60}=2\ \mathrm{Hz}$; $T=\dfrac1f=0{,}5\ \mathrm{s}$.",
+      r"$\omega=2\pi f=4\pi\approx12{,}57\ \mathrm{rad/s}$.",
+      r"$v=\omega r=12{,}57\cdot0{,}3\approx3{,}77\ \mathrm{m/s}$.",
+      r"Vậy $f=2$ Hz, $T=0{,}5$ s, $\omega\approx12{,}57$ rad/s, $v\approx3{,}77$ m/s."]),
+     (r"Kim phút của đồng hồ dài 10 cm. Tính tốc độ góc và tốc độ của đầu kim.", [
+      r"$T=60$ phút $=3600$ s ⇒ $\omega=\dfrac{2\pi}{3600}\approx1{,}75\cdot10^{-3}\ \mathrm{rad/s}$.",
+      r"$v=\omega r=1{,}75\cdot10^{-3}\cdot0{,}10\approx1{,}75\cdot10^{-4}\ \mathrm{m/s}$.",
+      r"Vậy $\omega\approx1{,}75\cdot10^{-3}$ rad/s, đầu kim có tốc độ khoảng $1{,}75\cdot10^{-4}$ m/s."])]),
+   (r"Đổi độ sang radian, tính độ dài cung", r"$\theta\ (\mathrm{rad})=\theta^\circ\cdot\dfrac{\pi}{180}$; $s=r\theta$.",
+    [(r"Một điểm trên đường tròn bán kính 2 m quét góc 60°. Tính góc theo radian và quãng đường đi được.", [
+      r"$\theta=60\cdot\dfrac{\pi}{180}=\dfrac{\pi}{3}\approx1{,}05$ rad.",
+      r"$s=r\theta=2\cdot1{,}05\approx2{,}09$ m.",
+      r"Vậy góc quét là $\dfrac{\pi}{3}$ rad và điểm đi được khoảng 2,09 m."])]),
+  ]),
+ U(r"Bài 32. Lực hướng tâm và gia tốc hướng tâm", [
+   r"Trong chuyển động tròn đều, vận tốc đổi hướng liên tục nên vật có gia tốc gọi là <b>gia tốc hướng tâm</b>: luôn hướng vào tâm quỹ đạo, độ lớn $a_{ht}=\dfrac{v^2}{r}=\omega^2r$.",
+   r"<b>Lực hướng tâm</b> là hợp lực tác dụng lên vật chuyển động tròn đều, gây ra gia tốc hướng tâm: $F_{ht}=ma_{ht}=\dfrac{mv^2}{r}=m\omega^2r$, hướng vào tâm. Lực hướng tâm không phải là một loại lực mới mà do một hoặc nhiều lực đóng vai trò.",
+   r"Ví dụ: lực hấp dẫn của Trái Đất đóng vai trò lực hướng tâm giữ vệ tinh, Mặt Trăng; lực ma sát nghỉ giữ ô tô khi qua khúc cua trên đường ngang; lực căng dây khi quay vật buộc vào dây; hợp lực của trọng lực và phản lực ở đường cua nghiêng.",
+   r"Ô tô qua khúc cua trên đường ngang: $\mu mg\ge\dfrac{mv^2}{r}$ ⇒ tốc độ tối đa $v_{max}=\sqrt{\mu gr}$; nếu chạy nhanh hơn xe sẽ trượt ra ngoài.",
+  ], S(400, 170, C(140, 85, 70, "s"), D(140, 85), T(140, 102, "O", "t sm it"), D(210, 85), Ar(210, 85, 160, 85, "s a"), T(185, 76, "$\\vec a_{ht}$", "t sm a"),
+      Ar(210, 85, 210, 30, "s"), T(220, 38, "$\\vec v$", "t sm", "start"), D(90.5, 35.5), Ar(90.5, 35.5, 125, 70, "s a"), Ar(90.5, 35.5, 52, 74, "s"),
+      T(330, 60, "$a_{ht}=\\dfrac{v^2}{r}=\\omega^2 r$", "t sm a"), T(330, 110, "$F_{ht}=\\dfrac{mv^2}{r}$", "t sm a"), cap="Gia tốc hướng tâm luôn vuông góc với vận tốc, hướng vào tâm"),
+  [(r"Tính gia tốc và lực hướng tâm", r"$a_{ht}=\dfrac{v^2}{r}=\omega^2r$; $F_{ht}=ma_{ht}$; xác định lực nào đóng vai trò lực hướng tâm.",
+    [(r"Ô tô 1200 kg chạy qua khúc cua (cung tròn bán kính 50 m, đường ngang) với tốc độ 36 km/h. Tính gia tốc hướng tâm và lực ma sát nghỉ cần thiết. Nếu hệ số ma sát nghỉ cực đại là 0,5 ($g=9{,}8\ \mathrm{m/s^2}$) thì xe được chạy tối đa bao nhiêu?", [
+      r"$v=10\ \mathrm{m/s}$: $a_{ht}=\dfrac{10^2}{50}=2\ \mathrm{m/s^2}$.",
+      r"Ma sát nghỉ đóng vai trò lực hướng tâm: $F=ma_{ht}=1200\cdot2=2400\ \mathrm{N}$.",
+      r"$v_{max}=\sqrt{\mu gr}=\sqrt{0{,}5\cdot9{,}8\cdot50}\approx15{,}7\ \mathrm{m/s}\approx56\ \mathrm{km/h}$.",
+      r"Vậy $a_{ht}=2\ \mathrm{m/s^2}$, cần lực ma sát 2400 N, tốc độ tối đa khoảng 56 km/h."]),
+     (r"Một vật 0,1 kg buộc vào dây dài 0,5 m quay tròn đều trên mặt bàn ngang nhẵn, 2 vòng/s. Tính lực căng dây.", [
+      r"$\omega=2\pi f=4\pi\ \mathrm{rad/s}$.",
+      r"Lực căng đóng vai trò lực hướng tâm: $T=m\omega^2r=0{,}1\cdot(4\pi)^2\cdot0{,}5\approx7{,}9\ \mathrm{N}$.",
+      r"Vậy lực căng dây khoảng 7,9 N."])]),
+  ]),
+ ]),
+# ======================= CHƯƠNG VII =======================
+CH(r"Chương VII. Biến dạng của vật rắn. Áp suất chất lỏng", [
+  r"Định luật Hooke: trong giới hạn đàn hồi, $F_{đh}=k|\Delta l|$ ($k$: độ cứng, N/m).",
+  r"Khối lượng riêng $\rho=\dfrac mV$; áp suất $p=\dfrac FS$ (Pa); áp suất chất lỏng ở độ sâu $h$: $p=p_a+\rho gh$.",
+ ], [
+ U(r"Bài 33. Biến dạng của vật rắn", [
+   r"<b>Biến dạng</b> là sự thay đổi hình dạng, kích thước của vật khi chịu lực. <b>Biến dạng đàn hồi</b>: vật lấy lại hình dạng ban đầu khi thôi tác dụng lực (lò xo, dây cao su). <b>Biến dạng dẻo</b> (không đàn hồi): vật không lấy lại được hình dạng ban đầu (đất sét, lò xo bị kéo quá mức). Các kiểu: biến dạng kéo (dãn), nén.",
+   r"<b>Giới hạn đàn hồi</b>: lực lớn nhất mà vật còn biến dạng đàn hồi. Vượt giới hạn đó vật bị biến dạng dẻo, có thể gãy.",
+   r"<b>Lực đàn hồi</b> của lò xo xuất hiện khi lò xo biến dạng, có xu hướng chống lại nguyên nhân gây biến dạng, hướng ngược chiều biến dạng. <b>Độ biến dạng</b> $\Delta l=l-l_0$ ($l_0$: chiều dài tự nhiên).",
+   r"<b>Định luật Hooke</b>: trong giới hạn đàn hồi, độ lớn lực đàn hồi tỉ lệ thuận với độ biến dạng: $F_{đh}=k|\Delta l|$; $k$ là <b>độ cứng</b> của lò xo (N/m), phụ thuộc vật liệu, kích thước. Đồ thị $F$–$\Delta l$ là đường thẳng qua gốc toạ độ, độ dốc bằng $k$. Lò xo treo vật cân bằng: $k\Delta l=mg$.",
+  ], S(400, 170, L(30, 15, 230, 15, "s"), *[L(40 + 14 * i, 15, 33 + 14 * i, 8, "s thin") for i in range(14)],
+      P([(70, 15)] + [(70 + (8 if i % 2 else -8), 25 + 7 * i) for i in range(8)] + [(70, 82)], "s", False), T(70, 100, "$l_0$", "t sm"),
+      P([(170, 15)] + [(170 + (8 if i % 2 else -8), 25 + 10 * i) for i in range(8)] + [(170, 108)], "s", False), R(155, 108, 30, 26, "s f1", 3), T(170, 126, "m", "t sm it"),
+      L(100, 82, 200, 82, "s d"), Ar(205, 85, 205, 105, "s a"), T(212, 99, "$\\Delta l$", "t sm a", "start"),
+      *(lambda g: [g.axes("Δl", "F", ticks=False), L(g.ox, g.oy, g.X(4), g.Y(4), "s a"), T(g.X(3.4) - 8, g.Y(3), "k", "t it a", "end")])(Ax(270, 150, 28, 28, 0, 4.2, 0, 4.4)),
+      cap="Lò xo dãn khi treo vật; lực đàn hồi tỉ lệ với độ biến dạng"),
+  [(r"Áp dụng định luật Hooke", r"Vật treo cân bằng: $k\Delta l=mg$ ⇒ $k=\dfrac{mg}{\Delta l}$; chiều dài mới $l=l_0+\Delta l$. Đổi cm ra m.",
+    [(r"Lò xo có chiều dài tự nhiên 20 cm. Treo vật 0,5 kg thì lò xo dài 25 cm. Lấy $g=10\ \mathrm{m/s^2}$. Tính độ cứng. Treo vật 0,8 kg thì lò xo dài bao nhiêu?", [
+      r"$\Delta l_1=25-20=5$ cm $=0{,}05$ m; $k=\dfrac{mg}{\Delta l_1}=\dfrac{0{,}5\cdot10}{0{,}05}=100\ \mathrm{N/m}$.",
+      r"Treo 0,8 kg: $\Delta l_2=\dfrac{0{,}8\cdot10}{100}=0{,}08$ m $=8$ cm.",
+      r"$l_2=20+8=28$ cm.",
+      r"Vậy $k=100$ N/m; khi treo vật 0,8 kg lò xo dài 28 cm."])]),
+   (r"Đọc đồ thị lực đàn hồi – độ biến dạng", r"Độ cứng bằng độ dốc: $k=\dfrac{F}{\Delta l}$ tại một điểm trên đường thẳng.",
+    [(r"Đồ thị $F$–$\Delta l$ của một lò xo là đường thẳng qua gốc và điểm (4 cm; 2 N). Tính độ cứng và lực cần để lò xo dãn 10 cm.", [
+      r"$k=\dfrac{2}{0{,}04}=50\ \mathrm{N/m}$.",
+      r"$F=k\Delta l=50\cdot0{,}10=5\ \mathrm{N}$ (nếu vẫn trong giới hạn đàn hồi).",
+      r"Vậy $k=50$ N/m, cần lực 5 N để lò xo dãn 10 cm."])]),
+  ]),
+ U(r"Bài 34. Khối lượng riêng. Áp suất chất lỏng", [
+   r"<b>Khối lượng riêng</b> của một chất là khối lượng của một đơn vị thể tích chất đó: $\rho=\dfrac mV$ ($\mathrm{kg/m^3}$). Ví dụ: nước $1000\ \mathrm{kg/m^3}$; sắt $7800\ \mathrm{kg/m^3}$; nhôm $2700\ \mathrm{kg/m^3}$. $1\ \mathrm{g/cm^3}=1000\ \mathrm{kg/m^3}$.",
+   r"<b>Áp suất</b> là độ lớn áp lực trên một đơn vị diện tích bị ép: $p=\dfrac FS$. Đơn vị: pascal ($1\ \mathrm{Pa}=1\ \mathrm{N/m^2}$); $1\ \mathrm{atm}=1{,}013\cdot10^5\ \mathrm{Pa}$.",
+   r"<b>Áp suất chất lỏng</b>: chất lỏng gây áp suất theo mọi hướng lên đáy, thành bình và vật trong lòng nó. Áp suất do cột chất lỏng ở độ sâu $h$: $p=\rho gh$. Áp suất tuyệt đối tại điểm đó: $p=p_a+\rho gh$ ($p_a$: áp suất khí quyển trên mặt thoáng).",
+   r"Chênh lệch áp suất giữa hai điểm có độ sâu chênh nhau $\Delta h$: $\Delta p=\rho g\Delta h$. Các điểm cùng độ sâu trong cùng chất lỏng đứng yên có áp suất bằng nhau (nguyên lí bình thông nhau). Ứng dụng: thiết kế đập nước (chân đập dày hơn), tàu ngầm, thợ lặn.",
+  ], S(400, 160, L(40, 25, 40, 145, "s"), L(40, 145, 240, 145, "s"), L(240, 145, 240, 25, "s"), R(41, 45, 198, 99, "s f2"), L(40, 45, 240, 45, "s"),
+      T(140, 38, "$p_a$", "t sm"), D(170, 110), T(160, 106, "M", "t sm it", "end"), L(150, 45, 150, 110, "s d"), Ar(130, 78, 130, 47, "s thin"), Ar(130, 78, 130, 108, "s thin"), T(122, 82, "h", "t it", "end"),
+      Ar(170, 110, 170, 85, "s a"), Ar(170, 110, 195, 110, "s a"), Ar(170, 110, 170, 135, "s a"),
+      T(320, 60, "$p=p_a+\\rho g h$", "t a"), T(320, 100, "$\\rho=\\dfrac{m}{V}$", "t"), cap="Áp suất chất lỏng tăng theo độ sâu, tác dụng theo mọi hướng"),
+  [(r"Tính khối lượng riêng", r"$\rho=\dfrac mV$; đổi $\mathrm{cm^3}$ ra $\mathrm{m^3}$ ($1\ \mathrm{cm^3}=10^{-6}\ \mathrm{m^3}$); so với bảng để nhận biết chất.",
+    [(r"Một khối kim loại khối lượng 2 kg có thể tích 250 cm³. Tính khối lượng riêng và cho biết đó có thể là kim loại nào.", [
+      r"$V=250\ \mathrm{cm^3}=2{,}5\cdot10^{-4}\ \mathrm{m^3}$.",
+      r"$\rho=\dfrac{2}{2{,}5\cdot10^{-4}}=8000\ \mathrm{kg/m^3}$.",
+      r"Vậy khối lượng riêng là $8000\ \mathrm{kg/m^3}$, gần với thép/sắt ($\approx7800\ \mathrm{kg/m^3}$)."])]),
+   (r"Tính áp suất chất lỏng", r"$p=\rho gh$ (do cột chất lỏng); áp suất tuyệt đối $p=p_a+\rho gh$; $\Delta p=\rho g\Delta h$.",
+    [(r"Một thợ lặn ở độ sâu 20 m dưới mặt biển. Khối lượng riêng nước biển $1030\ \mathrm{kg/m^3}$, $g=9{,}8\ \mathrm{m/s^2}$, áp suất khí quyển $1{,}013\cdot10^5$ Pa. Tính áp suất do nước biển gây ra và áp suất tổng cộng tại độ sâu đó.", [
+      r"$\rho gh=1030\cdot9{,}8\cdot20=201880\ \mathrm{Pa}\approx2{,}02\cdot10^5\ \mathrm{Pa}$.",
+      r"$p=p_a+\rho gh\approx1{,}013\cdot10^5+2{,}02\cdot10^5\approx3{,}03\cdot10^5\ \mathrm{Pa}$.",
+      r"Vậy nước biển gây áp suất khoảng $2{,}02\cdot10^5$ Pa; áp suất tổng cộng khoảng $3{,}03\cdot10^5$ Pa (gần 3 atm)."])]),
+  ]),
+ ]),
+]
+G = {"10": G10}
