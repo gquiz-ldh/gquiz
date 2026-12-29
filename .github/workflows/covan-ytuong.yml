@@ -1,0 +1,46 @@
+# GQUIZ Cố vấn (1/2): mỗi sáng mở một phiếu ý tưởng; viết kế hoạch khi thầy tự mở phiếu ý tưởng.
+# Cần secret GEMINI_API_KEY. Không thay đổi GQUIZ.
+name: Cố vấn – Ý tưởng mới
+
+on:
+  schedule:
+    - cron: "12 23 * * *" # 6:12 sáng giờ Việt Nam
+  workflow_dispatch:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: covan-ytuong-${{ github.event.issue.number || 'ngay' }}
+
+jobs:
+  y-tuong:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, '[Ý tưởng]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
+    steps:
+      - name: Kiểm tra secret
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::Chưa có secret GEMINI_API_KEY nên bỏ qua. Xem covan/HUONG-DAN.md."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          fetch-depth: 40
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+      - name: Nghĩ ý tưởng
+        if: env.HAS_KEY == 'true'
+        run: node covan/ytuong.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ github.event_name != 'issues' && secrets.FIREBASE_SERVICE_ACCOUNT || '' }}

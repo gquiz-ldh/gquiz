@@ -424,6 +424,19 @@ service cloud.firestore {
         && request.resource.data.score >= 0 && request.resource.data.score <= 10;
       allow delete: if isTeacher();
     }
+    // Góp ý cho GQUIZ: mỗi người gửi một góp ý mỗi ngày, gửi rồi không sửa; chỉ quản trị đọc/xoá (phần mềm Cố vấn đọc bằng tài khoản dịch vụ)
+    match /gopy/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && id == request.auth.uid + '__' + string(vnDay())
+        && request.resource.data.keys().hasOnly(['uid', 'role', 'text', 'at'])
+        && request.resource.data.role in ['student', 'teacher']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 300
+        && request.resource.data.at is int
+        && request.resource.data.at > request.time.toMillis() - 600000 && request.resource.data.at < request.time.toMillis() + 600000;
+      allow read, delete: if isAdminMe();
+    }
     // Sổ tay kiến thức: giáo viên thêm / sửa / ẩn bài cho học sinh
     match /ktx/{id} {
       allow read: if signedIn();

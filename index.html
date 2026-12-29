@@ -2131,6 +2131,7 @@ Câu 4: Tính 2³ + √16.
       <div class="row section-gap bt-edit" id="bTopicEdit" hidden></div>
       <div class="qlist" id="bankList"></div>
     </section>
+    <div class="row section-gap" id="gyRow" style="justify-content:center" hidden><button class="btn small" id="gyBtn" type="button">💬 Góp ý cho GQUIZ</button></div>
   </main>
   </div>
 </div>
@@ -2200,6 +2201,18 @@ Câu 4: Tính 2³ + √16.
     <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px"><span class="stat" id="ktxMsg" style="color:var(--bad)"></span><span class="spacer"></span><button class="btn" id="ktxCancel" type="button">Huỷ</button><button class="btn primary" id="ktxSave" type="button">💾 Lưu cho học sinh</button></div>
   </div>
 </div>
+<div class="modal" id="gyModal" hidden>
+  <div class="modal-card pw-card" role="dialog" aria-modal="true" aria-labelledby="gyTitle">
+    <div class="row"><h2 id="gyTitle" style="margin:0">Góp ý cho GQUIZ</h2><span class="spacer"></span><button class="btn small" id="gyClose" type="button">Đóng</button></div>
+    <p class="hint">Em muốn GQUIZ có thêm gì, sửa gì? Đừng ghi tên, số điện thoại hay mật khẩu. Mỗi ngày gửi một góp ý.</p>
+    <form id="gyForm" class="pw-form">
+      <div class="field"><label class="label" for="gyText">Góp ý</label><textarea id="gyText" rows="4" minlength="5" maxlength="300" required placeholder="Ví dụ: Em muốn làm lại các câu vừa sai."></textarea></div>
+      <div class="stat" id="gyMsg" style="color:var(--bad)"></div>
+      <div class="row"><button class="btn primary" id="gySend" type="submit">Gửi góp ý</button></div>
+    </form>
+  </div>
+</div>
+
 <div class="modal" id="pinModal" hidden>
   <div class="modal-card pw-card" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
     <div class="row"><h2 id="pinTitle" style="margin:0">Chế độ giáo viên</h2><span class="spacer"></span><button class="btn small" id="pinClose" type="button">Đóng</button></div>
@@ -16781,6 +16794,27 @@ function instQr() {
   grab(); window.addEventListener("hashchange", grab);
 })();
 window.__quiz = { qr: { handle: (t) => qrHandle(t), scan: () => qrScan(), stop: () => qrStop() }, rw: { dbg: () => ({ K: playKey(), S: curSubject, n: scores.length, subs: [...scSubs.keys()], b: Object.keys(RW.boards || {}).length }), load: (f) => rwLoad(f), me: () => RW.me, after: (r, el) => rwAfterSave(r, el), cert: (o) => rwCert(o) }, bomb: () => ({ BM, BR, sim: BM && BM.sim }), fps: () => ({ FM, FR, F3, FC }), race: () => ({ RR, scene }), mtefToLatex, omml, parseText, normalize, attachImgs, game: () => G, codes: { makeResultCode, parseResultCode }, saveScore: (r) => saveScore(r), auth: () => auth, queue: (pool, round) => makeQueue(pool, round), qKey,  zoo: { mine: () => zooMine(), save: (o) => zooSave(o), scene: () => scene, G: () => G, list: ZOO_ANIMALS, hats: ZOO_HATS, clothes: ZOO_CLOTHES, accs: ZOO_ACCS, prev: (a) => zooPreview(a) }, chal: { CH: () => CH, render: () => chRender(), cmp: (d) => chCmp(d) }, tok: { TK: () => TK, earn: (n, w) => tokEarn(n, w), spend: (n, w) => tokSpend(n, w), bank: () => bank, rq: (p, m) => tokRoomQids(p, m, 'test'), open: (t) => tokOpen(t), vc: (sl) => fVerifyCos(sl), srv: (f) => tokServerCheck(f) }, exam: { ctx: () => exRunCtx, qs: exQs, submit: exSubmit, exams: () => exams, attempts: () => attempts, db: () => db, qType } };
+/* ---- Góp ý cho GQUIZ: mỗi người một góp ý mỗi ngày (gopy/<uid>__<ngày>), chỉ quản trị và phần mềm Cố vấn đọc được ---- */
+try {
+  const gyCan = () => !!(window.GQUIZ_FIREBASE && db && !localMode && auth.id && auth.role !== "guest" && auth.kind !== "local");
+  new MutationObserver(() => { $("gyRow").hidden = !gyCan(); }).observe($("appShell"), { attributes: true, attributeFilter: ["hidden"] });
+  $("gyRow").hidden = !gyCan();
+  $("gyBtn").addEventListener("click", () => { $("gyMsg").textContent = ""; $("gyModal").hidden = false; $("gyText").focus(); });
+  $("gyClose").addEventListener("click", () => { $("gyModal").hidden = true; });
+  $("gyForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const text = $("gyText").value.replace(/\s+/g, " ").trim().slice(0, 300);
+    if (text.length < 5) { $("gyMsg").textContent = "Góp ý ngắn quá, em viết thêm một chút."; return; }
+    if (!gyCan()) { $("gyMsg").textContent = "Cần đăng nhập để gửi góp ý."; return; }
+    const vn = new Date(Date.now() + 7 * 36e5), day = vn.getUTCFullYear() * 10000 + (vn.getUTCMonth() + 1) * 100 + vn.getUTCDate();
+    $("gySend").disabled = true; $("gyMsg").textContent = "";
+    try {
+      await withTimeout(db.doc("gopy/" + auth.id + "__" + day).set({ uid: auth.id, role: isTeacher() ? "teacher" : "student", text, at: Date.now() }), 12000);
+      $("gyText").value = ""; $("gyModal").hidden = true; toast("Đã gửi góp ý. Cảm ơn em!".replace("em", isTeacher() ? "thầy cô" : "em"));
+    } catch (e) { $("gyMsg").textContent = permErr(e) ? "Hôm nay đã gửi góp ý rồi, mai gửi tiếp nhé." : "Chưa gửi được, kiểm tra mạng rồi thử lại."; }
+    $("gySend").disabled = false;
+  });
+} catch (e) { console.warn("GQUIZ góp ý", e); }
 refreshAll();
 initStore();
 })();
