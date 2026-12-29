@@ -1,0 +1,123 @@
+# GQUIZ Cố vấn (2/2): thầy bình luận “duyệt” hoặc “sửa: …” trong phiếu → AI viết bản sửa, chạy thử, mở Pull request để thầy xem.
+# Chỉ khi thầy bấm Merge thì GQUIZ mới thay đổi (hosting.yml tự đưa lên máy chủ).
+name: Cố vấn – Viết bản sửa
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: covan-lam-${{ github.event.issue.number }}-${{ github.event.comment.user.type }}
+
+jobs:
+  viet:
+    # lọc sớm: phiếu của Cố vấn, không phải pull request, người viết không phải máy
+    if: >-
+      !github.event.issue.pull_request && github.event.issue.state == 'open' && github.event.comment.user.type != 'Bot'
+      && contains(github.event.issue.labels.*.name, 'cố vấn')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      xong: ${{ steps.lam.outputs.xong }}
+      so: ${{ steps.lam.outputs.so }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Viết bản sửa và chạy thử
+        id: lam
+        run: node covan/lam.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      - uses: actions/upload-artifact@v4
+        if: steps.lam.outputs.xong == '1'
+        with:
+          name: ket-qua
+          path: ket-qua
+          retention-days: 14
+
+  # Công việc này có quyền ghi nhưng KHÔNG chạy mã do AI viết, chỉ chép đúng 2 tệp.
+  gui:
+    needs: viet
+    if: needs.viet.outputs.xong == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SO: ${{ needs.viet.outputs.so }}
+      NHANH: covan/phieu-${{ needs.viet.outputs.so }}-${{ github.run_id }}
+      HAS_FB: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ket-qua
+          path: ${{ runner.temp }}/kq
+      - name: Mở Pull request
+        id: pr
+        run: |
+          set -e
+          KQ="$RUNNER_TEMP/kq"
+          cp "$KQ/index.html" index.html
+          cp "$KQ/sw.js" sw.js
+          git config user.name "GQUIZ Cố vấn"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$NHANH"
+          git add index.html sw.js
+          git commit -m "Cố vấn: $(cat "$KQ/tieu-de.txt")" -m "Phiếu #$SO"
+          git push origin "$NHANH"
+          # bản cũ của cùng phiếu (nếu có) được đóng lại
+          gh pr list --state open --json number,headRefName --jq ".[] | select(.headRefName | startswith(\"covan/phieu-$SO-\")) | .number" | while read -r n; do gh pr close "$n" --comment "Đã có bản sửa mới hơn." || true; done
+          if URL=$(gh pr create --base "${{ github.event.repository.default_branch }}" --head "$NHANH" --title "$(cat "$KQ/tieu-de.txt")" --body-file "$KQ/mo-ta.md"); then
+            echo "url=$URL" >> "$GITHUB_OUTPUT"
+          else
+            echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$NHANH?expand=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Chuẩn bị bản xem trước
+        if: env.HAS_FB == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/xem/public"
+          cp index.html manifest.webmanifest icon.svg icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png "$RUNNER_TEMP/xem/public/"
+          echo '{"hosting":{"site":"gquiz-167d4","public":"public"}}' > "$RUNNER_TEMP/xem/firebase.json"
+      - uses: google-github-actions/auth@v2
+        if: env.HAS_FB == 'true'
+        continue-on-error: true
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Đưa lên địa chỉ xem trước (tự xoá sau 7 ngày)
+        id: xem
+        if: env.HAS_FB == 'true'
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP/xem"
+          npx --yes firebase-tools@13 hosting:channel:deploy "phieu-$SO" --expires 7d --project gquiz-167d4 --non-interactive --json > kq.json
+          echo "url=$(jq -r '.result | to_entries[0].value.url // empty' kq.json)" >> "$GITHUB_OUTPUT"
+      - name: Báo cho thầy
+        env:
+          PR: ${{ steps.pr.outputs.url }}
+          XEM: ${{ steps.xem.outputs.url }}
+        run: |
+          {
+            echo "✅ Bản sửa đã xong và **chưa** đăng lên GQUIZ."
+            echo
+            if [ -n "$XEM" ]; then echo "1. **Xem thử:** $XEM (dữ liệu là dữ liệu thật, thầy đừng xoá gì khi thử; nếu đăng nhập Google không được thì dùng tài khoản GQUIZ hoặc Chơi thử)"; else echo "1. Chưa tạo được địa chỉ xem thử."; fi
+            echo "2. **Đăng hoặc từ chối:** $PR"
+          } > "$RUNNER_TEMP/bao.md"
+          gh issue comment "$SO" --body-file "$RUNNER_TEMP/bao.md"
+          gh label create "chờ đăng" --color 0E8A16 2>/dev/null || true
+          gh issue edit "$SO" --add-label "chờ đăng" --remove-label "đang làm"

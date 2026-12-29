@@ -1,0 +1,12 @@
+name: 💡 Ý tưởng của thầy cô
+description: Ghi ý tưởng cập nhật GQUIZ, phần mềm sẽ viết thành kế hoạch để thầy duyệt
+title: "[Ý tưởng] "
+labels: ["cố vấn"]
+body:
+  - type: textarea
+    id: y
+    attributes:
+      label: Thầy muốn GQUIZ có thêm hoặc thay đổi điều gì?
+      placeholder: "Ví dụ: Trong tab Ôn tập, học sinh bấm một nút để làm lại đúng những câu vừa sai."
+    validations:
+      required: true
