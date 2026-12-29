@@ -15,6 +15,7 @@
 | `covan/lam.mjs` | Đọc bình luận `duyệt` / `sửa: …` / `bỏ`; AI viết bản sửa, kiểm tra vùng cấm, cú pháp, thử tối đa 3 lần |
 | `covan/thu.mjs` | Chạy trang trong Chrome ngắt mạng, so lỗi với bản đang dùng |
 | `covan/thu-nghiem.mjs` | Bộ thử giả lập: `node covan/thu-nghiem.mjs` |
+| `covan/thu-luat.mjs` | Thử luật `/gopy` trong trình giả lập Firestore (lệnh ở dòng 2 của tệp) |
 | `.github/workflows/covan-*.yml` | Lịch 6:12 sáng và xử lý bình luận, mở Pull request, tạo bản xem trước |
 | `index.html`, `firestore.rules`, `sw.js` | Nút “Góp ý cho GQUIZ” + luật `/gopy` (mỗi người một góp ý mỗi ngày) |
 
@@ -22,12 +23,13 @@ Hướng dẫn cho thầy: `covan/HUONG-DAN.md`.
 
 ## Đã thử / chưa thử
 - Đạt với dịch vụ giả lập: từ ý tưởng tới bản sửa, chặn người lạ, vùng cấm, nút góp ý không gây lỗi mới.
-- **Chưa thử:** Gemini thật, Firestore thật, luật `/gopy` (chưa chạy được trình giả lập Firestore), bản xem trước Firebase Hosting, mở Pull request từ Actions.
+- Luật `/gopy`: 31 phép thử đều đạt trong trình giả lập Firestore (29/12/2026).
+- **Chưa thử:** Gemini thật, Firestore thật, bản xem trước Firebase Hosting, mở Pull request từ Actions.
 
 ## Việc còn lại
-1. Lấy main mới nhất rồi hợp vào nhánh. Nếu `index.html` đổi: tính lại `VER` trong `sw.js` = 10 ký tự đầu SHA-1 của `index.html`, chạy lại bộ thử.
-2. Thử luật `/gopy` bằng trình giả lập Firestore nếu môi trường cho phép.
-3. Mở Pull request; **chỉ thầy bấm Merge** (merge vào main là đưa thẳng lên trang học sinh đang dùng).
+1. (29/12/2026: main vẫn là 9e19b51, chưa cần hợp; kiểm tra lại ngay trước khi mở Pull request.) Lấy main mới nhất rồi hợp vào nhánh. Nếu `index.html` đổi: tính lại `VER` trong `sw.js` = 10 ký tự đầu SHA-1 của `index.html`, chạy lại bộ thử.
+2. ✅ Đã thử luật `/gopy`. Khi sửa luật này thì chạy lại `covan/thu-luat.mjs`.
+3. Hỏi thầy rồi mới mở Pull request; **chỉ thầy bấm Merge** (merge vào main là đưa thẳng lên trang học sinh đang dùng).
 4. Thầy tự tạo secret `GEMINI_API_KEY` và bật quyền mở Pull request cho Actions (`HUONG-DAN.md`). Không hỏi xin khoá trong trò chuyện.
 5. Chạy thử “Cố vấn – Ý tưởng mới” bằng Run workflow, sau đó thử `duyệt` một ý tưởng nhỏ.
 
