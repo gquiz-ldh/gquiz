@@ -26,6 +26,8 @@ aiQ=[{...y,can_cu:"muốn làm lại các câu sai ngay lập tức"},y];
 let r=await go("ytuong.mjs",{FIREBASE_SERVICE_ACCOUNT:sa});assert.equal(r.c,0,r.o);
 const pr=log.find(x=>x[0]==="ai")[2];assert(!/Nguyễn Văn Bí Mật|0912345678|a@b\.vn|UID1/.test(pr));assert(/Phân số.{0,20}30/.test(pr));assert(!/Bí Mật|0912/.test(r.o));
 const post=log.filter(x=>x[0]==="POST");assert.equal(post.length,1);assert(r.o.includes("làm lại")&&r.o.includes("gemini-3.6-flash"));console.log("1 ok",pr.length);
+// 1b lần sau được báo lỗi; chép mãi thì lần thứ ba không gửi góp ý cho AI nữa
+{const p=log.filter(x=>x[0]==="ai").map(x=>x[2]);assert(!p[0].includes("BỊ LOẠI")&&p[1].includes("BỊ LOẠI"));const c={...y,can_cu:"muốn làm lại các câu sai ngay lập tức"};log=[];aiQ=[c,c,y];r=await go("ytuong.mjs",{FIREBASE_SERVICE_ACCOUNT:sa});assert.equal(r.c,0,r.o);const q=log.filter(x=>x[0]==="ai").map(x=>x[2]);assert(q.length===3&&q[1].includes("câu sai ngay lập tức")&&!q[2].includes("câu sai ngay lập tức")&&!q[2].includes("BỊ LOẠI"));assert(log.some(x=>x[0]==="POST"));console.log("1b ok");}
 // 2 đủ phiếu thì nghỉ
 log=[];issues=Array.from({length:5},()=>({state:"open",title:"x",labels:[{name:"chờ duyệt"}]}));r=await go("ytuong.mjs");assert(r.o.includes("nghỉ")&&!log.some(x=>x[0]==="POST"));console.log("2 ok");
 // 2b Google từ chối khoá: báo rõ lý do, không lộ khoá và số dự án
