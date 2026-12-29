@@ -1,5 +1,7 @@
 # Tự động đưa GQUIZ lên máy chủ web riêng Firebase Hosting (https://gquiz-167d4.web.app)
-# mỗi khi trang web thay đổi trên nhánh main. Dùng chung secret FIREBASE_SERVICE_ACCOUNT với workflow rules.
+# mỗi khi trang web thay đổi trên nhánh main.
+# AN TOÀN: chỉ chép đúng các file của trang web vào thư mục riêng _site rồi mới deploy từ đó,
+# nên file khoá đăng nhập (gha-creds-*.json) không bao giờ bị đưa lên máy chủ.
 name: Cập nhật máy chủ web (Firebase Hosting)
 
 on:
@@ -11,7 +13,6 @@ on:
       - manifest.webmanifest
       - "*.png"
       - icon.svg
-      - firebase.json
       - .github/workflows/hosting.yml
   workflow_dispatch:
 
@@ -34,6 +35,32 @@ jobs:
 
       - uses: actions/checkout@v4
         if: env.HAS_KEY == 'true'
+        with:
+          persist-credentials: false
+
+      - name: Chuẩn bị thư mục _site (chỉ file trang web)
+        if: env.HAS_KEY == 'true'
+        run: |
+          mkdir _site
+          cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
+          cat > _site/firebase.json <<'JSON'
+          {
+            "hosting": {
+              "public": "public",
+              "headers": [
+                { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+                { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+                { "source": "/manifest.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] }
+              ]
+            }
+          }
+          JSON
+          mkdir _site/public
+          mv _site/index.html _site/sw.js _site/manifest.webmanifest _site/*.png _site/icon.svg _site/public/
+          echo "Các file sẽ được đưa lên máy chủ:"; ls -la _site/public
+          # Chặn mọi file lạ: chỉ cho phép đúng 8 file trên
+          n=$(find _site/public -type f | wc -l); if [ "$n" != "8" ]; then echo "::error::Thư mục public có $n file, khác 8 – dừng lại"; exit 1; fi
+          if find _site/public -name '*.json' | grep -q .; then echo "::error::Có file .json lạ – dừng lại"; exit 1; fi
 
       - name: Đăng nhập Google Cloud bằng tài khoản dịch vụ
         if: env.HAS_KEY == 'true'
@@ -46,6 +73,9 @@ jobs:
         with:
           node-version: 20
 
-      - name: Deploy Firebase Hosting
+      - name: Deploy Firebase Hosting (từ thư mục _site/public)
         if: env.HAS_KEY == 'true'
-        run: npx --yes firebase-tools@13 deploy --only hosting --project gquiz-167d4 --non-interactive
+        working-directory: _site
+        run: |
+          if find public -name 'gha-creds*' | grep -q .; then echo "::error::Phát hiện file khoá trong public – dừng lại"; exit 1; fi
+          npx --yes firebase-tools@13 deploy --only hosting --project gquiz-167d4 --non-interactive
