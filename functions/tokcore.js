@@ -1,7 +1,7 @@
 /* GQUIZ – lõi xử lý token chạy trên máy chủ (Cloud Functions). Dùng chung cho bản thử nghiệm cục bộ.
    io: { get(path) -> data|null, set(path, data), update(path, data), now() }  – mọi lần đọc phải xong trước khi ghi. */
 "use strict";
-const FREE_T = 200, FREE_S = 100, EARN_CAP = 1000, EARN_MAX = 20, SHARE = 0.8, TIME_MAX = 2, MAX_QS = 300;
+const FREE_T = 1000, FREE_S = 100, EARN_CAP = 1000, EARN_MAX = 20, SHARE = 0.8, TIME_MAX = 2, MAX_QS = 300;
 const SHOP = {
   skin: { gold: 150, ice: 150, fire: 150, ninja: 150, candy: 150, forest: 150 },
   gun: { "g-gold": 120, "g-red": 120, "g-jade": 120, "g-pink": 120, "g-white": 120, "g-camo": 150, "g-tiger": 150, "g-galaxy": 180, "g-neon": 180, "g-rainbow": 200, "g-diamond": 200 },
@@ -27,8 +27,12 @@ function fresh(uid, name, me, now) {
 function daily(w, me, now) {
   const t = vnDay(now);
   if (w.day !== t) { w.day = t; w.free = me.teacher ? FREE_T : FREE_S; }
+  if (me.teacher && (+w.qv || 0) < 2) { w.free = Math.max(+w.free || 0, FREE_T); w.qv = 2; }
   return w;
 }
+/* lì xì Tết: cùng công thức với trang web và firestore.rules (SHA-256 của uid:ngày) */
+const LX_FROM = 20261229, LX_TO = 20270215, LX_TIERS = [[5, 1434], [10, 2458], [20, 3072], [30, 3482], [50, 3768], [80, 3932], [100, 4034], [150, 4075], [200, 4096]];
+function lxAmount(uid, day) { const h = require("crypto").createHash("sha256").update(uid + ":" + day + ":gquiz-lixi").digest("hex"); const r = parseInt(h.slice(0, 3), 16); return LX_TIERS.find(([, c]) => r < c)[0]; }
 function take(w, n) {
   let left = n; const k3 = ["free", "bonus", "paid"];
   for (const k of k3) { const t = Math.min(+w[k] || 0, left); w[k] = r1((+w[k] || 0) - t); left = r1(left - t); }
@@ -67,6 +71,14 @@ async function handle(uid, name, action, data, io) {
         }
       }
       save(true); break;
+    }
+    case "lixi": {
+      if (me.teacher) throw fail("permission-denied", "Lì xì dành cho học sinh");
+      if (today < LX_FROM || today > LX_TO) throw fail("failed-precondition", "Đã hết mùa lì xì Tết");
+      if (w.lxDay === today) throw fail("already-exists", "Hôm nay em đã mở lì xì rồi, mai quay lại nhé");
+      const n = lxAmount(uid, today);
+      w.bonus = r1((+w.bonus || 0) + n); w.earned = r1((+w.earned || 0) + n); w.lxDay = today; w.lxLast = n; w.log = logOf(w, n, "🧧 Lì xì Tết", now); out.add = n;
+      save(); break;
     }
     case "earn": {
       if (me.teacher) throw fail("permission-denied", "Chỉ học sinh mới nhận token thưởng");

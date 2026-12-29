@@ -1,0 +1,9 @@
+libs/
+dist/
+math-quiz.html
+kt_mod.js
+kt_raw.json
+kt_done.json
+kt_preview.html
+__pycache__/
+node_modules/

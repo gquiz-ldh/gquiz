@@ -1,0 +1,40 @@
+// Khi bật máy chủ token (Cloud Functions): thay TOÀN BỘ đoạn "===== Token: ví (wallets)…" trong ../../firestore.rules
+// (từ dòng đó tới ngay trước "===== Thách đấu bạn bè =====") bằng đoạn dưới đây.
+    // ===== Token: chạy trên máy chủ riêng (Cloud Functions "tok", từ v116) =====
+    // Mọi thay đổi ví, phần chia 80/20, vật phẩm, mã nạp và duyệt nạp đều do máy chủ ghi (Admin SDK, không qua luật này).
+    // Máy người dùng chỉ được ĐỌC; không ai tự cộng token cho mình được nữa, kể cả khi sửa mã trang web.
+    function isAdminMe() { return signedIn() && isAdminUid(request.auth.uid); }
+    match /wallets/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdminMe());
+      allow write: if false;
+    }
+    match /tokspend/{sid} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || isAdminMe());
+      allow write: if false;
+    }
+    match /tokentx/{id} {
+      allow read: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid || isAdminMe());
+      allow write: if false;
+    }
+    // Vật phẩm đã mua (công khai cho chủ phòng đối chiếu), máy chủ đồng bộ từ ví
+    match /inv/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    // Yêu cầu nạp bằng chuyển khoản: 10.000 đ = 200 token; người dùng gửi yêu cầu, máy chủ cộng token khi quản trị duyệt
+    match /topups/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdminMe());
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.vnd in [10000, 20000, 50000, 100000, 200000]
+        && request.resource.data.tokens == request.resource.data.vnd / 10000 * 200;
+      allow update: if false;
+      allow delete: if isAdminMe();
+    }
+    // Mã nạp: quản trị tạo và xem; người dùng nhập mã thì máy chủ kiểm tra (không dò mã được từ trình duyệt)
+    match /tcodes/{code} {
+      allow read, create, delete: if isAdminMe();
+      allow update: if false;
+    }
+

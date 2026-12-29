@@ -1,0 +1,51 @@
+const { chromium } = require('playwright'); const crypto = require('crypto');
+const T = [[5, 1434], [10, 2458], [20, 3072], [30, 3482], [50, 3768], [80, 3932], [100, 4034], [150, 4075], [200, 4096]];
+const amt = (u, t) => { const r = parseInt(crypto.createHash('sha256').update(u + ':' + t + ':gquiz-lixi').digest('hex').slice(0, 3), 16); return T.find(([, c]) => r < c)[0]; };
+const d = new Date(Date.now() + 7 * 3600e3), today = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.route(/cdnjs|gstatic|jsdelivr/, r => r.abort());
+  const errs = []; const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+  const url = 'file://' + require('path').resolve(__dirname, '../dist/fbtest.html'), W = (ms) => p.waitForTimeout(ms);
+  const subj = async () => { if (await p.isVisible('#subjModal')) { await p.click('.subj-pick:has-text("Toán")'); await W(300); } };
+  const st = (k) => p.evaluate((k) => JSON.parse(localStorage.__fbdb)[k], k);
+  const R = []; let bad = 0; const ok = (n, c, x = '') => { R.push((c ? '✓ ' : '✗ ') + n + ' ' + x); if (!c) bad++; };
+  await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.goto(url); await W(800);
+  // giáo viên (đầu tiên = quản trị) → đổi thành GV thường có ví cũ 200
+  await p.evaluate(() => { window.__MOCK_GOOGLE = { email: 'co.hoa@gmail.com', name: 'Thầy Hoài' }; }); await p.click('#fbGoogle'); await W(1500);
+  await p.fill('#regName', 'Thầy Hoài'); await p.fill('#regSchool', 'THCS A'); await p.click('#regSave'); await W(700); await subj();
+  const tu = await p.evaluate(() => gqFb.auth.currentUser.uid);
+  await p.evaluate(([uid, t]) => { const d = JSON.parse(localStorage.__fbdb); d['teachers/' + uid].by = 'ADMX'; d['teachers/ADMX'] = { name: 'QT' }; d['wallets/' + uid] = { uid, day: t, free: 137, bonus: 0, paid: 0, items: [], log: [] }; localStorage.__fbdb = JSON.stringify(d); }, [tu, today]);
+  await p.goto(url); await W(2500); await subj();
+  let w = await st('wallets/' + tu);
+  ok('ví GV cũ được nâng lên 1000 ngay', w.free === 1000 && w.qv === 2, `free=${w.free}`);
+  ok('pill GV 1000', (await p.textContent('#tokBal')).trim().replace(/\D/g, '') === '1000', await p.textContent('#tokBal'));
+  ok('GV không thấy nút lì xì', await p.isHidden('#lxBtn'));
+  await p.click('#acctLogout'); await W(1200);
+  // học sinh
+  await p.click('#fbTabReg'); await p.fill('#frUser', 'hs01'); await p.fill('#frPass', 'abc123'); await p.fill('#frPass2', 'abc123'); await p.click('#fbRegBtn'); await W(800);
+  await p.fill('#regName', 'Nguyễn An'); await p.fill('#regClass', '7A'); await p.fill('#regSchool', 'THCS A'); await p.click('#regSave'); await W(1500); await subj();
+  const su = await p.evaluate(() => gqFb.auth.currentUser.uid); const want = amt(su, today);
+  ok('HS thấy nút lì xì', await p.isVisible('#lxBtn'));
+  await p.screenshot({ path: require('os').tmpdir() + '/lx-btn.png' });
+  await p.click('#lxBtn'); await W(400); await p.screenshot({ path: require('os').tmpdir() + '/lx-closed.png' });
+  await p.click('#lxEnv'); await W(2600); await p.screenshot({ path: require('os').tmpdir() + '/lx-open.png' });
+  w = await st('wallets/' + su);
+  ok(`mở bao đúng ${want} token`, w.bonus === want && w.lxDay === today && (w.log[0].why || '').includes('Lì xì'), `bonus=${w.bonus}`);
+  ok('thẻ hiện số token', (await p.textContent('#lxCard')).includes('+' + want), await p.textContent('#lxCard'));
+  ok('earnToday không đổi', (+w.earnToday || 0) === 0);
+  await p.click('#lxEnv'); await W(1500); w = await st('wallets/' + su);
+  ok('bấm lần nữa không cộng thêm', w.bonus === want);
+  await p.click('#lxClose'); await W(300);
+  ok('nút lì xì ẩn sau khi nhận', await p.isHidden('#lxBtn'));
+  await p.goto(url); await W(2500); await subj();
+  ok('tải lại vẫn ẩn', await p.isHidden('#lxBtn'));
+  // điện thoại: ngày mới (giả lập lxDay hôm qua)
+  await p.evaluate(([uid]) => { const d = JSON.parse(localStorage.__fbdb); d['wallets/' + uid].lxDay = 20261228; localStorage.__fbdb = JSON.stringify(d); }, [su]);
+  await p.setViewportSize({ width: 390, height: 800 }); await p.goto(url); await W(2500); await subj();
+  ok('ngày mới lại có bao', await p.isVisible('#lxBtn'));
+  await p.screenshot({ path: require('os').tmpdir() + '/lx-phone-btn.png' });
+  await p.click('#lxBtn'); await W(300); await p.click('#lxEnv'); await W(2600); await p.screenshot({ path: require('os').tmpdir() + '/lx-phone-open.png' });
+  console.log(R.join('\n')); console.log('errors', errs); console.log(bad ? 'FAIL ' + bad : 'ALL OK');
+  await b.close();
+})();
