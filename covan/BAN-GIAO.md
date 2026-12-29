@@ -7,7 +7,7 @@
 - Nguồn ý tưởng: AI tự nghĩ, góp ý của học sinh/giáo viên, số liệu làm bài, thầy tự ghi.
 - Chạy **độc lập với Claude**: GitHub Actions + Gemini bản miễn phí.
 
-## Đã có trong nhánh `covan/phan-mem-co-van` (tách từ main 9e19b51, v116)
+## Đã có trên main (merge ngày 29/12/2026, Pull request 1, 2, 5)
 | Tệp | Việc |
 |---|---|
 | `covan/lib.mjs` | Gọi Gemini (tự chọn Flash mới nhất, hết lượt thì đổi mô hình), GitHub, đọc Firestore, che thông tin riêng, chia mã nguồn thành mục |
@@ -24,14 +24,19 @@ Hướng dẫn cho thầy: `covan/HUONG-DAN.md`.
 ## Đã thử / chưa thử
 - Đạt với dịch vụ giả lập: từ ý tưởng tới bản sửa, chặn người lạ, vùng cấm, nút góp ý không gây lỗi mới.
 - Luật `/gopy`: 31 phép thử đều đạt trong trình giả lập Firestore (29/12/2026).
-- **Chưa thử:** Gemini thật, Firestore thật, bản xem trước Firebase Hosting, mở Pull request từ Actions.
+- Đã chạy thật ngày 29/12/2026: Gemini, đọc Firestore, mở phiếu, viết bản sửa, mở Pull request, tạo bản xem trước.
+- Thầy đã thử nút “Làm lại câu sai” (phiếu 3) bằng tài khoản thật: đạt.
+
+## Bài học
+- Khoá Gemini đầu tiên bị Google từ chối (403), khoá tạo lại thì chạy được.
+- Hết lượt ở mô hình mạnh thì phần mềm tự dùng bản Flash-Lite, chất lượng mã kém hơn.
+- Mỗi lần `sửa: …`, AI viết lại từ đầu trên main, **không thấy** bản sửa trước. Yêu cầu trong phiếu phải tự đủ ý.
+- Bản AI viết đạt phép thử tự động vẫn có thể sai (bản đầu của phiếu 3 dùng chung danh sách cho mọi tài khoản). Đọc mã trước khi thầy merge.
 
 ## Việc còn lại
-1. (29/12/2026: main vẫn là 9e19b51, chưa cần hợp; kiểm tra lại ngay trước khi mở Pull request.) Lấy main mới nhất rồi hợp vào nhánh. Nếu `index.html` đổi: tính lại `VER` trong `sw.js` = 10 ký tự đầu SHA-1 của `index.html`, chạy lại bộ thử.
-2. ✅ Đã thử luật `/gopy`. Khi sửa luật này thì chạy lại `covan/thu-luat.mjs`.
-3. Hỏi thầy rồi mới mở Pull request; **chỉ thầy bấm Merge** (merge vào main là đưa thẳng lên trang học sinh đang dùng).
-4. Thầy tự tạo secret `GEMINI_API_KEY` và bật quyền mở Pull request cho Actions (`HUONG-DAN.md`). Không hỏi xin khoá trong trò chuyện.
-5. Chạy thử “Cố vấn – Ý tưởng mới” bằng Run workflow, sau đó thử `duyệt` một ý tưởng nhỏ.
+1. Xem lịch 6:12 sáng có tự mở phiếu không (chưa chạy lần nào tính tới 29/12/2026).
+2. Khi thầy nhờ: đọc và chạy thử Pull request do Cố vấn mở. Hỏi thầy trước khi mở Pull request; **chỉ thầy bấm Merge** (merge vào main là đưa thẳng lên trang học sinh đang dùng).
+3. Sửa `index.html` thì tính lại `VER` trong `sw.js` = 10 ký tự đầu SHA-1 của `index.html`. Sửa luật `/gopy` thì chạy lại `covan/thu-luat.mjs`.
 
 ## Lưu ý
-Một phiên Claude khác đang phát hành GQUIZ hằng ngày (Sổ tay kiến thức) từ mã nguồn riêng của nó, nên có thể **ghi đè** `index.html` trên main. Phiên đó cần đưa nút góp ý và các thay đổi của Cố vấn vào nguồn của nó trước khi phát hành.
+Một phiên Claude khác đang phát hành GQUIZ hằng ngày (Sổ tay kiến thức) từ mã nguồn riêng của nó, nên có thể **ghi đè** `index.html` trên main. Phiên đó cần đưa nút góp ý, nút “Làm lại câu sai” và các thay đổi của Cố vấn vào nguồn của nó trước khi phát hành.
