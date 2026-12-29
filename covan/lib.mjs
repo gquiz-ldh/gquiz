@@ -48,10 +48,17 @@ async function layModel() {
   if (!dsModel.length) throw new Error("Không tìm thấy mô hình Gemini Flash nào cho khoá này.");
   return dsModel;
 }
+// Lý do Google từ chối; che khoá, số dự án và liên kết vì nhật ký công khai
+async function lyDoGoogle(r) {
+  try {
+    const e = JSON.parse(await r.text()).error || {}, ma = (e.details || []).map((d) => d.reason).find(Boolean) || e.status || "";
+    return ` ${ma} – ${chePII(String(e.message || "").replaceAll(env.GEMINI_API_KEY, "[khoá]").replace(/projects?[ /][\w-]+/gi, "dự án").replace(/\d{6,}/g, "[số]")).slice(0, 200)}`;
+  } catch (e) { return ""; }
+}
 // Hết lượt miễn phí ở mô hình này thì tự chuyển sang mô hình kế tiếp
 export async function hoiAI(noiDung, { json = false } = {}) {
   if (!env.GEMINI_API_KEY) throw new Error("Chưa có secret GEMINI_API_KEY. Xem covan/HUONG-DAN.md, bước 1.");
-  const loi = [];
+  const loi = [], ma = [];
   for (const m of await layModel()) {
     for (let lan = 0; lan < 2; lan++) {
       let r;
@@ -67,12 +74,13 @@ export async function hoiAI(noiDung, { json = false } = {}) {
         if (t && c.finishReason !== "MAX_TOKENS") { console.log("AI:", m); return t; }
         loi.push(`${m}: trả lời trống hoặc bị cắt`); break;
       }
-      loi.push(`${m}: ${r.status}`);
+      ma.push(r.status); loi.push(`${m}: ${r.status}${await lyDoGoogle(r)}`);
       if (r.status >= 500 && lan === 0) { await ngu(+env.CHO_MS || 15000); continue; }
       break;
     }
   }
-  throw new Error("AI chưa trả lời được (có thể đã hết lượt miễn phí hôm nay): " + loi.join("; "));
+  const vi = ma.includes(429) ? " (có thể đã hết lượt miễn phí hôm nay)" : ma.length && ma.every((x) => x === 401 || x === 403) ? " vì Google từ chối khoá GEMINI_API_KEY. Hãy tạo khoá mới bằng Gmail cá nhân, xem covan/HUONG-DAN.md" : "";
+  throw new Error(`AI chưa trả lời được${vi}: ` + loi.join("; "));
 }
 export function docJson(t) {
   const s = t.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "");

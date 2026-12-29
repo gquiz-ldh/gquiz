@@ -2,10 +2,10 @@ import http from "node:http"; import fs from "node:fs"; import crypto from "node
 // Thử toàn bộ quy trình với AI, GitHub, Firestore GIẢ LẬP: node covan/thu-nghiem.mjs (cần Chrome)
 import {execFileSync} from "node:child_process"; const R=process.cwd();
 const {privateKey}=crypto.generateKeyPairSync("rsa",{modulusLength:2048,privateKeyEncoding:{type:"pkcs8",format:"pem"},publicKeyEncoding:{type:"spki",format:"pem"}});
-let log=[],aiQ=[],perm={thay:"admin",la:"read"},comments=[],issues=[],status429=true;
+let log=[],aiQ=[],perm={thay:"admin",la:"read"},comments=[],issues=[],status429=true,cam403=false;
 const sv=http.createServer(async(q,s)=>{let b="";for await(const c of q)b+=c;const u=decodeURIComponent(q.url);const j=(o,c=200)=>{s.statusCode=c;s.setHeader("content-type","application/json");s.end(JSON.stringify(o))};
  if(u.startsWith("/gem/models?"))return j({models:["gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite","gemini-3.8-flash-tts","gemini-4-argon"].map(n=>({name:"models/"+n,supportedGenerationMethods:["generateContent"]}))});
- if(u.startsWith("/gem/")){ if(u.includes("3.8-flash")&&status429)return j({error:1},429); const p=JSON.parse(b).contents[0].parts[0].text; log.push(["ai",u,p]); const a=aiQ.shift(); return j({candidates:[{finishReason:"STOP",content:{parts:[{text:typeof a==="string"?a:JSON.stringify(a)}]}}]});}
+ if(u.startsWith("/gem/")){ if(cam403)return j({error:{code:403,status:"PERMISSION_DENIED",message:"Project 123456789012 bị chặn, khoá KHOABIMAT"}},403); if(u.includes("3.8-flash")&&status429)return j({error:1},429); const p=JSON.parse(b).contents[0].parts[0].text; log.push(["ai",u,p]); const a=aiQ.shift(); return j({candidates:[{finishReason:"STOP",content:{parts:[{text:typeof a==="string"?a:JSON.stringify(a)}]}}]});}
  if(u==="/token")return j({access_token:"x"});
  if(u.includes(":runQuery")){const c=JSON.parse(b).structuredQuery.from[0].collectionId;const f=o=>({document:{fields:conv(o)}});
   if(c==="skills")return j(Array.from({length:6},(_,i)=>f({uid:"UID"+i,name:"Nguyễn Văn Bí Mật",t:{a:{s:"Toán",n:"Phân số",r:3,c:10}}})));
@@ -28,6 +28,8 @@ const pr=log.find(x=>x[0]==="ai")[2];assert(!/Nguyễn Văn Bí Mật|0912345678
 const post=log.filter(x=>x[0]==="POST");assert.equal(post.length,1);assert(r.o.includes("làm lại")&&r.o.includes("gemini-3.6-flash"));console.log("1 ok",pr.length);
 // 2 đủ phiếu thì nghỉ
 log=[];issues=Array.from({length:5},()=>({state:"open",title:"x",labels:[{name:"chờ duyệt"}]}));r=await go("ytuong.mjs");assert(r.o.includes("nghỉ")&&!log.some(x=>x[0]==="POST"));console.log("2 ok");
+// 2b Google từ chối khoá: báo rõ lý do, không lộ khoá và số dự án
+issues=[];cam403=true;r=await go("ytuong.mjs");cam403=false;assert(r.c===1&&/từ chối khoá/.test(r.o)&&/PERMISSION_DENIED/.test(r.o)&&!/hết lượt|KHOABIMAT|123456789012/.test(r.o),r.o);console.log("2b ok");
 // 3 lệnh từ người lạ / không phải lệnh
 const ev=(b,u="thay",t="💡 Đếm")=>{fs.writeFileSync("/tmp/ev.json",JSON.stringify({sender:{login:u},issue:{number:7,title:t,body:"nd"},comment:{body:b,user:{login:u}}}));fs.writeFileSync("/tmp/out","");return{GITHUB_EVENT_PATH:"/tmp/ev.json",GITHUB_OUTPUT:"/tmp/out"}};
 log=[];r=await go("lam.mjs",ev("duyệt","la"));assert(r.c===0&&log.length===0);r=await go("lam.mjs",ev("hay quá"));assert(log.length===0);r=await go("lam.mjs",ev("bỏ"));assert(log.some(x=>x[2]?.state==="closed"));console.log("3 ok");
