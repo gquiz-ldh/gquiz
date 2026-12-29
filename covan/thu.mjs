@@ -35,7 +35,7 @@ export async function chay(html, { kiem = "", anh = "" } = {}) {
       if (anh) { const s = await goi("Page.captureScreenshot", { format: "png" }); if (s.data) fs.writeFileSync(path.join(anh, v + ".png"), Buffer.from(s.data, "base64")); }
     }
     let kq = null;
-    if (kiem) { try { kq = (await js(`(async()=>{${kiem}\n})()`)) === true ? true : "phép thử không trả về true"; } catch (e) { kq = e.message; } }
+    if (kiem) { try { const v = await js(`(async()=>{${kiem}\n})()`); kq = v === true ? true : `KIEM_TRA trả về ${JSON.stringify(v) ?? "undefined"} thay vì true, không rõ điều kiện nào sai. Có thể chính KIEM_TRA viết sai: hãy viết lại đơn giản hơn, mỗi điều kiện sai thì throw new Error nói rõ.`; } catch (e) { kq = e.message; } }
     return { loi, trong, kiem: kq };
   } finally { try { ws?.close(); } catch (e) {} cr.kill("SIGKILL"); sv.close(); sv.closeAllConnections?.(); await ngu(300); fs.rmSync(tm, { recursive: true, force: true, maxRetries: 5 }); }
 }
