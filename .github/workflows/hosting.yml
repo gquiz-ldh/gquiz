@@ -1,4 +1,4 @@
-# Tự động đưa GQUIZ lên máy chủ web riêng Firebase Hosting (https://gquiz-167d4.web.app)
+# Tự động đưa GQUIZ lên máy chủ web riêng Firebase Hosting (https://gquizvn.web.app và https://gquiz-167d4.web.app)
 # mỗi khi trang web thay đổi trên nhánh main.
 # AN TOÀN: chỉ chép đúng các file của trang web vào thư mục riêng _site rồi mới deploy từ đó,
 # nên file khoá đăng nhập (gha-creds-*.json) không bao giờ bị đưa lên máy chủ.
@@ -45,14 +45,26 @@ jobs:
           cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
           cat > _site/firebase.json <<'JSON'
           {
-            "hosting": {
-              "public": "public",
-              "headers": [
-                { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-                { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-                { "source": "/manifest.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] }
-              ]
-            }
+            "hosting": [
+              {
+                "site": "gquizvn",
+                "public": "public",
+                "headers": [
+                  { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+                  { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+                  { "source": "/manifest.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] }
+                ]
+              },
+              {
+                "site": "gquiz-167d4",
+                "public": "public",
+                "headers": [
+                  { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+                  { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+                  { "source": "/manifest.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] }
+                ]
+              }
+            ]
           }
           JSON
           mkdir _site/public
