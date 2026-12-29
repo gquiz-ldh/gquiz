@@ -393,6 +393,10 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
       allow write: if signedIn() && request.auth.uid == uid;
     }
+    // Kiểm tra miệng: danh sách tên học sinh giáo viên tự thêm theo lớp (chỉ giáo viên đọc/ghi)
+    match /oralcls/{id} {
+      allow read, write: if isTeacher();
+    }
     // Kiểm tra miệng: chỉ giáo viên ghi điểm; học sinh chỉ đọc điểm miệng của chính mình
     match /oral/{id} {
       allow read: if isTeacher() || (signedIn() && resource.data.uid == request.auth.uid);
