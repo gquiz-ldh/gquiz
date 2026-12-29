@@ -1,0 +1,66 @@
+# Tự động đưa máy chủ token (thư mục functions/) lên Cloud Functions mỗi khi mã trong đó thay đổi trên nhánh main.
+# Dùng chung secret FIREBASE_SERVICE_ACCOUNT. Chỉ deploy từ thư mục sạch _fn (5 file mã nguồn), không bao giờ deploy thư mục gốc.
+name: Cập nhật máy chủ token (Cloud Functions)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - functions/**
+      - .github/workflows/functions.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: functions
+  cancel-in-progress: false
+
+jobs:
+  deploy-functions:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Kiểm tra secret
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::Chưa có secret FIREBASE_SERVICE_ACCOUNT nên bỏ qua."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          persist-credentials: false
+
+      - name: Chuẩn bị thư mục deploy sạch
+        if: env.HAS_KEY == 'true'
+        run: |
+          set -e
+          mkdir -p _fn/functions
+          cp functions/index.js functions/run.js functions/tokcore.js functions/package.json functions/package-lock.json _fn/functions/
+          echo '{"functions":[{"source":"functions","codebase":"default","runtime":"nodejs22","ignore":["node_modules",".git","*.log"]}]}' > _fn/firebase.json
+          n=$(ls _fn/functions | wc -l)
+          echo "found $n files in functions"
+          [ "$n" = "5" ] || { echo "::error::Sai số file"; exit 1; }
+          if find _fn -name 'gha-creds*' | grep -q .; then echo "::error::Có file khoá trong thư mục deploy"; exit 1; fi
+
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+
+      - name: Cài thư viện cho máy chủ
+        if: env.HAS_KEY == 'true'
+        working-directory: _fn/functions
+        run: npm ci --no-audit --no-fund
+
+      - name: Đăng nhập Google Cloud bằng tài khoản dịch vụ
+        if: env.HAS_KEY == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy Cloud Functions
+        if: env.HAS_KEY == 'true'
+        working-directory: _fn
+        run: npx --yes firebase-tools@14 deploy --only functions --project gquiz-167d4 --non-interactive --force
