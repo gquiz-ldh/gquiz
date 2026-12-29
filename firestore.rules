@@ -186,7 +186,7 @@ service cloud.firestore {
       return t.year() * 10000 + t.month() * 100 + t.day();
     }
     function isAdminMe() { return signedIn() && isAdminUid(request.auth.uid); }
-    function quotaOf(uid) { return exists(/databases/$(database)/documents/teachers/$(uid)) ? 200 : 100; }
+    function quotaOf(uid) { return exists(/databases/$(database)/documents/teachers/$(uid)) ? 1000 : 100; }
     function walletAfter() { return getAfter(/databases/$(database)/documents/wallets/$(request.auth.uid)).data; }
     function walletBefore() { return get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data; }
     // (chia thành nhiều hàm nhỏ: Firebase cho mỗi hàm tối đa 10 biến)
@@ -197,7 +197,23 @@ service cloud.firestore {
       return n.uid == o.uid
         && n.free >= 0 && n.bonus >= 0 && n.paid >= 0
         && (n.day == o.day || n.day == vnDay())
-        && (n.day != o.day ? n.free <= quotaOf(uid) : n.free <= o.free);
+        && (n.day != o.day ? n.free <= quotaOf(uid) : n.free <= o.free
+            // v116: ví giáo viên cũ được nâng lên mức 1000 ngay, đúng một lần
+            || (isTeacher() && o.get('qv', 0) < 2 && n.get('qv', 0) == 2 && n.free <= quotaOf(uid)));
+    }
+    // Lì xì Tết (29/12/2026 – 15/2/2027): mỗi học sinh một bao/ngày; số token do SHA-256(uid:ngày) quyết định, 5–200, càng cao càng hiếm
+    function hx(c) { return {'0':0,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'a':10,'b':11,'c':12,'d':13,'e':14,'f':15}[c]; }
+    function lxR(uid, t) { let h = hashing.sha256((uid + ':' + string(t) + ':gquiz-lixi').toUtf8()).toHexString().lower(); return hx(h[0]) * 256 + hx(h[1]) * 16 + hx(h[2]); }
+    function lxOf(r) {
+      return r < 1434 ? 5 : r < 2458 ? 10 : r < 3072 ? 20 : r < 3482 ? 30 : r < 3768 ? 50 : r < 3932 ? 80 : r < 4034 ? 100 : r < 4075 ? 150 : 200;
+    }
+    function lixiOk(uid, o, n, up) {
+      let t = vnDay();
+      return !isTeacher() && t >= 20261229 && t <= 20270215
+        && n.get('lxDay', 0) == t && o.get('lxDay', 0) != t
+        && n.get('earnToday', 0) == o.get('earnToday', 0) && n.get('earnDay', 0) == o.get('earnDay', 0)
+        && n.get('lastTx', '') == o.get('lastTx', '')
+        && up >= lxOf(lxR(uid, t)) - 0.01 && up <= lxOf(lxR(uid, t)) + 0.01;
     }
     function bonusOk(uid, o, n) {
       let up = n.bonus - o.bonus;
@@ -205,6 +221,7 @@ service cloud.firestore {
       let prevEarn = o.get('earnDay', 0) == today ? o.get('earnToday', 0) : 0;
       let txId = n.get('lastTx', '');
       return up <= 0
+        || lixiOk(uid, o, n, up)
         // học sinh tự kiếm: tối đa 20 mỗi lần, 100 mỗi ngày
         || (!isTeacher() && up <= 20 && n.get('earnDay', 0) == today
             && n.get('earnToday', 0) == prevEarn + up && n.get('earnToday', 0) <= 1000)
