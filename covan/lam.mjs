@@ -75,7 +75,7 @@ QUY TẮC:
 MẪU TRẢ LỜI, không thêm gì khác:
 <TOM_TAT>2–4 câu tiếng Việt cho thầy giáo: đã đổi gì, xem ở đâu</TOM_TAT>
 <CACH_THU>3–5 gạch đầu dòng: cách thầy tự thử</CACH_THU>
-<KIEM_TRA>thân hàm async JavaScript chạy trong trang khi vào bằng nút Chơi thử (khách, không mạng), dùng document để xác nhận tính năng có mặt, kết thúc bằng return true. Nếu tính năng chỉ hiện với giáo viên thì chỉ kiểm tra phần tử tồn tại.</KIEM_TRA>
+<KIEM_TRA>thân hàm async JavaScript chạy trong trang khi vào bằng nút Chơi thử (khách, không mạng), dùng document để xác nhận tính năng có mặt, kết thúc bằng return true. Nếu tính năng chỉ hiện với giáo viên thì chỉ kiểm tra phần tử tồn tại. Hàm và biến của ứng dụng nằm trong hàm bọc nên KIEM_TRA không gọi được, chỉ dùng document, localStorage, location.hash và thao tác bấm nút; đổi màn hình thì chờ 500 ms. Không return false: điều kiện nào sai thì throw new Error('nói rõ điều gì sai, giá trị thực tế').</KIEM_TRA>
 rồi một hoặc nhiều khối (đoạn TIM chép đúng từng ký tự và chỉ có một chỗ trong tệp):
 <<<<<<< TIM
 mã cũ
