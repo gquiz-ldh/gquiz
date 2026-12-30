@@ -193,7 +193,7 @@ async function xpPreload(secs) {
 }
 /* ---- Công thức: TeX → MathML (MathJax) → OMML (Word Equation) ---- */
 const XP_NARY = "∑∏∐∫∬∭∮⋃⋂⋁⋀";
-function xpOmml(tex) {
+function xpOmml(tex, asTable) {
   let mml;
   try { mml = window.MathJax.tex2mml(tex, { display: false }); } catch (er) { return null; }
   const doc = new DOMParser().parseFromString(mml.replace(/&nbsp;/g, "&#160;"), "application/xml");
@@ -260,8 +260,17 @@ function xpOmml(tex) {
       default: return k.length ? seq(k) : n.textContent ? run(n.textContent, "p") : "";
     }
   }
+  if (asTable) {
+    const t = doc.getElementsByTagName("mtable")[0]; if (!t) return null;
+    return K(t).filter((r) => /mtr|mlabeledtr/.test(r.localName)).map((r) => K(r).map((c) => {
+      const plain = [...c.getElementsByTagName("*")].every((x) => /^(mtext|mn|mrow|mstyle|mtd|TeXAtom|mo)$/.test(x.localName)) && !c.getElementsByTagName("mo").length;
+      return plain ? { t: c.textContent.replace(/\u00a0/g, " ").trim() } : { om: `<m:oMath>${cv(c)}</m:oMath>` };
+    }));
+  }
   return `<m:oMath>${cv(doc.documentElement)}</m:oMath>`;
 }
+/* bảng kẻ khung viết bằng \begin{array}{|c|c|}…\hline → in thành bảng thật */
+const xpIsGrid = (tex) => /^\s*\\begin\{array\}\s*\{[^}]*\|/.test(tex) || /^\s*\\begin\{array\}[\s\S]*\\hline[\s\S]*\\end\{array\}\s*$/.test(tex);
 /* ---- Gói .docx: zip không nén ---- */
 let xpCrcT = null;
 function xpCrc(u8) {
@@ -313,7 +322,22 @@ async function xpDocx(secs) {
     }
     return s;
   };
+  const grid = (rows, wTw) => {
+    const nc = Math.max(1, ...rows.map((r) => r.length)), w = Math.min(wTw, nc * 1500), cw = Math.floor(w / nc);
+    const bd = ["top", "left", "bottom", "right", "insideH", "insideV"].map((x) => `<w:${x} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join("");
+    return `<w:tbl><w:tblPr><w:tblW w:w="${cw * nc}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${Array(nc).fill(`<w:gridCol w:w="${cw}"/>`).join("")}</w:tblGrid>` +
+      rows.map((r) => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${Array.from({ length: nc }, (_, i) => { const c = r[i] || { t: "" }; return `<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="20" w:after="20"/><w:jc w:val="center"/></w:pPr>${c.om || (c.t ? `<w:r><w:t xml:space="preserve">${xpEscX(c.t)}</w:t></w:r>` : "")}</w:p></w:tc>`; }).join("")}</w:tr>`).join("") + `</w:tbl>`;
+  };
   const para = async (p, keep, wTw = CW) => {
+    const gi = p.r.findIndex((x) => x.m != null && xpIsGrid(x.m));
+    if (gi >= 0) {
+      const rows = xpOmml(p.r[gi].m, true);
+      if (rows && rows.length) {
+        const trim = (a) => { a = a.slice(); while (a.length && a[0].br) a.shift(); while (a.length && a[a.length - 1].br) a.pop(); return a; };
+        const before = trim(p.r.slice(0, gi)), after = trim(p.r.slice(gi + 1));
+        return (before.length ? await para({ ...p, r: before }, true, wTw) : "") + grid(rows, wTw) + (after.length ? await para({ ...p, r: after, sp: 0 }, keep, wTw) : '<w:p><w:pPr><w:spacing w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>');
+      }
+    }
     const jc = { c: "center", r: "right", j: "both" }[p.al];
     const ppr = `<w:pPr>${keep ? "<w:keepNext/>" : ""}<w:spacing w:before="${(p.sp || 0) * 20}" w:after="40"/>${p.ind ? '<w:ind w:left="284"/>' : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>`;
     return `<w:p>${ppr}${await runs(p.r, p, wTw)}</w:p>`;
@@ -371,14 +395,15 @@ const XP_CSS = `.xp-pg{width:${XP_PW}px;height:${XP_PH}px;background:#fff;color:
 .xp-pg p,.xp-m p{margin:0 0 3px}.xp-m{width:${XP_PW - XP_ML - XP_MR}px;font:17px/1.4 "${XP_FONT}","Times",serif;color:#000;background:#fff}
 .xp-c{text-align:center}.xp-r{text-align:right}.xp-j{text-align:justify}.xp-ind{padding-left:19px}
 .xp-t{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 6px}.xp-t td{vertical-align:top;padding:1px 4px 1px 0}.xp-t.bd td{border:1px solid #000;padding:2px 5px}.xp-t td.sh{background:#e7e6e6}
-.xp-t td.c{text-align:center}.xp-ln{height:26px;border-bottom:1.5px dotted #000;margin:0}.xp-img{max-width:100%;display:inline-block;vertical-align:middle}.xp-ft{position:absolute;right:${XP_MR}px;bottom:30px;font-style:italic;font-size:13px}
+.xp-t td.c{text-align:center}.xp-grid{display:block;text-align:center;margin:5px 0;text-align-last:center}.xp-ln{height:26px;border-bottom:1.5px dotted #000;margin:0}.xp-img{max-width:100%;display:inline-block;vertical-align:middle}.xp-ft{position:absolute;right:${XP_MR}px;bottom:30px;font-style:italic;font-size:13px}
 mjx-container{display:inline-block!important;margin:0!important}mjx-container svg{vertical-align:middle;overflow:visible}`;
 async function xpHtmlRuns(r, p) {
   const frag = document.createDocumentFragment();
-  for (const x of r) {
-    if (x.br) frag.appendChild(document.createElement("br"));
+  for (let xi = 0; xi < r.length; xi++) {
+    const x = r[xi], nearGrid = (j) => r[j] && r[j].m != null && xpIsGrid(r[j].m);
+    if (x.br) { if (!nearGrid(xi - 1) && !nearGrid(xi + 1)) frag.appendChild(document.createElement("br")); }
     else if (x.img) { const im = await xpImg(x.img); if (im) { const el = document.createElement("img"); el.className = "xp-img"; el.src = im.dataUrl; const maxW = (XP_PW - XP_ML - XP_MR) * (x.maxw || 0.7), k = Math.min(1, maxW / im.w, 320 / im.h); el.width = Math.round(im.w * k); el.height = Math.round(im.h * k); frag.appendChild(el); } }
-    else if (x.m != null) { try { const n = window.MathJax.tex2svg(x.m, { display: false }); n.querySelectorAll("mjx-assistive-mml").forEach((a) => a.remove()); frag.appendChild(n); } catch (er) { frag.appendChild(document.createTextNode("$" + x.m + "$")); } }
+    else if (x.m != null) { try { const g = xpIsGrid(x.m), n = window.MathJax.tex2svg(g ? "\\def\\arraystretch{1.35}" + x.m : x.m, { display: false }); n.querySelectorAll("mjx-assistive-mml").forEach((a) => a.remove()); if (g) { const d = document.createElement("div"); d.className = "xp-grid"; d.appendChild(n); frag.appendChild(d); } else frag.appendChild(n); } catch (er) { frag.appendChild(document.createTextNode("$" + x.m + "$")); } }
     else if (x.t) { let el = document.createTextNode(x.t); const b = x.b || p.b, i = x.i || p.i; if (b || i || x.sz || p.sz) { const s = document.createElement("span"); if (b) s.style.fontWeight = "bold"; if (i) s.style.fontStyle = "italic"; if (x.sz || p.sz) s.style.fontSize = Math.round((x.sz || p.sz) * 1.31) + "px"; s.appendChild(el); el = s; } frag.appendChild(el); }
   }
   return frag;
@@ -423,9 +448,10 @@ function xpPageEl(pg) {
   const d = document.createElement("div"); d.className = "xp-pg"; pg.els.forEach((e) => d.appendChild(e));
   const f = document.createElement("div"); f.className = "xp-ft"; f.textContent = pg.foot; d.appendChild(f); return d;
 }
+function xpMjCss() { try { return window.MathJax.svgStylesheet().textContent || ""; } catch (er) { return ""; } }
 async function xpRaster(pg, scale = 2) {
   const d = xpPageEl(pg); d.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
-  const st = document.createElement("style"); st.textContent = XP_CSS; d.insertBefore(st, d.firstChild);
+  const st = document.createElement("style"); st.textContent = xpMjCss() + XP_CSS; d.insertBefore(st, d.firstChild);
   const xml = new XMLSerializer().serializeToString(d);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${XP_PW}" height="${XP_PH}"><foreignObject x="0" y="0" width="100%" height="100%">${xml}</foreignObject></svg>`;
   const im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await im.decode();
@@ -458,7 +484,7 @@ function xpPdf(imgs) {
 async function xpPrint(pages) {
   const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
   document.body.appendChild(fr);
-  const d = fr.contentDocument; d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><style>${XP_CSS}@page{size:A4;margin:0}body{margin:0}.xp-pg{page-break-after:always}</style></head><body></body></html>`); d.close();
+  const d = fr.contentDocument; d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><style>${xpMjCss()}${XP_CSS}@page{size:A4;margin:0}body{margin:0}.xp-pg{page-break-after:always}</style></head><body></body></html>`); d.close();
   pages.forEach((pg) => d.body.appendChild(d.importNode(xpPageEl(pg), true)));
   await new Promise((r) => setTimeout(r, 300));
   fr.contentWindow.focus(); fr.contentWindow.print();
