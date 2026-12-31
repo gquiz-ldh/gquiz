@@ -32,7 +32,9 @@ CSS = '''details.kt-unit.hid { opacity: .7; border-style: dashed; }
 .ktp-sol { margin-top: 10px; padding: 10px 12px; border-left: 4px solid var(--accent); background: var(--paper); border-radius: 0 10px 10px 0; }
 .ktp-res { text-align: center; padding: 10px; }
 .ktp-big { font-size: 48px; }
-.ktp-gap { color: var(--accent); letter-spacing: 2px; }'''
+.ktp-gap { color: var(--accent); letter-spacing: 2px; }
+.ktp-hints { margin: 6px 0 10px; padding: 8px 12px 8px 30px; background: #fff8e1; border: 1.5px dashed #e0b84c; border-radius: 10px; }
+.ktp-hints li { margin: 4px 0; }'''
 for old, new in [
   ('<div class="modal" id="subjModal" hidden>', HTML + '<div class="modal" id="subjModal" hidden>'),
   ('details.kt-unit.hid { opacity: .7; border-style: dashed; }', CSS),

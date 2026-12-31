@@ -1443,6 +1443,8 @@ details.kt-unit.hid { opacity: .7; border-style: dashed; }
 .ktp-res { text-align: center; padding: 10px; }
 .ktp-big { font-size: 48px; }
 .ktp-gap { color: var(--accent); letter-spacing: 2px; }
+.ktp-hints { margin: 6px 0 10px; padding: 8px 12px 8px 30px; background: #fff8e1; border: 1.5px dashed #e0b84c; border-radius: 10px; }
+.ktp-hints li { margin: 4px 0; }
 .kt-un { color: var(--accent-deep); font-weight: 800; white-space: nowrap; } :root[data-gq="dark"] .kt-un { color: var(--accent); }
 .kt-ut { flex: 1 1 200px; min-width: 0; }
 .kt-sumb, .kt-ub { padding: 2px 14px 14px; }
@@ -17276,7 +17278,29 @@ function ktpBankFor(u, c) {
   return sc.sort((a, b) => b[0] - a[0]).slice(0, 30).map((x) => x[1]);
 }
 /* ví dụ trong bài → câu tự kiểm tra (đề, lời giải) */
-function ktpExamples(u) { const out = []; (u.d || []).forEach((x) => (x.v || []).forEach((e) => { if (e && e[0]) out.push({ ex: 1, q: e[0], a: e[1], dt: x.t || "" }); })); return out; }
+/* ví dụ trong bài → câu tự kiểm tra MỨC DỄ: ít bước, đề ngắn, ví dụ đầu của dạng đầu được ưu tiên */
+const ktpRealSteps = (a) => Array.isArray(a) ? a.filter((x) => !x.startsWith("#") && !/^Vậy\b/.test(x)) : [];
+function ktpExamples(u) {
+  const out = [];
+  (u.d || []).forEach((x, di) => (x.v || []).forEach((e, vi) => {
+    if (!e || !e[0]) return;
+    const ns = Array.isArray(e[1]) ? ktpRealSteps(e[1]).length : 3, ql = ktPlain(e[0]).length, al = Array.isArray(e[1]) ? ktPlain(e[1].join(" ")).length : ktPlain(e[1] || "").length;
+    out.push({ ex: 1, q: e[0], a: e[1], dt: x.t || "", m: x.m || "", sc: ns + ql / 120 + al / 400 + vi * 0.6 + di * 0.25 });
+  }));
+  out.sort((a, b) => a.sc - b.sc);
+  const easy = out.filter((x) => Array.isArray(x.a) && ktpRealSteps(x.a).length <= 4 && ktPlain(x.q).length <= 320);
+  return easy.length ? easy : out.slice(0, 1);
+}
+/* gợi ý cho một bước: chỉ nêu việc cần làm, giấu kết quả */
+function ktpStepHint(x) {
+  let inM = false;
+  for (let k = 0; k < x.length; k++) { const ch = x[k]; if (ch === "$") { inM = !inM; continue; } if (inM) continue; if ((ch === ":" || ch === "⇒" || ch === "→") && k >= 6) return x.slice(0, k).trim() + " …"; }
+  const p = x.indexOf("$"); if (p >= 12) return x.slice(0, p).trim().replace(/[,;]$/, "") + " …";
+  const m = /^\$([^$]*?)=/.exec(x); if (m && m[1].trim()) return "Tính $" + m[1].trim() + " = \\ldots$";
+  if (/^\$/.test(x)) return "Viết biểu thức / phương trình của bước này rồi biến đổi tiếp.";
+  const c = x.search(/[;,]/); if (c >= 15) return x.slice(0, c).trim() + " …";
+  const w = ktPlain(x).split(/\s+/); return w.length > 6 ? w.slice(0, Math.ceil(w.length / 2)).join(" ") + " …" : "Nhớ lại kiến thức cần nhớ của bài để làm bước này.";
+}
 /* “Kiến thức cần nhớ” → câu điền khuyết 4 phương án: che thuật ngữ in đậm, phương án nhiễu là thuật ngữ khác cùng chương */
 const KTP_LABEL = /^(khái niệm|định nghĩa|tính chất|ví dụ|lưu ý|chú ý|cách|từ vựng|ngữ pháp|kí hiệu|ký hiệu|công thức|phân loại|ứng dụng|đặc điểm|cấu tạo|ý nghĩa|nhận biết|dấu hiệu|nhận xét|kết luận|quy tắc|các bước|bước|mẹo|ghi nhớ|tóm tắt|nội dung|vai trò|nguyên nhân|kết quả|hệ quả|bối cảnh|diễn biến)/i;
 const ktpTerms = (h) => [...String(h || "").matchAll(/<b>([^<]{2,60})<\/b>/g)].map((m) => m[1].trim()).filter((t) => t.length >= 2 && !/[.:;]$/.test(t) && !KTP_LABEL.test(ktPlain(t).trim()) && !/^[\d\s.,%]+$/.test(t));
@@ -17306,7 +17330,7 @@ function ktpItems(u, c) {
   const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const bk = ktpBankFor(u, c), top = shuf(bk.slice(0, 12)).slice(0, KTP_N), items = top.map((q) => ({ q }));
   if (items.length < KTP_N) {
-    const ex = shuf(ktpExamples(u)), cz = shuf(ktpCloze(u, c)), need = KTP_N - items.length;
+    const ex = shuf(ktpExamples(u).slice(0, 4)), cz = shuf(ktpCloze(u, c)), need = KTP_N - items.length;
     const nEx = Math.min(ex.length, Math.max(need - cz.length, Math.min(2, need)));
     cz.slice(0, need - nEx).forEach((x) => items.push(x));
     ex.slice(0, nEx).forEach((x) => items.push(x));
@@ -17481,17 +17505,24 @@ function ktpShow() {
     return;
   }
   if (it.ex) {
-    head.innerHTML = `<div class="hint">✍️ Tự kiểm tra – ví dụ trong bài${it.dt ? ": " + it.dt : ""}</div><div class="ktp-qt">${it.q}</div><p class="hint">Em tự làm ra giấy, rồi bấm “Xem lời giải” để đối chiếu.</p>`;
+    const steps = Array.isArray(it.a) ? it.a.filter((x) => !x.startsWith("#") && !/^Vậy\b/.test(x)) : [];
+    head.innerHTML = `<div class="hint">✍️ Tự kiểm tra – ví dụ trong bài${it.dt ? ": " + it.dt : ""} <span class="chip lv-de">Mức độ: Dễ</span></div><div class="ktp-qt">${it.q}</div><p class="hint">Em tự làm ra giấy theo từng bước. Bí ở đâu thì bấm “Gợi ý” để được hướng dẫn bước tiếp theo, làm xong bấm “Xem lời giải” để đối chiếu.</p>`;
     box.appendChild(head); typeset(head);
+    const hints = []; if (it.m) hints.push(["Cách làm", it.m]); steps.forEach((x, k) => hints.push(["Bước " + (k + 1), ktpStepHint(x)]));
+    const hl = document.createElement("ol"); hl.className = "ktp-hints"; hl.hidden = true;
     const sol = document.createElement("div"); sol.className = "ktp-sol"; sol.hidden = true; sol.innerHTML = `<b>Lời giải:</b> ` + ktSteps(it.a);
     const row = document.createElement("div"); row.className = "row"; row.style.gap = "8px";
+    const hb = document.createElement("button"); hb.type = "button"; hb.className = "btn"; let hn = 0;
+    const lab = () => { hb.textContent = hn ? `💡 Gợi ý tiếp (còn ${hints.length - hn})` : "💡 Gợi ý"; hb.hidden = hn >= hints.length; };
+    lab();
+    hb.onclick = () => { const [t, x] = hints[hn++]; const li = document.createElement("li"); li.innerHTML = `<b>${t}:</b> ${x}`; hl.appendChild(li); hl.hidden = false; typeset(li); it.hints = hn; lab(); };
     const see = document.createElement("button"); see.type = "button"; see.className = "btn"; see.textContent = "👀 Xem lời giải";
     const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn primary"; yes.textContent = "✓ Em làm đúng"; yes.hidden = true;
     const no = document.createElement("button"); no.type = "button"; no.className = "btn"; no.textContent = "✗ Em làm chưa đúng"; no.hidden = true;
-    see.onclick = () => { sol.hidden = false; typeset(sol); see.hidden = true; yes.hidden = no.hidden = false; };
+    see.onclick = () => { sol.hidden = false; typeset(sol); see.hidden = hb.hidden = true; yes.hidden = no.hidden = false; };
     yes.onclick = () => { yes.disabled = no.disabled = true; done(true); };
-    no.onclick = () => { yes.disabled = no.disabled = true; done(false); };
-    row.append(see, yes, no); box.append(row, sol, fb);
+    no.onclick = () => { yes.disabled = no.disabled = true; const sp = document.createElement("span"); sp.textContent = "Không sao! Đọc kĩ lời giải từng bước, rồi thử tự làm lại ví dụ này mà không nhìn lời giải nhé."; done(false, sp); };
+    row.append(hb, see, yes, no); box.append(hl, row, sol, fb);
     return;
   }
   const q = it.q, t = qType(q);
