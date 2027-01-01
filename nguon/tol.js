@@ -4,9 +4,9 @@ const FILE = process.argv[2] || (process.cwd() + '/math-quiz.html');
 const W = (p, ms = 600) => p.waitForTimeout(ms);
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } });
-  await ctx.route('https://cdnjs.cloudflare.com/**', r => { const u = r.request().url(); const path = u.includes('/mathjax/') ? 'libs/mj/package/' + u.split('/mathjax/3.2.2/')[1] : null; if (!path) return r.abort(); r.fulfill({ path, contentType: 'application/javascript' }); });
+  await ctx.route('https://cdnjs.cloudflare.com/**', r => { const u = r.request().url(); const path = u.includes('/mathjax/') ? __dirname + '/libs/mj/package/' + u.split('/mathjax/3.2.2/')[1] : null; if (!path) return r.abort(); r.fulfill({ path, contentType: 'application/javascript' }); });
   await ctx.route('https://cdn.jsdelivr.net/**', r => r.abort());
-  const mock = fs.readFileSync('mock_live.js', 'utf8'), errs = [];
+  const mock = fs.readFileSync(__dirname + '/kiem-thu/mock-claude.js', 'utf8'), errs = [];
   async function open(who, name, cls) {
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message)); p.on('dialog', d => d.accept());
     await p.addInitScript(who + mock); await p.goto('file://' + FILE); await W(p, 1500);
@@ -45,7 +45,7 @@ const W = (p, ms = 600) => p.waitForTimeout(ms);
   // trò chuyện
   await s.fill('#olChatIn', 'Em chào cô ạ'); await s.click('#olChatSend'); await W(t, 1800); r.tChat = await t.textContent('#olChat').then(x => x.slice(0, 60));
   await t.click('#olChatTg'); await W(s, 1800); r.sChatOff = await s.isVisible('#olChatOff');
-  await t.screenshot({ path: 'xp_out/ol_t_live.png' }); await s.screenshot({ path: 'xp_out/ol_s_live.png' });
+  await t.screenshot({ path: (process.env.OUT || '/tmp') + '/ol_t_live.png' }); await s.screenshot({ path: (process.env.OUT || '/tmp') + '/ol_s_live.png' });
   // tin nhắn riêng
   await s.click('#olToDm'); await W(s, 800); await s.fill('#olDmIn', 'Thưa cô, bài 3 em chưa hiểu ạ'); await s.click('#olDmSend'); await W(t, 2000);
   r.tBadge = await t.textContent('#olBadge');
@@ -53,7 +53,7 @@ const W = (p, ms = 600) => p.waitForTimeout(ms);
   await t.click('#olThreads [data-th]'); await W(t, 800); await t.fill('#olDmIn', 'Em xem lại ví dụ 2 trong sổ tay nhé'); await t.click('#olDmSend'); await W(t, 800);
   await t.fill('#olAnnTxt', 'Thứ Bảy học online lúc 8 giờ'); await t.click('#olAnnSend'); await W(s, 2000);
   r.sThread = await s.textContent('#olThread').then(x => x.slice(0, 120)); r.sAnn = await s.textContent('#olAnn').then(x => x.slice(0, 80));
-  await t.screenshot({ path: 'xp_out/ol_t_msg.png' }); await s.screenshot({ path: 'xp_out/ol_s_msg.png' });
+  await t.screenshot({ path: (process.env.OUT || '/tmp') + '/ol_t_msg.png' }); await s.screenshot({ path: (process.env.OUT || '/tmp') + '/ol_s_msg.png' });
   // kết thúc
   await t.click('#olSeg button[data-s="live"]'); await W(t, 600); await t.click('#olEnd'); await W(t, 1500);
   r.tPast = await t.textContent('#olPast').then(x => x.slice(0, 120));

@@ -421,6 +421,8 @@ div.optbtn { cursor: default; }
 .ol-th.on { border-color: var(--accent); background: var(--card); }
 .ol-th.un b { color: var(--accent); }
 .ol-pastrow { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.ol-linkbox { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ol-linkbox canvas { border-radius: 10px; border: 1px solid var(--line); background: #fff; }
 .ol-card input:not([type=checkbox]):not([type=radio]), .ol-card select { padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; background: var(--card); color: var(--ink); box-sizing: border-box; }
 
 .offline #bScope, .offline #bBulkRow, .offline #bNote { display: none !important; }
@@ -17632,14 +17634,29 @@ if (window.__MOCK) window.__ktp = { items: ktpItems, mine: ktpMine, cz: ktpCloze
    dm/{uid}, dm/{uid}/m/{id}  tin nhắn riêng giữa một học sinh và thầy cô của trường
    ann/{id}             thông báo lớp (giáo viên ghi)
    Không có gọi video trong ứng dụng: giáo viên dán link Google Meet / Zoom / Jitsi, học sinh bấm để vào. */
-const OL = { seg: "live", key: "", subs: [], sessAll: [], past: [], pres: [], chat: [], sessSid: "", sessSubs: [], joined: "", hb: null, dmMeta: [], dmMsgs: [], dmOpen: "", dmSub: null, myMsgs: [], myMeta: null, ann: [], cls: "", built: "", pick: "", seenSess: {}, lastMsgAt: 0, tick: null };
+const OL = { cu: "", linked: "", dmxMeta: [], seg: "live", key: "", subs: [], sessAll: [], past: [], pres: [], chat: [], sessSid: "", sessSubs: [], joined: "", hb: null, dmMeta: [], dmMsgs: [], dmOpen: "", dmSub: null, myMsgs: [], myMeta: null, ann: [], cls: "", built: "", pick: "", seenSess: {}, lastMsgAt: 0, tick: null };
 try { OL.cls = localStorage.getItem("gquiz-ol-cls") || ""; } catch (e) {}
 const olNow = () => Date.now();
 const olT = (ms) => ms ? new Date(ms).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
 const olD = (ms) => ms ? new Date(ms).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) + " " + olT(ms) : "";
 const olMyCls = () => String((auth.profile && auth.profile.cls) || "");
 const olOk = () => !!(db && auth.id && auth.role !== "guest");
-const olCanDm = () => olOk() && auth.kind !== "local";
+const olLocal = () => auth.kind === "local";
+/* tài khoản lớp (chỉ có ở bản Claude): hộp thư nằm trong vùng riêng của tài khoản Claude đang dùng, tách theo tên đăng nhập;
+   dmx/acc~<tên>~<mã tài khoản Claude> là mục lục để giáo viên thấy. Bản Claude không cho "ghi được mà không đọc được",
+   nên mục lục chỉ có tên, lớp, thời điểm (không có nội dung tin), và đường tới hộp thư luôn lấy từ tên mục, không lấy từ dữ liệu trong mục */
+const olCanDm = () => olOk() && (!olLocal() || olCuOk(OL.cu));
+const olAccU = () => safeId(auth.user || String(auth.id || "").replace(/^acc:/, ""));
+const olCuOk = (cu) => /^[A-Za-z0-9_\-]{1,120}$/.test(String(cu || ""));
+const olAccId = (u, cu) => "acc~" + u + "~" + cu;
+const olParseAcc = (id) => { const m = /^acc~([a-z0-9._]{1,40})~([A-Za-z0-9_\-]{1,120})$/.exec(String(id || "")); return m ? { u: m[1], cu: m[2] } : null; };
+const olThOf = (m) => { const a = olParseAcc(m && m.id); return a ? { id: m.id, rec: "dmx/" + m.id, base: "dm/" + a.cu + "/a/" + a.u, cu: a.cu, u: a.u } : { id: m.id, rec: "dm/" + m.id, base: "dm/" + m.id }; };
+const olMyTh = () => olLocal() ? (olCuOk(OL.cu) ? olThOf({ id: olAccId(olAccU(), OL.cu) }) : null) : olThOf({ id: auth.id });
+const olInbox = () => OL.dmMeta.concat(OL.dmxMeta).sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0));
+const OL_URL = (sid) => APP_URL + "#lop=" + sid;
+/* hộp thư để giáo viên nhắn: học sinh tài khoản riêng → mã của em; tài khoản lớp → máy em đã dùng (từ điểm danh hoặc từ tin em đã gửi) */
+const olPDm = (p) => { const id = String(p && p.uid || ""); if (!id) return ""; if (!id.startsWith("acc:")) return id; const u = safeId(id.slice(4)); return olCuOk(p.cu) && olParseAcc(olAccId(u, p.cu)) ? olAccId(u, p.cu) : ""; };
+const olRosterDm = (rid) => { rid = String(rid || ""); if (!rid.startsWith("acc:")) return rid; const u = safeId(rid.slice(4)); const m = olInbox().find((x) => x.u === u && olParseAcc(x.id)); return m ? m.id : ""; };
 const olId = () => olNow().toString(36) + Math.random().toString(36).slice(2, 7);
 const olSkOk = (d) => { const sk = ktSk(); return !FB || !sk || !d.sk || d.sk === sk; };
 const olOnline = (p) => p && p.at && olNow() - p.at < 75000;
@@ -17647,14 +17664,14 @@ const olLink = (u) => /^https:\/\/[^\s"'<>]+$/i.test(String(u || "").trim()) ? S
 const olTxt = (t) => esc(String(t || "")).replace(/\n/g, "<br>");
 const olSess = () => OL.sessAll.filter(olSkOk);
 const olMine = () => olSess().find((s) => s.by === auth.id) || null;
-const olForMe = () => olSess().filter((s) => !s.cls || exClsMatch(s.cls, olMyCls()));
+const olForMe = () => olSess().filter((s) => !s.cls || exClsMatch(s.cls, olMyCls()) || s.id === OL.linked);
 const olCur = () => isTeacher() ? olMine() : (olSess().find((s) => s.id === OL.joined) || null);
 /* ---- đăng ký nhận dữ liệu ---- */
 function olUnsub() {
   OL.subs.forEach((f) => { try { f(); } catch (e) {} }); OL.subs = [];
   if (OL.dmSub) { try { OL.dmSub(); } catch (e) {} OL.dmSub = null; }
   olSessWatch(""); olLeave(true);
-  Object.assign(OL, { sessAll: [], past: [], dmMeta: [], dmMsgs: [], dmOpen: "", myMsgs: [], myMeta: null, ann: [], built: "" });
+  Object.assign(OL, { sessAll: [], past: [], dmMeta: [], dmxMeta: [], dmMsgs: [], dmOpen: "", myMsgs: [], myMeta: null, ann: [], built: "" });
 }
 function olSubscribe() {
   const key = olOk() ? auth.id + "|" + auth.role : "";
@@ -17665,10 +17682,18 @@ function olSubscribe() {
   sub(db.collection("ann"), (snap) => { OL.ann = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).filter(olSkOk).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 40); olChanged("msg"); });
   if (isTeacher()) {
     sub(db.collection("olc").where("by", "==", auth.id), (snap) => { OL.past = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).filter((s) => !s.on).sort((a, b) => (b.startAt || 0) - (a.startAt || 0)).slice(0, 15); olChanged("live"); });
-    sub(db.collection("dm"), (snap) => { OL.dmMeta = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).filter(olSkOk).sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0)); olChanged("msg"); });
-  } else if (olCanDm()) {
-    sub(db.doc("dm/" + auth.id), (sn) => { OL.myMeta = sn && sn.exists ? sn.data() : null; olChanged("msg"); });
-    sub(db.collection("dm/" + auth.id + "/m").orderBy("at", "desc").limit(100), (snap) => {
+    sub(db.collection("dm"), (snap) => { OL.dmMeta = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).filter(olSkOk); olChanged("msg"); });
+    if (!FB) sub(db.collection("dmx"), (snap) => { OL.dmxMeta = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).filter((m) => olParseAcc(m.id) && olSkOk(m)).map((m) => ({ ...m, u: olParseAcc(m.id).u, lastT: m.lastBy === "t" ? "Thầy cô đã trả lời" : "Tin nhắn mới – bấm để xem" })); olChanged("msg"); });
+  } else if (olLocal()) {
+    if (!FB) (async () => { let me = null; try { me = userCap && userCap.me ? await withTimeout(userCap.me(), 10000) : null; } catch (e) {} if (!me || !me.id || OL.key !== key) return; OL.cu = String(me.id); olStuDmSub(sub); olChanged("msg"); olChanged("live"); if (OL.joined) olPresUpd({ cu: OL.cu }, true); })();
+  } else olStuDmSub(sub);
+  if (!OL.tick) OL.tick = setInterval(() => { if (olViewing("live") && olCur()) olUpdate(); }, 15000);
+}
+function olStuDmSub(sub) {
+  const th = olMyTh(); if (!th) return;
+  {
+    sub(db.doc(th.base), (sn) => { OL.myMeta = sn && sn.exists ? sn.data() : null; olChanged("msg"); });
+    sub(db.collection(th.base + "/m").orderBy("at", "desc").limit(100), (snap) => {
       const prev = OL.lastMsgAt; OL.myMsgs = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => (a.at || 0) - (b.at || 0));
       const lastT = OL.myMsgs.filter((m) => m.by === "t").pop();
       if (lastT && prev && lastT.at > prev && !olViewing("msg")) toast("💬 " + (lastT.name || "Thầy cô") + " vừa nhắn: " + String(lastT.t || "").slice(0, 60));
@@ -17676,13 +17701,13 @@ function olSubscribe() {
       olChanged("msg");
     });
   }
-  if (!OL.tick) OL.tick = setInterval(() => { if (olViewing("live") && olCur()) olUpdate(); }, 15000);
 }
 const olViewing = (seg) => !$("view-online").hidden && (!seg || OL.seg === seg);
 function olAfterSess() {
   if (!isTeacher()) {
     olForMe().forEach((s) => { if (!OL.seenSess[s.id]) { OL.seenSess[s.id] = 1; if (!olViewing("live")) toast("🔴 " + (s.cls ? "Lớp " + s.cls : "Lớp em") + " đang học trực tuyến: " + (s.title || "") + " – mở mục Lớp online để vào lớp"); } });
     if (OL.joined && !olForMe().some((s) => s.id === OL.joined)) { olLeave(); toast("Buổi học trực tuyến đã kết thúc"); }
+    if (OL.linked && !OL.joined && olSess().some((s) => s.id === OL.linked)) { const sid = OL.linked; try { localStorage.removeItem("gquiz-ol-link"); } catch (e) {} setTimeout(() => olJoin(sid), 0); }
   }
   const cur = olCur(); olSessWatch(cur ? cur.id : "");
   olChanged("live");
@@ -17697,7 +17722,7 @@ function olSessWatch(sid) {
 function olChanged(seg) { olBadge(); if (olViewing(seg)) olUpdate(); }
 /* ---- số trên tab ---- */
 function olUnread() {
-  if (isTeacher()) return OL.dmMeta.filter((m) => m.lastBy === "s" && (m.lastAt || 0) > (m.seenT || 0)).length;
+  if (isTeacher()) return olInbox().filter((m) => m.lastBy === "s" && (m.lastAt || 0) > (m.seenT || 0)).length;
   const seen = (OL.myMeta && OL.myMeta.seenS) || 0;
   let annSeen = 0; try { annSeen = +localStorage.getItem("gquiz-ol-ann-" + auth.id) || 0; } catch (e) {}
   return OL.myMsgs.filter((m) => m.by === "t" && m.at > seen).length + olAnnMine().filter((a) => a.at > annSeen).length;
@@ -17726,19 +17751,21 @@ function olTeachLive(box) {
       box.innerHTML = `<div class="card ol-card"><h3>🔴 Mở buổi học trực tuyến</h3>
         <div class="ol-form"><label>Lớp <input id="olFCls" placeholder="VD: 8A (gõ 8 = cả khối 8)" maxlength="20"></label>
         <label>Tiêu đề buổi học <input id="olFTitle" placeholder="VD: Ôn tập chương I – Đa thức" maxlength="120"></label>
-        <label>Link phòng video (không bắt buộc) <input id="olFLink" placeholder="https://meet.google.com/… hoặc Zoom, Jitsi" maxlength="300"></label></div>
-        <p class="hint">GQUIZ không tự gọi video. Thầy cô tạo phòng trên Google Meet, Zoom hoặc Jitsi rồi dán link vào đây, học sinh bấm một nút là vào phòng. Trong GQUIZ thầy cô đưa nội dung lên bảng chung, hỏi cả lớp và xem ngay kết quả, điểm danh, xem ai giơ tay, trò chuyện với lớp.</p>
+        <label>Link phòng video (không bắt buộc) <span class="row" style="gap:6px"><input id="olFLink" placeholder="https://meet.google.com/… hoặc Zoom, Jitsi" maxlength="300" style="flex:1"><button type="button" class="btn small" id="olJitsi" title="Tạo một phòng video Jitsi riêng cho buổi học">🎥 Tạo phòng riêng</button></span></label></div>
+        <p class="hint">Bấm <b>🎥 Tạo phòng riêng</b> để có ngay một phòng video Jitsi miễn phí, tên phòng ngẫu nhiên khó đoán (thầy cô vào phòng trước, Jitsi có thể yêu cầu đăng nhập Google một lần để làm chủ phòng; học sinh vào sau không cần tài khoản). Sau khi bắt đầu, bấm <b>🔗 Link vào lớp</b> để gửi link hoặc mã QR cho học sinh qua Zalo: bấm là vào thẳng buổi học. GQUIZ không tự gọi video. Thầy cô tạo phòng trên Google Meet, Zoom hoặc Jitsi rồi dán link vào đây, học sinh bấm một nút là vào phòng. Trong GQUIZ thầy cô đưa nội dung lên bảng chung, hỏi cả lớp và xem ngay kết quả, điểm danh, xem ai giơ tay, trò chuyện với lớp.</p>
         <button type="button" class="btn primary" id="olStart">Bắt đầu buổi học</button></div>
         <div class="card ol-card"><h3>📚 Buổi học đã dạy</h3><div id="olPast"></div></div>`;
       $("olFCls").value = OL.cls;
       $("olStart").onclick = olStart;
+      $("olJitsi").onclick = () => { const cls = ($("olFCls").value.trim() || "Lop").replace(/[^A-Za-z0-9]/g, ""); const r = Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => "abcdefghjkmnpqrstuvwxyz23456789"[x % 31]).join(""); $("olFLink").value = "https://meet.jit.si/GQUIZ-" + cls + "-" + r; };
     }
     olPastRender();
     return;
   }
   if (OL.built !== "t-on-" + s.id) {
     OL.built = "t-on-" + s.id;
-    box.innerHTML = `<div class="card ol-card ol-headcard"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="ol-dot"></span><b id="olHT"></b><span class="hint" id="olHS"></span><span class="spacer"></span><span id="olVid"></span><button type="button" class="btn small" id="olChatTg"></button><button type="button" class="btn small danger" id="olEnd">Kết thúc buổi học</button></div></div>
+    box.innerHTML = `<div class="card ol-card ol-headcard"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="ol-dot"></span><b id="olHT"></b><span class="hint" id="olHS"></span><span class="spacer"></span><span id="olVid"></span><button type="button" class="btn small" id="olLinkB">🔗 Link vào lớp</button><button type="button" class="btn small" id="olChatTg"></button><button type="button" class="btn small danger" id="olEnd">Kết thúc buổi học</button></div>
+      <div id="olLinkBox" class="ol-linkbox" hidden><canvas id="olQr" width="200" height="200"></canvas><div style="flex:1;min-width:220px"><b>Link vào lớp của buổi học này</b><div class="row" style="gap:6px;margin:6px 0"><input id="olLinkIn" readonly style="flex:1"><button type="button" class="btn small primary" id="olLinkCopy">Sao chép</button></div><p class="hint">Gửi link qua Zalo / Messenger hoặc chiếu mã QR lên màn hình. Học sinh bấm link là mở thẳng buổi học (cần đăng nhập GQUIZ; em ở lớp khác vẫn vào được nếu có link). Link hết tác dụng khi thầy cô kết thúc buổi học.</p></div></div></div>
       <div class="ol-grid"><div>
         <div class="card ol-card"><h3>🧑‍🏫 Bảng chung</h3><div id="olBoard" class="ol-board"></div><div id="olStats"></div>
           <div class="ol-tools"><textarea id="olTxt" rows="3" placeholder="Gõ nội dung, đề bài, lời dặn… (dùng $…$ cho công thức)"></textarea>
@@ -17749,13 +17776,16 @@ function olTeachLive(box) {
         <div class="card ol-card"><h3>💬 Trò chuyện của lớp</h3><div id="olChat" class="ol-chat"></div><div class="row ol-send"><input id="olChatIn" maxlength="500" placeholder="Nhắn cho cả lớp…"><button type="button" class="btn primary small" id="olChatSend">Gửi</button></div></div>
       </div></div>`;
     $("olEnd").onclick = olEnd;
+    $("olLinkIn").value = OL_URL(s.id);
+    $("olLinkB").onclick = () => { const b = $("olLinkBox"); b.hidden = !b.hidden; if (!b.hidden) liveQr($("olQr"), OL_URL(s.id)).catch(() => {}); };
+    $("olLinkCopy").onclick = () => { const inp = $("olLinkIn"); try { navigator.clipboard.writeText(inp.value).then(() => toast("Đã sao chép link vào lớp"), () => { inp.select(); toast("Nhấn Ctrl+C để sao chép"); }); } catch (e) { inp.select(); toast("Nhấn Ctrl+C để sao chép"); } };
     $("olChatTg").onclick = () => olSessUpd({ chat: !olMine().chat });
     $("olPutTxt").onclick = () => { const t = $("olTxt").value.trim(); if (!t) return toast("Gõ nội dung trước đã"); olBoardSet({ t: "text", text: t.slice(0, 3000) }); };
     $("olPoll").onclick = () => { const a = $("olPollAns").value; olBoardSet({ t: "poll", text: $("olTxt").value.trim().slice(0, 1000), ans: a === "" ? -1 : +a }); };
     $("olClear").onclick = () => olBoardSet(null);
     $("olQSearch").oninput = olQPick; olQPick();
     olChatWire();
-    $("olPeople").onclick = (ev) => { const b = ev.target.closest("button[data-low]"); if (b) db.doc("olcp/" + b.dataset.low).update({ hand: 0 }).catch(() => {}); const m = ev.target.closest("button[data-dm]"); if (m) { OL.seg = "msg"; OL.dmOpen = m.dataset.dm; olDmOpen(m.dataset.dm, m.dataset.name, m.dataset.cls); olRender(); } };
+    $("olPeople").onclick = (ev) => { const b = ev.target.closest("button[data-low]"); if (b) db.doc("olcp/" + b.dataset.low).update({ hand: 0 }).catch(() => {}); const m = ev.target.closest("button[data-dm]"); if (m) { OL.seg = "msg"; olDmOpen(m.dataset.dm, m.dataset.name, m.dataset.cls); olRender(); } };
   }
   $("olHT").textContent = (s.title || "Buổi học") + (s.cls ? " · Lớp " + s.cls : "");
   $("olHS").textContent = `bắt đầu ${olT(s.startAt)} · đã ${Math.max(1, Math.round((olNow() - s.startAt) / 60000))} phút`;
@@ -17835,7 +17865,7 @@ function olPeopleRender(s) {
   const on = OL.pres.filter(olOnline), hands = on.filter((p) => p.hand).sort((a, b) => a.hand - b.hand), joined = new Set(OL.pres.map((p) => p.uid));
   const absent = olRoster(s.cls).filter((r) => !joined.has(r.id));
   $("olPCount").textContent = `· ${on.length} em đang trong lớp`;
-  const chip = (p) => `<span class="chip ol-p${olOnline(p) ? " on" : ""}" title="${olOnline(p) ? "Đang trong lớp" : "Đã rời lớp"}">${esc(p.name || "HS")}${p.cls ? ` <small>${esc(p.cls)}</small>` : ""}${p.uid && !String(p.uid).startsWith("acc:") ? ` <button type="button" class="ol-x" data-dm="${esc(p.uid)}" data-name="${esc(p.name || "")}" data-cls="${esc(p.cls || "")}" title="Nhắn riêng">✉️</button>` : ""}</span>`;
+  const chip = (p) => `<span class="chip ol-p${olOnline(p) ? " on" : ""}" title="${olOnline(p) ? "Đang trong lớp" : "Đã rời lớp"}">${esc(p.name || "HS")}${p.cls ? ` <small>${esc(p.cls)}</small>` : ""}${olPDm(p) ? ` <button type="button" class="ol-x" data-dm="${esc(olPDm(p))}" data-name="${esc(p.name || "")}" data-cls="${esc(p.cls || "")}" title="Nhắn riêng">✉️</button>` : ""}</span>`;
   box.innerHTML = (hands.length ? `<div class="ol-hands"><b>✋ Đang giơ tay:</b> ${hands.map((p) => `<span class="chip ol-hand">${esc(p.name)} <small>${olT(p.hand)}</small> <button type="button" class="btn small" data-low="${esc(p.id)}">Hạ tay</button></span>`).join(" ")}</div>` : "")
     + `<div class="ol-plist">${OL.pres.length ? OL.pres.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", "vi")).map(chip).join(" ") : `<span class="hint">Chưa có học sinh nào vào lớp.</span>`}</div>`
     + (absent.length ? `<details class="ol-abs"><summary>Chưa vào lớp (${absent.length})</summary>${absent.map((r) => `<span class="chip">${esc(r.name)}</span>`).join(" ")}</details>` : "");
@@ -17936,7 +17966,7 @@ async function olJoin(sid) {
   const s = olSess().find((x) => x.id === sid); if (!s) return;
   OL.joined = sid; olSessWatch(sid);
   const old = OL.pres.find((p) => p.uid === auth.id);
-  const doc = { sid, uid: auth.id, name: String(auth.name || (auth.profile && auth.profile.name) || "Học sinh").slice(0, 60), cls: olMyCls().slice(0, 20), at: olNow(), join: (old && old.join) || olNow(), hand: 0, ans: (old && old.ans) || null };
+  const doc = { sid, uid: auth.id, cu: olLocal() ? OL.cu : "", name: String(auth.name || (auth.profile && auth.profile.name) || "Học sinh").slice(0, 60), cls: olMyCls().slice(0, 20), at: olNow(), join: (old && old.join) || olNow(), hand: 0, ans: (old && old.ans) || null };
   try { await db.doc("olcp/" + olPresId(sid)).set(doc); } catch (e) { toast("Không vào được lớp: " + (e && e.message || e)); OL.joined = ""; return; }
   clearInterval(OL.hb); OL.hb = setInterval(() => { if (OL.joined) olPresUpd({ at: olNow() }, true); }, 30000);
   olRender();
@@ -17968,21 +17998,31 @@ function olChatRender() {
   if (atEnd || box.dataset.first !== "1") { box.scrollTop = box.scrollHeight; box.dataset.first = "1"; }
 }
 /* ================= TIN NHẮN ================= */
-async function olMeta(uid, patch) { const ref = db.doc("dm/" + uid); try { await ref.update(patch); } catch (e) { try { await ref.set({ uid, ...patch }); } catch (er) {} } }
-async function olDmSend(uid, text, toName, toCls) {
-  const t = String(text || "").trim().slice(0, 1000); if (!t || !uid) return false;
+async function olMetaP(path, patch, init) { const ref = db.doc(path); try { await ref.update(patch); } catch (e) { try { await ref.set({ ...(init || {}), ...patch }); } catch (er) {} } }
+async function olDmSend(th, text, nw) {
+  const t = String(text || "").trim().slice(0, 1000); if (!t || !th) return false;
   const at = olNow(), by = isTeacher() ? "t" : "s", name = String(auth.name || (isTeacher() ? "Thầy cô" : "Học sinh")).slice(0, 60);
-  try { await db.doc("dm/" + uid + "/m/" + olId()).set({ by, uid: auth.id, name, t, at }); } catch (e) { toast("Không gửi được: " + (e && e.message || e)); return false; }
+  try { await db.doc(th.base + "/m/" + olId()).set({ by, uid: auth.id, name, t, at }); } catch (e) { toast("Không gửi được: " + (e && e.message || e)); return false; }
   const last = { lastT: t.slice(0, 80), lastAt: at, lastBy: by };
-  if (by === "s") await olMeta(uid, { ...last, name, cls: olMyCls().slice(0, 20), sk: ktSk(), seenS: at });
-  else await olMeta(uid, { ...last, seenT: at, tName: name, ...(toName ? { name: toName, cls: toCls || "", sk: ktSk() } : {}) });
+  if (by === "s") {
+    const who = { name, cls: olMyCls().slice(0, 20), sk: ktSk() };
+    await olMetaP(th.base, { ...last, ...who, seenS: at }, { uid: auth.id });
+    if (th.rec !== th.base) await olMetaP(th.rec, { lastAt: at, lastBy: by, ...who }, { uid: auth.id });
+  } else {
+    const info = nw ? { name: nw.name || "Học sinh", cls: nw.cls || "", sk: ktSk() } : {};
+    if (th.rec !== th.base) { await olMetaP(th.base, { ...last, tName: name }, { uid: "acc:" + th.u }); await olMetaP(th.rec, { lastAt: at, lastBy: by, seenT: at, ...info }, { uid: "acc:" + th.u }); }
+    else await olMetaP(th.rec, { ...last, seenT: at, tName: name, ...info }, { uid: th.id });
+  }
   return true;
 }
-function olDmOpen(uid, name, cls) {
+function olThOpen() { const m = olInbox().find((x) => x.id === OL.dmOpen); return m ? olThOf(m) : OL.dmNew ? OL.dmNew.th : null; }
+function olDmOpen(id, name, cls) {
   if (OL.dmSub) { try { OL.dmSub(); } catch (e) {} OL.dmSub = null; }
-  OL.dmOpen = uid || ""; OL.dmMsgs = []; OL.dmNew = uid && !OL.dmMeta.some((m) => m.id === uid) ? { name, cls } : null;
-  if (!uid) return;
-  try { OL.dmSub = db.collection("dm/" + uid + "/m").orderBy("at", "desc").limit(100).onSnapshot((snap) => { OL.dmMsgs = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => (a.at || 0) - (b.at || 0)); olChanged("msg"); }, () => {}); } catch (e) {}
+  OL.dmOpen = id || ""; OL.dmMsgs = [];
+  const m = olInbox().find((x) => x.id === id);
+  OL.dmNew = id && !m ? { name, cls, th: olThOf({ id }) } : null;
+  const th = olThOpen(); if (!th) return;
+  try { OL.dmSub = db.collection(th.base + "/m").orderBy("at", "desc").limit(100).onSnapshot((snap) => { OL.dmMsgs = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => (a.at || 0) - (b.at || 0)); olChanged("msg"); }, () => {}); } catch (e) {}
 }
 function olBubbles(msgs, mineBy) {
   return msgs.length ? msgs.map((m) => `<div class="ol-bub${m.by === mineBy ? " me" : ""}"><div class="ol-bubm">${olTxt(m.t)}</div><small>${esc(m.name || "")} · ${olD(m.at)}</small></div>`).join("") : `<p class="hint">Chưa có tin nhắn nào.</p>`;
@@ -17997,15 +18037,15 @@ function olStuMsg(box) {
   if (OL.built !== "s-msg") {
     OL.built = "s-msg";
     box.innerHTML = `<div class="card ol-card"><h3>📢 Thông báo của lớp</h3><div id="olAnn"></div></div>
-      <div class="card ol-card"><h3>💬 Trao đổi với thầy cô</h3>${olCanDm() ? `<div id="olThread" class="ol-thread"></div><div class="ol-compose"><textarea id="olDmIn" rows="2" maxlength="1000" placeholder="Hỏi bài, xin phép, báo vắng… (thầy cô của trường sẽ đọc và trả lời)"></textarea><button type="button" class="btn primary" id="olDmSend">Gửi</button></div><p class="hint">Tin nhắn chỉ em và thầy cô của trường xem được. Hãy viết lịch sự, không gửi mật khẩu hay thông tin riêng tư.</p>` : `<p class="hint">Em đang đăng nhập bằng tài khoản lớp nên chưa nhắn tin riêng được. Hãy đăng nhập bằng tài khoản của chính em để nhắn cho thầy cô.</p>`}</div>`;
-    if (olCanDm()) { const go = async () => { const inp = $("olDmIn"), t = inp.value; if (!t.trim()) return; inp.value = ""; if (!(await olDmSend(auth.id, t))) inp.value = t; }; $("olDmSend").onclick = go; $("olDmIn").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } }; }
+      <div class="card ol-card"><h3>💬 Trao đổi với thầy cô</h3>${olCanDm() ? `${olLocal() ? `<p class="hint">Em đang dùng tài khoản lớp <b>${esc(olAccU())}</b>. Tin nhắn gắn với tài khoản này trên máy đang dùng (tài khoản Claude này).</p>` : ""}<div id="olThread" class="ol-thread"></div><div class="ol-compose"><textarea id="olDmIn" rows="2" maxlength="1000" placeholder="Hỏi bài, xin phép, báo vắng… (thầy cô của trường sẽ đọc và trả lời)"></textarea><button type="button" class="btn primary" id="olDmSend">Gửi</button></div><p class="hint">Tin nhắn chỉ em và thầy cô của trường xem được. Hãy viết lịch sự, không gửi mật khẩu hay thông tin riêng tư.</p>` : (FB ? `<p class="hint">Tài khoản lớp chưa nhắn tin riêng được trên trang này. Hãy mở GQUIZ trên claude.ai để nhắn, hoặc đăng nhập bằng tài khoản của chính em.</p>` : `<p class="hint">Đang kết nối hộp thư…</p>`)}</div>`;
+    if (olCanDm()) { const go = async () => { const inp = $("olDmIn"), t = inp.value; if (!t.trim()) return; inp.value = ""; if (!(await olDmSend(olMyTh(), t))) inp.value = t; }; $("olDmSend").onclick = go; $("olDmIn").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } }; }
   }
   const ann = olAnnMine(), ab = $("olAnn"); ab.innerHTML = olAnnHtml(ann, false);
   if (ann.length) try { localStorage.setItem("gquiz-ol-ann-" + auth.id, String(ann[0].at || 0)); } catch (e) {}
   const th = $("olThread");
   if (th) { const k = OL.myMsgs.map((m) => m.id).join(","); if (th.dataset.k !== k) { th.dataset.k = k; th.innerHTML = olBubbles(OL.myMsgs, "s"); th.scrollTop = th.scrollHeight; } }
   const lastT = OL.myMsgs.filter((m) => m.by === "t").pop();
-  if (lastT && (!OL.myMeta || (OL.myMeta.seenS || 0) < lastT.at)) { OL.myMeta = { ...(OL.myMeta || {}), seenS: olNow() }; olMeta(auth.id, { seenS: olNow() }); }
+  if (lastT && (!OL.myMeta || (OL.myMeta.seenS || 0) < lastT.at) && olMyTh()) { OL.myMeta = { ...(OL.myMeta || {}), seenS: olNow() }; olMetaP(olMyTh().base, { seenS: olNow() }, { uid: auth.id }); }
   olBadge();
 }
 function olTeachMsg(box) {
@@ -18018,32 +18058,43 @@ function olTeachMsg(box) {
     $("olAnnSend").onclick = async () => { const t = $("olAnnTxt").value.trim(), cls = $("olAnnCls").value.trim().replace(/^lớp\s*/i, ""); if (!t) return toast("Nhập nội dung thông báo"); try { await db.doc("ann/" + olId()).set({ cls, t: t.slice(0, 1000), by: auth.id, byName: String(auth.name || "").slice(0, 60), sk: ktSk(), at: olNow() }); $("olAnnTxt").value = ""; toast("Đã gửi thông báo"); } catch (e) { toast("Không gửi được: " + (e && e.message || e)); } };
     $("olAnn").onclick = async (ev) => { const b = ev.target.closest("button[data-dela]"); if (b && confirm("Xoá thông báo này?")) db.doc("ann/" + b.dataset.dela).delete().catch(() => toast("Không xoá được")); };
     $("olInCls").onchange = () => { OL.cls = $("olInCls").value; OL.built = ""; olUpdate(); };
-    $("olNewTo").onchange = () => { const v = $("olNewTo").value; if (!v) return; const r = olRoster("").find((x) => x.id === v); olDmOpen(v, r && r.name, r && r.cls); $("olNewTo").value = ""; olUpdate(); };
+    $("olNewTo").onchange = () => { const v = $("olNewTo").value; if (!v) return; const r = olRoster("").find((x) => olRosterDm(x.id) === v); olDmOpen(v, r && r.name, r && r.cls); $("olNewTo").value = ""; olUpdate(); };
     $("olThreads").onclick = (ev) => { const r = ev.target.closest("[data-th]"); if (r) { olDmOpen(r.dataset.th); olUpdate(); } };
-    const go = async () => { const inp = $("olDmIn"), t = inp.value; if (!t.trim() || !OL.dmOpen) return; inp.value = ""; const nw = OL.dmNew; if (!(await olDmSend(OL.dmOpen, t, nw && nw.name, nw && nw.cls))) inp.value = t; else OL.dmNew = null; };
+    const go = async () => { const inp = $("olDmIn"), t = inp.value; if (!t.trim() || !OL.dmOpen) return; inp.value = ""; const nw = OL.dmNew; if (!(await olDmSend(olThOpen(), t, nw))) inp.value = t; else OL.dmNew = null; };
     $("olDmSend").onclick = go; $("olDmIn").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } };
   }
   $("olAnn").innerHTML = olAnnHtml(OL.ann.filter((a) => a.by === auth.id || isTeacher()), true);
-  const roster = olRoster(""), classes = [...new Set(roster.map((r) => r.cls).concat(OL.dmMeta.map((m) => m.cls)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
+  const roster = olRoster(""), classes = [...new Set(roster.map((r) => r.cls).concat(olInbox().map((m) => m.cls)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
   const cs = $("olInCls"); cs.innerHTML = `<option value="">Tất cả lớp</option>` + classes.map((c) => `<option value="${esc(c)}">Lớp ${esc(c)}</option>`).join(""); cs.value = classes.includes(OL.cls) ? OL.cls : "";
   const inCls = (c) => !cs.value || exClsMatch(cs.value, c || "");
-  const nt = $("olNewTo"); nt.innerHTML = `<option value="">✉️ Nhắn học sinh…</option>` + roster.filter((r) => inCls(r.cls) && !String(r.id).startsWith("acc:")).map((r) => `<option value="${esc(r.id)}">${esc(r.name)}${r.cls ? " – " + esc(r.cls) : ""}</option>`).join("");
-  const th = OL.dmMeta.filter((m) => inCls(m.cls));
-  $("olThreads").innerHTML = th.length ? th.map((m) => { const un = m.lastBy === "s" && (m.lastAt || 0) > (m.seenT || 0); return `<div class="ol-th${m.id === OL.dmOpen ? " on" : ""}${un ? " un" : ""}" data-th="${esc(m.id)}" role="button" tabindex="0"><b>${esc(m.name || "Học sinh")}</b>${m.cls ? ` <small>${esc(m.cls)}</small>` : ""}${un ? ` <span class="chal-badge">mới</span>` : ""}<div class="hint">${m.lastBy === "t" ? "Thầy cô: " : ""}${esc(m.lastT || "")} · ${olD(m.lastAt)}</div></div>`; }).join("") : `<p class="hint">Chưa có tin nhắn của học sinh.</p>`;
-  const meta = OL.dmMeta.find((m) => m.id === OL.dmOpen), nw = OL.dmNew;
+  const nt = $("olNewTo"); nt.innerHTML = `<option value="">✉️ Nhắn học sinh…</option>` + roster.filter((r) => inCls(r.cls) && olRosterDm(r.id)).map((r) => `<option value="${esc(olRosterDm(r.id))}">${esc(r.name)}${r.cls ? " – " + esc(r.cls) : ""}</option>`).join("");
+  const th = olInbox().filter((m) => inCls(m.cls));
+  $("olThreads").innerHTML = th.length ? th.map((m) => { const un = m.lastBy === "s" && (m.lastAt || 0) > (m.seenT || 0); return `<div class="ol-th${m.id === OL.dmOpen ? " on" : ""}${un ? " un" : ""}" data-th="${esc(m.id)}" role="button" tabindex="0"><b>${esc(m.name || "Học sinh")}</b>${m.cls ? ` <small>${esc(m.cls)}</small>` : ""}${olParseAcc(m.id) ? ` <small title="Tài khoản lớp">👤 ${esc(m.u)}</small>` : ""}${un ? ` <span class="chal-badge">mới</span>` : ""}<div class="hint">${m.lastBy === "t" ? "Thầy cô: " : ""}${esc(m.lastT || "")} · ${olD(m.lastAt)}</div></div>`; }).join("") : `<p class="hint">Chưa có tin nhắn của học sinh.</p>`;
+  const meta = olInbox().find((m) => m.id === OL.dmOpen), nw = OL.dmNew;
   $("olCompose").hidden = !OL.dmOpen;
   $("olThHead").innerHTML = OL.dmOpen ? `<b>${esc((meta && meta.name) || (nw && nw.name) || "Học sinh")}</b>${(meta && meta.cls) || (nw && nw.cls) ? " · Lớp " + esc((meta && meta.cls) || nw.cls) : ""}` : "Chọn một học sinh bên trái để xem và trả lời tin nhắn.";
   const tb = $("olThread"), k = OL.dmOpen + ":" + OL.dmMsgs.map((m) => m.id).join(",");
   if (tb.dataset.k !== k) { tb.dataset.k = k; tb.innerHTML = OL.dmOpen ? olBubbles(OL.dmMsgs, "t") : ""; tb.scrollTop = tb.scrollHeight; }
-  if (meta && meta.lastBy === "s" && (meta.lastAt || 0) > (meta.seenT || 0)) { meta.seenT = olNow(); olMeta(OL.dmOpen, { seenT: meta.seenT }); }
+  if (meta && meta.lastBy === "s" && (meta.lastAt || 0) > (meta.seenT || 0)) { meta.seenT = olNow(); olMetaP(olThOf(meta).rec, { seenT: meta.seenT }); }
   olBadge();
 }
+/* ---- link vào lớp: #lop=<mã buổi học> ---- */
+function olGrabHash() {
+  const m = location.hash.match(/^#lop=(s[a-z0-9]{4,20})$/); if (!m) return;
+  OL.linked = m[1]; try { localStorage.setItem("gquiz-ol-link", m[1]); } catch (e) {}
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  OL.seg = "live"; OL.goLink = true; olGoLink();
+}
+/* chỉ chuyển sang tab Lớp online khi đã đăng nhập xong, để không chen vào lúc trang đang khởi động */
+function olGoLink() { if (!OL.goLink || !olOk()) return; OL.goLink = false; location.hash = "online"; show("online"); }
+try { OL.linked = localStorage.getItem("gquiz-ol-link") || ""; } catch (e) {}
+olGrabHash(); window.addEventListener("hashchange", olGrabHash);
 /* ---- khởi động: theo dõi đăng nhập ---- */
 $("olSeg").querySelectorAll("button").forEach((b) => b.onclick = () => { OL.seg = b.dataset.s; olRender(); });
-setInterval(() => { try { olSubscribe(); } catch (e) {} }, 2000);
-setTimeout(() => { try { olSubscribe(); } catch (e) {} }, 300);
+setInterval(() => { try { olSubscribe(); olGoLink(); } catch (e) {} }, 2000);
+setTimeout(() => { try { olSubscribe(); olGoLink(); } catch (e) {} }, 300);
 window.addEventListener("beforeunload", () => { if (OL.joined && db) try { db.doc("olcp/" + olPresId(OL.joined)).update({ at: 0, hand: 0 }); } catch (e) {} });
-if (window.__MOCK) window.__ol = { OL, sub: olSubscribe };
+if (window.__MOCK) window.__ol = { OL, sub: olSubscribe, url: OL_URL };
 function lnRender() {
   $("lnSeg").querySelectorAll("button").forEach((b) => { const on = b.dataset.s === LN.s; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
   $("lnMap").hidden = LN.s !== "map"; $("lnKt").hidden = LN.s !== "kt";

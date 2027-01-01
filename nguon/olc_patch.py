@@ -66,6 +66,8 @@ CSS = '''.offline #tab-online { display: none !important; }
 .ol-th.on { border-color: var(--accent); background: var(--card); }
 .ol-th.un b { color: var(--accent); }
 .ol-pastrow { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.ol-linkbox { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ol-linkbox canvas { border-radius: 10px; border: 1px solid var(--line); background: #fff; }
 .ol-card input:not([type=checkbox]):not([type=radio]), .ol-card select { padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; background: var(--card); color: var(--ink); box-sizing: border-box; }
 '''
 for old, new in [

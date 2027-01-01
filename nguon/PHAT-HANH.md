@@ -83,3 +83,9 @@ Kết quả: `math-quiz.html` và thư mục `dist/` (đều không đưa lên k
 - `sw.js` (cache cho điện thoại) có `VER` = 10 ký tự đầu SHA-1 của `index.html`, `build_firebase.py` tự tính.
 - Chủ đề Tết đang bật mặc định (`tet_patch.py`, dùng lại các lớp `xmas`). Sau Tết có thể thêm một bản sửa đổi chủ đề.
 - Phiên bản cuối do Claude phát hành: **v116** (lì xì Tết, giáo viên 1000 token), sau đó Cố vấn thêm Góp ý và Làm lại câu sai.
+
+## 7. Lớp online (v124–v125)
+- `olc_mod.js` + `olc_patch.py`: buổi học trực tuyến, bảng chung, hỏi cả lớp, giơ tay, trò chuyện, tin nhắn riêng, thông báo.
+- **Link vào lớp** `#lop=<mã buổi học>` (nút 🔗 Link vào lớp, có mã QR): học sinh bấm là vào thẳng buổi học, kể cả khi khác lớp. Nút 🎥 Tạo phòng riêng tạo một phòng Jitsi (`meet.jit.si/GQUIZ-<lớp>-<8 ký tự ngẫu nhiên>`).
+- **Tài khoản lớp nhắn tin** (chỉ bản Claude): hộp thư ở `dm/<mã tài khoản Claude của máy>/a/<tên đăng nhập>`; mục lục `dmx/acc~<tên>~<mã máy>` chỉ có tên, lớp, thời điểm (luật artifact `dmx`: đọc view, ghi interact). Đường tới hộp thư luôn lấy từ tên mục. Bản Firebase: tài khoản lớp chưa nhắn riêng được.
+- Bài thử: `node tol.js`, `node tol2.js` (xem `kiem-thu/README.md`).
