@@ -410,6 +410,45 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
       allow write: if signedIn() && request.auth.uid == uid;
     }
+    // Lớp online: buổi học trực tuyến do giáo viên mở; học sinh ghi sự có mặt / giơ tay / câu trả lời của chính mình
+    match /olc/{sid} {
+      allow read: if signedIn();
+      allow create: if isTeacher() && request.resource.data.by == request.auth.uid;
+      allow update, delete: if isTeacher();
+    }
+    match /olcp/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.sid + '__' + request.auth.uid;
+      allow update, delete: if isTeacher();
+    }
+    // Trò chuyện trong buổi học: mỗi người đứng tên tin của mình; giáo viên xoá được tin không phù hợp
+    match /olcm/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.t is string && request.resource.data.t.size() <= 500
+        && (request.resource.data.get('tch', false) == false || isTeacher());
+      allow delete: if isTeacher();
+    }
+    // Tin nhắn riêng: chỉ học sinh đó và giáo viên đọc/ghi; tin nhắn không sửa được
+    match /dm/{uid} {
+      allow read, write: if signedIn() && (request.auth.uid == uid || isTeacher());
+      match /m/{mid} {
+        allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.t is string && request.resource.data.t.size() <= 1000
+          && ((request.auth.uid == uid && request.resource.data.by == 's') || (isTeacher() && request.resource.data.by == 't'));
+        allow delete: if isTeacher();
+      }
+    }
+    // Thông báo lớp
+    match /ann/{id} {
+      allow read: if signedIn();
+      allow write: if isTeacher();
+    }
     // Kiểm tra miệng: danh sách tên học sinh giáo viên tự thêm theo lớp (chỉ giáo viên đọc/ghi)
     match /oralcls/{id} {
       allow read, write: if isTeacher();
